@@ -10,7 +10,8 @@
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="search-bar-container w-50" wire:ignore>
-                <input type="text" id="customSearchInput" class="search-bar" placeholder="Search for blogs...">
+                <input type="text" id="customSearchInput" class="search-bar" placeholder="Search for blogs..."
+                    onkeyup="handleSearch(this.value)">
             </div>
             @if (Auth::check())
                 <div>
@@ -588,6 +589,15 @@
 
             ['clean'] // remove formatting button
         ];
+
+        let searchTimeout;
+
+        function handleSearch(value) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                @this.set('searchTerm', value);
+            }, 500);
+        }
 
         function submitBlog() {
             const btn = document.getElementById('publishBtn');
