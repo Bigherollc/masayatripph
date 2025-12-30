@@ -433,8 +433,8 @@
 
 
                                         <div class="d-flex flex-column">
-                                            <small class="theme text-truncate"> {{ $hotel->city }},
-                                                {{ $hotel->country }}</small>
+                                            <small class="theme text-truncate"> @autotransCity($hotel->city),
+                                                @autotransCountry($hotel->country)</small>
                                             <a class="text-truncate w-100 fs-5" style="font-weight:550;"
                                                 href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $hotel->slug }}">
                                                 {{ $hotel->hotelName }} </a>
@@ -454,32 +454,28 @@
                                                     class="fa fa-star {{ $hotel->starRating >= 5 ? 'checked' : '' }}"></span>
                                             </div>
                                             <div class="tooltip-content border">
-                                                {{ $hotel->starRating }}-star property.
+                                                {{ __('messages.star_property', ['rating' => $hotel->starRating]) }}
                                             </div>
                                         </div>
 
                                         @if (count($hotel->room) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-3" style="font-size:12px">From</small>
+                                                <small class="mt-3" style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class="fs-6 lh-1 fw-bold theme">
                                                         {{ $masaya->convert($hotel->room[0]['price']) }} /
                                                         {{ number_format($hotel->room[0]['masayaPoints']) }} pts</div>
                                                     <div class="tooltip-content border">
-                                                        Use <b>{{ number_format($hotel->room[0]['masayaPoints']) }}</b>
-                                                        Masaya points to book this hotel!
+                                                        {{ __('messages.use_masaya_points', ['points' => number_format($hotel->room[0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya
-                                                                points here</a>.
+                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
                                                             <a href="#" data-bs-toggle="modal"
-                                                                data-bs-target="#loginModal" class="fw-bold theme">Log in
-                                                                to purchase Masaya points!</a>.
+                                                                data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
-                                                <small class="" style="font-size:12px">Per
-                                                    Night</small>
+                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -493,7 +489,7 @@
                     <div class="float-end p-3">
 
                         <a href="/hotels?destination={{ Request::get('destination') }}&startDate={{ date('Y-m-d') }}">
-                            See More
+                            {{ __('messages.see_more') }}
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" width="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -557,29 +553,27 @@
                                             {{ $voucher->country }}</small>
                                         <a class="text-truncate w-100 fs-5" style="font-weight:550;"
                                             href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ $voucher->travelPackage->slug }}">
-                                            {{ $voucher->voucherName }}</a>
+                                            @autotransHotel(trim($voucher->voucherName))</a>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
                                         <div class="custom-sm-card">
-                                            Valid until {{ date('F j, Y', strtotime($voucher->validUntil)) }}
+                                            {{ __('messages.valid_until') }} {{ date('F j, Y', strtotime($voucher->validUntil)) }}
                                         </div>
                                     </div>
 
                                     <div class="d-flex flex-column gap-1">
-                                        <small style="font-size:12px">From</small>
+                                        <small style="font-size:12px">{{ __('messages.from') }}</small>
                                         <div class="tooltip-main">
                                             <div class="fs-6 lh-1 fw-bold theme">
                                                 {{ $masaya->convert($voucher->price) }} /
-                                                {{ number_format($voucher->masayaPoints) }}</div>
+                                                {{ number_format($voucher->masayaPoints) }} pts</div>
                                             <div class="tooltip-content border">
-                                                Use <b>{{ number_format($voucher->masayaPoints) }}</b> Masaya points to
-                                                book this tour!
+                                                {{ __('messages.use_masaya_points', ['points' => number_format($voucher->masayaPoints)]) }}
                                                 @if (Auth::user())
-                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points
-                                                        here</a>.
+                                                    <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                 @else
                                                     <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                        class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                        class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                 @endif
                                             </div>
                                         </div>
@@ -595,7 +589,7 @@
                     <div class="float-end p-3">
                         <a
                             href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}?location={{ Request::get('destination') }}">
-                            See More
+                            {{ __('messages.see_more') }}
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" width="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -654,35 +648,31 @@
                                     <div class="trend-content p-3 position-relative">
 
                                         <div class="d-flex flex-column mb-1">
-                                            <small class="theme text-truncate"> {{ $dining->city }},
-                                                {{ $dining->country->name }}</small>
+                                            <small class="theme text-truncate"> @autotransCity($dining->city),
+                                                @autotransCountry($dining->country->name)</small>
                                             <a class="text-truncate w-100 fs-5" style="font-weight:550;"
                                                 href="/dining/restaurant/{{ $dining->slug }}">
-                                                {{ $dining->name }}</a>
+                                                @autotransHotel(trim($dining->name))</a>
                                         </div>
                                         <div class="d-flex flex-wrap gap-2 mb-2">
                                             <div class="custom-sm-card">
-                                                Valid until
+                                                {{ __('messages.valid_until') }}
                                                 {{ date('F j, Y', strtotime($dining->vouchers->first()->validity_to)) }}
                                             </div>
                                         </div>
                                         <div class="d-flex flex-column gap-1">
-                                            <small style="font-size:12px">From</small>
+                                            <small style="font-size:12px">{{ __('messages.from') }}</small>
                                             <div class="tooltip-main">
                                                 <div class="fs-6 lh-1 fw-bold theme">
                                                     {{ $masaya->convert($dining->vouchers->first()->selling_price) }} /
-                                                    {{ number_format($dining->vouchers->first()->masaya_points) }}</div>
+                                                    {{ number_format($dining->vouchers->first()->masaya_points) }} pts</div>
                                                 <div class="tooltip-content border">
-                                                    Use
-                                                    <b>{{ number_format($dining->vouchers->first()->masaya_points) }}</b>
-                                                    Masaya points to book this tour!
+                                                    {{ __('messages.use_masaya_points', ['points' => number_format($dining->vouchers->first()->masaya_points)]) }}
                                                     @if (Auth::user())
-                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points
-                                                            here</a>.
+                                                        <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                     @else
                                                         <a href="#" data-bs-toggle="modal"
-                                                            data-bs-target="#loginModal" class="fw-bold theme">Log in to
-                                                            purchase Masaya points!</a>.
+                                                            data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                     @endif
                                                 </div>
                                             </div>
@@ -698,7 +688,7 @@
                 @if (count($dinings) >= 6)
                     <div class="float-end p-3">
                         <a href="/dining?location={{ Request::get('destination') }}">
-                            See More
+                            {{ __('messages.see_more') }}
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" width="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"

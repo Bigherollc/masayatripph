@@ -72,6 +72,15 @@ class AutoTranslationHelper
             // Use Stichoza Google Translate package
             if (class_exists('\Stichoza\GoogleTranslate\GoogleTranslate')) {
                 $tr = new \Stichoza\GoogleTranslate\GoogleTranslate();
+                
+                // Fix SSL certificate path for Windows/Laragon
+                $certPath = 'C:\laragon\etc\ssl\cacert.pem';
+                if (file_exists($certPath)) {
+                    $tr->setOptions([
+                        'verify' => $certPath,
+                    ]);
+                }
+                
                 $tr->setSource('en')->setTarget($targetLang);
                 
                 // For proper nouns that might not translate, try different approaches

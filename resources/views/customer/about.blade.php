@@ -382,17 +382,12 @@
     <!-- ABOUT INTRO -->
     <section class="about-intro">
         <p>
-            Welcome to <strong>MasayaTrip</strong>, the premier travel brand under our parent company,
-            <strong>Masaya Asia Limited</strong>. “Masaya” means <strong>“happy”</strong> in Filipino, and that single idea
-            is the foundation of everything we do.
+            {!! __('messages.about_welcome_intro') !!}
         </p>
         <br>
         <p>
-            Based in Hong Kong with offices in Bali, Manila, Taipei, Beijing, Shanghai, Chengdu, and Osaka,
-            we are a vibrant community of explorers dedicated to making travel seamless, rewarding, and exciting.
+            {{ __('messages.about_offices_intro') }}
         </p>
-
-
     </section>
 
     <section class="hero-section">
@@ -401,43 +396,39 @@
 
     <!-- EXPLORE SECTION -->
     <section class="explore-section">
-        <h2>Explore More with Masaya Trip</h2>
-        <p>Discover everything we offer — from unforgettable stays and exclusive rewards to a community that celebrates
-            every journey.</p>
+        <h2>{{ __('messages.about_explore_more') }}</h2>
+        <p>{{ __('messages.about_explore_more_desc') }}</p>
         <div class="explore-cards">
 
             <!-- CARD 1 -->
             <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/6.png') }}');">
                 <div class="explore-overlay">
-                    <h3>Services</h3>
-                    <p>Stay, dine, and explore with ease. Whether you’re booking a hotel, trying new flavors, or joining
-                        unforgettable adventures, we’ve got every part of your trip covered.</p>
+                    <h3>{{ __('messages.about_services') }}</h3>
+                    <p>{{ __('messages.about_services_desc') }}</p>
                     <a href="/">
-                        <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                        <img src="{{ asset('assets/images/about/10.png') }}" alt="{{ __('messages.learn_more') }}" class="learn-more-img">
                     </a>
                 </div>
             </div>
-
+            
             <!-- CARD 2 -->
             <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/7.png') }}');">
                 <div class="explore-overlay">
-                    <h3>MasayaPoints</h3>
-                    <p>Because every traveler deserves a little extra. MasayaPoints rewards your journeys with exclusive
-                        benefits that make every trip more meaningful.</p>
+                    <h3>{{ __('messages.about_masayapoints') }}</h3>
+                    <p>{{ __('messages.about_masayapoints_desc') }}</p>
                     <a href="/membership/my-account">
-                        <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                        <img src="{{ asset('assets/images/about/10.png') }}" alt="{{ __('messages.learn_more') }}" class="learn-more-img">
                     </a>
                 </div>
             </div>
-
+            
             <!-- CARD 3 -->
             <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/8.png') }}');">
                 <div class="explore-overlay">
-                    <h3>Community</h3>
-                    <p>Travel is better when shared. Be part of a community where stories inspire, experiences connect, and
-                        every journey brings people closer together.</p>
+                    <h3>{{ __('messages.about_community') }}</h3>
+                    <p>{{ __('messages.about_community_desc') }}</p>
                     <a href="/community">
-                        <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                        <img src="{{ asset('assets/images/about/10.png') }}" alt="{{ __('messages.learn_more') }}" class="learn-more-img">
                     </a>
                 </div>
             </div>
@@ -447,13 +438,12 @@
 
     <!-- JOIN SECTION -->
     <section class="join-section">
-        <h2>Ready for Your Happiest Journey?</h2>
-        <p>Join MasayaTrip today and start collecting points on every adventure. A world of rewards and a community of
-            fellow explorers await.</p>
+        <h2>{{ __('messages.about_ready_journey') }}</h2>
+        <p>{{ __('messages.about_ready_journey_desc') }}</p>
         @if (Auth::check())
-            <a href="/" class="join-btn">Start Your Journey Now</a>
+            <a href="/" class="join-btn">{{ __('messages.about_start_journey') }}</a>
         @else
-            <a href="/register" class="join-btn">Start Your Journey Now</a>
+            <a href="/register" class="join-btn">{{ __('messages.about_start_journey') }}</a>
         @endif
     </section>
     <!-- MASAYAPOINTS SECTION -->
@@ -467,8 +457,8 @@
         <!-- Program Header -->
         <div class="program-header-container">
             <div class="program-header">
-                <h2>The MasayaPoints Program</h2>
-                <p>The most flexible loyalty program designed for travelers like you.</p>
+                <h2>{{ __('messages.about_masayapoints_program') }}</h2>
+                <p>{{ __('messages.about_masayapoints_program_desc') }}</p>
             </div>
         </div>
 
@@ -481,29 +471,29 @@
         <!-- Feature Cards -->
         <div class="feature-cards">
             <div class="feature-card">
-                <h4>Convert</h4>
-                <p>Transform MasayaPoints into partner miles or other loyalty currencies for ultimate flexibility.</p>
+                <h4>{{ __('messages.about_convert') }}</h4>
+                <p>{{ __('messages.about_convert_desc') }}</p>
             </div>
             <div class="feature-card">
-                <h4>Share</h4>
-                <p>Send points as a gift to friends and family, helping them on their own happy journey.</p>
+                <h4>{{ __('messages.about_share') }}</h4>
+                <p>{{ __('messages.about_share_desc') }}</p>
             </div>
             <div class="feature-card">
-                <h4>Redeem</h4>
-                <p>Use points to pay for bookings, get exclusive discounts, and unlock special deals.</p>
+                <h4>{{ __('messages.about_redeem') }}</h4>
+                <p>{{ __('messages.about_redeem_desc') }}</p>
             </div>
             <div class="feature-card">
-                <h4>Earn</h4>
-                <p>Automatically collect points on every hotel, dining, and tour booking you make.</p>
+                <h4>{{ __('messages.about_earn') }}</h4>
+                <p>{{ __('messages.about_earn_desc') }}</p>
             </div>
             <div class="feature-card">
-                <h4>Buy</h4>
-                <p>Need more points for a dream stay? Easily top up your balance by purchasing points anytime.</p>
+                <h4>{{ __('messages.about_buy') }}</h4>
+                <p>{{ __('messages.about_buy_desc') }}</p>
             </div>
         </div>
 
         <div class="about-logos-container">
-            <h3>Our Accreditations</h3>
+            <h3>{{ __('messages.about_accreditations') }}</h3>
             <div class="about-logos">
                 <img src="{{ asset('assets/images/about/ASITA.jpg') }}" alt="ASITA Accreditation">
                 <img src="{{ asset('assets/images/about/DOT.jpg') }}" alt="DOT Accreditation">

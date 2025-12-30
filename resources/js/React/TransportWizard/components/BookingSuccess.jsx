@@ -2,7 +2,7 @@ import React from 'react';
 import { useWizard } from '../App';
 
 function BookingSuccess() {
-    const { wizardData, resetWizard } = useWizard();
+    const { wizardData, resetWizard, t } = useWizard();
     const booking = wizardData.booking;
 
     if (!booking) {
@@ -30,15 +30,15 @@ function BookingSuccess() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
-                        <h1 className="tw-text-3xl tw-font-bold tw-mb-2">Booking Confirmed!</h1>
-                        <p className="tw-opacity-90">Your transport has been successfully booked</p>
+                        <h1 className="tw-text-3xl tw-font-bold tw-mb-2">{t('booking_confirmed', 'Booking Confirmed!')}</h1>
+                        <p className="tw-opacity-90">{t('thank_you_booking', 'Your transport has been successfully booked')}</p>
                     </div>
 
                     {/* Booking Details */}
                     <div className="tw-p-8">
                         <div className="tw-bg-gray-50 tw-rounded-xl tw-p-6 tw-mb-6">
                             <div className="tw-flex tw-justify-between tw-items-center tw-mb-4">
-                                <span className="tw-text-sm tw-text-gray-500">Booking Number</span>
+                                <span className="tw-text-sm tw-text-gray-500">{t('booking_number', 'Booking Number')}</span>
                                 <span className="tw-font-mono tw-font-bold tw-text-purple-600 tw-text-lg">
                                     {booking.booking_number}
                                 </span>
@@ -52,7 +52,7 @@ function BookingSuccess() {
                         </div>
 
                         {/* Trip Details */}
-                        <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">Trip Details</h2>
+                        <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">{t('trip_details', 'Trip Details')}</h2>
                         
                         <div className="tw-space-y-4 tw-mb-6">
                             <div className="tw-flex tw-items-start tw-gap-4">
@@ -62,7 +62,7 @@ function BookingSuccess() {
                                     </svg>
                                 </div>
                                 <div>
-                                    <p className="tw-text-sm tw-text-gray-500">Service Type</p>
+                                    <p className="tw-text-sm tw-text-gray-500">{t('service_type', 'Service Type')}</p>
                                     <p className="tw-font-medium tw-text-gray-800">
                                         {booking.service_type === 'pickup_drop' ? 'Pickup & Drop' : 'Car Hire'}
                                     </p>
@@ -122,9 +122,9 @@ function BookingSuccess() {
 
                         {/* Payment Summary */}
                         <div className="tw-border-t tw-pt-6">
-                            <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">Payment Summary</h2>
+                            <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">{t('payment_summary', 'Payment Summary')}</h2>
                             <div className="tw-flex tw-justify-between tw-items-center tw-py-4 tw-bg-purple-50 tw-rounded-xl tw-px-4">
-                                <span className="tw-text-gray-600">Total Paid</span>
+                                <span className="tw-text-gray-600">{t('total_paid', 'Total Paid')}</span>
                                 <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
                                     {booking.pricing?.currency} {booking.pricing?.total_amount?.toLocaleString()}
                                 </span>
@@ -136,7 +136,7 @@ function BookingSuccess() {
 
                         {/* Contact Info */}
                         <div className="tw-border-t tw-pt-6 tw-mt-6">
-                            <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">Contact Information</h2>
+                            <h2 className="tw-font-semibold tw-text-gray-800 tw-mb-4">{t('contact_information', 'Contact Information')}</h2>
                             <div className="tw-grid tw-grid-cols-2 tw-gap-4">
                                 <div>
                                     <p className="tw-text-sm tw-text-gray-500">Name</p>
@@ -168,7 +168,7 @@ function BookingSuccess() {
                                 onClick={resetWizard}
                                 className="tw-w-full tw-py-3 tw-bg-purple-600 tw-text-white tw-rounded-xl tw-font-semibold hover:tw-bg-purple-700 tw-transition-colors"
                             >
-                                Book Another Trip
+                                {t('book_another', 'Book Another Trip')}
                             </button>
                         </div>
 

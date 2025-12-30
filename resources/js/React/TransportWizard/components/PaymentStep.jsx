@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
+import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 
 // Cache Airwallex module reference
 let airwallexModuleCache = null;
@@ -132,91 +133,102 @@ function PaymentStep() {
     
     const loadAirwallexDropIn = async (booking) => {
         if (!booking) return;
-        
-        if (loadingAirwallexRef.current || dropInInstanceRef.current) {
-            console.log('Airwallex drop-in already loading or mounted');
+
+        // Prevent multiple simultaneous loads
+        if (loadingAirwallexRef.current) {
+            console.log('Airwallex already loading...');
             return;
         }
         
+        if (dropInInstanceRef.current) {
+            console.log('Airwallex drop-in already mounted');
+            return;
+        }
+
         loadingAirwallexRef.current = true;
         setAirwallexLoading(true);
-        
+
         try {
-            // Create payment intent
+            // 1️⃣ Create payment intent
+            console.log('Creating payment intent for booking:', booking.id);
             const intentResult = await transportApi.createPaymentIntent({
-                amount: totalAmount,
-                currency: currency,
-                booking_id: booking.id,
+            amount: totalAmount,
+            currency,
+            booking_id: booking.id,
             });
-    
+
             if (!intentResult.success) {
-                setError(intentResult.message || 'Failed to create payment intent');
-                setAirwallexLoading(false);
-                loadingAirwallexRef.current = false;
-                return;
+            throw new Error(intentResult.message || 'Failed to create payment intent');
             }
-    
-            // Load and initialize Airwallex SDK (cached after first load)
-            if (!airwallexModuleCache) {
-                if (!airwallexInitPromise) {
-                    airwallexInitPromise = (async () => {
-                        const module = await import('@airwallex/components-sdk');
-                        await module.init({
-                            env: intentResult.mode || 'demo',
-                            enabledElements: ['payments'],
-                        });
-                        airwallexModuleCache = module;
-                        return module;
-                    })();
-                }
-                await airwallexInitPromise;
+
+            console.log('Payment intent created:', intentResult.intent_id);
+
+            // 2️⃣ Load Airwallex (ensures SDK is initialized)
+            console.log('Loading Airwallex SDK with mode:', intentResult.mode);
+            const airwallex = await loadAirwallexSDK(intentResult.mode);
+            
+            if (!airwallex) {
+                throw new Error('Airwallex SDK failed to load');
             }
-    
-            const dropInInstance = await airwallexModuleCache.createElement('dropIn', {
-                intent_id: intentResult.intent_id,
-                client_secret: intentResult.client_secret,
-                currency: intentResult.currency || currency,
-                theme: {
-                    palette: { primary: '#9333ea' },
-                },
+            
+            console.log('Airwallex SDK loaded, checking if initialized...');
+            
+            // Give the SDK a moment to be fully ready
+            await new Promise((r) => setTimeout(r, 200));
+
+            // 3️⃣ Create drop-in
+            console.log('Creating drop-in element with intent:', intentResult.intent_id);
+            const dropInInstance = await airwallex.createElement('dropIn', {
+            intent_id: intentResult.intent_id,
+            client_secret: intentResult.client_secret,
+            currency: intentResult.currency || currency,
+            theme: {
+                palette: { primary: '#9333ea' },
+            },
             });
-    
-            // Wait for the container to be ready
-            await new Promise(resolve => setTimeout(resolve, 100));
-    
-            if (dropInRef.current) {
-                dropInInstance.mount(dropInRef.current);
-                dropInInstanceRef.current = dropInInstance;
-    
-                dropInInstance.on('ready', (event) => {
-                    console.log('Airwallex Drop-in ready:', event.detail);
-                    setAirwallexLoading(false);
-                });
-    
-                dropInInstance.on('success', async (event) => {
-                    console.log('Payment success:', event.detail);
-                    try {
-                        const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
-                        if (verifyResult.success) {
-                            completeBooking(verifyResult.booking);
-                        } else {
-                            setError('Payment verification failed');
-                        }
-                    } catch (err) {
-                        console.error('Payment verification error:', err);
-                        completeBooking(booking);
-                    }
-                });
-    
-                dropInInstance.on('error', (event) => {
-                    console.error('Airwallex error:', event.detail);
-                    setError('Payment failed: ' + (event.detail?.message || 'Please try again'));
-                    setAirwallexLoading(false);
-                });
+            
+            console.log('Drop-in instance created successfully');
+
+            // 4️⃣ Mount
+            await new Promise((r) => setTimeout(r, 100));
+
+            if (!dropInRef.current) {
+            throw new Error('Drop-in container not found');
             }
+
+            console.log('Mounting drop-in to container');
+            dropInInstance.mount(dropInRef.current);
+            dropInInstanceRef.current = dropInInstance;
+            console.log('Drop-in mounted successfully');
+
+            // 5️⃣ Events
+            dropInInstance.on('ready', () => {
+            console.log('Airwallex drop-in ready');
+            setAirwallexLoading(false);
+            });
+
+            dropInInstance.on('success', async () => {
+            console.log('Payment successful');
+            try {
+                const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
+                verifyResult?.success
+                ? completeBooking(verifyResult.booking)
+                : setError('Payment verification failed');
+            } catch (err) {
+                console.error(err);
+                completeBooking(booking);
+            }
+            });
+
+            dropInInstance.on('error', (event) => {
+            console.error('Airwallex error:', event.detail);
+            setError(event.detail?.message || 'Payment failed');
+            setAirwallexLoading(false);
+            });
+
         } catch (err) {
-            console.error('Failed to load Airwallex:', err);
-            setError('Failed to load payment form. Please refresh and try again.');
+            console.error('Failed to load Airwallex:', err.message, err.stack);
+            setError(err.message || 'Failed to load payment form. Please refresh and try again.');
             setAirwallexLoading(false);
         } finally {
             loadingAirwallexRef.current = false;

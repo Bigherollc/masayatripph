@@ -117,23 +117,62 @@ class MasayaServices
 
     public function translate($string)
     {
-        // Use Laravel's built-in translation system
-        // The SetLocale middleware will handle setting the correct locale
-        echo __($string);
+        // First try to find in messages translation file
+        $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
+        $translation = __($translationKey);
+        
+        // If found in translation file, use it
+        if ($translation !== $translationKey) {
+            echo $translation;
+            return;
+        }
+        
+        // Otherwise, use auto-translation for dynamic content
+        $locale = session('locale', app()->getLocale());
+        if ($locale !== 'en' && !empty($string)) {
+            $translated = \App\Helpers\AutoTranslationHelper::translate($string, $locale);
+            echo $translated;
+        } else {
+            echo $string;
+        }
     }
 
     public function translateVue($string)
     {
-        // Use Laravel's built-in translation system
-        // The SetLocale middleware will handle setting the correct locale
-        return __($string);
+        // First try to find in messages translation file
+        $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
+        $translation = __($translationKey);
+        
+        // If found in translation file, use it
+        if ($translation !== $translationKey) {
+            return $translation;
+        }
+        
+        // Otherwise, use auto-translation for dynamic content
+        $locale = session('locale', app()->getLocale());
+        if ($locale !== 'en' && !empty($string)) {
+            return \App\Helpers\AutoTranslationHelper::translate($string, $locale);
+        }
+        return $string;
     }
 
     public function translateNonVoid($string)
     {
-        // Use Laravel's built-in translation system
-        // The SetLocale middleware will handle setting the correct locale
-        return __($string);
+        // First try to find in messages translation file
+        $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
+        $translation = __($translationKey);
+        
+        // If found in translation file, use it
+        if ($translation !== $translationKey) {
+            return $translation;
+        }
+        
+        // Otherwise, use auto-translation for dynamic content
+        $locale = session('locale', app()->getLocale());
+        if ($locale !== 'en' && !empty($string)) {
+            return \App\Helpers\AutoTranslationHelper::translate($string, $locale);
+        }
+        return $string;
     }
 
     public function convert($amount)

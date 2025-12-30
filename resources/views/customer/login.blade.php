@@ -45,8 +45,8 @@
             </div>
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
-                    <div class="fs-3 fw-bold text-center text-dark">Register</div>
-                    <p>Sign up to book all your services.</p>
+                    <div class="fs-3 fw-bold text-center text-dark">{{ __('messages.register') }}</div>
+                    <p>{{ __('messages.sign_up_to_book') }}</p>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)
@@ -76,40 +76,40 @@
                         {{-- First Name --}}
                         <div class="col-md-6 px-2">
                             <div class=" form-group">
-                                <label for="firstName" class="mb-0 text-dark" style="font-size: 14px;">First
-                                    Name <b class="text-danger">*</b></label>
-                                <input type="text" name="firstName" class="form-control customInput" id="firstName" placeholder="First Name" value="{{ old('firstName') }}" required>
+                                <label for="firstName" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.first_name') }}
+                                    <b class="text-danger">*</b></label>
+                                <input type="text" name="firstName" class="form-control customInput" id="firstName" placeholder="{{ __('messages.first_name') }}" value="{{ old('firstName') }}" required>
                             </div>
                         </div>
                         <div class="col-md-6 px-2">
                             {{-- Last Name --}}
                             <div class="form-group">
-                                <label for="lastName" class="mb-0 text-dark" style="font-size: 14px;">Last
-                                    Name <b class="text-danger">*</b></label>
-                                <input type="text" name="lastName" class="form-control customInput" id="lastName" placeholder="Last Name" value="{{ old('lastName') }}" required>
+                                <label for="lastName" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.last_name') }}
+                                    <b class="text-danger">*</b></label>
+                                <input type="text" name="lastName" class="form-control customInput" id="lastName" placeholder="{{ __('messages.last_name') }}" value="{{ old('lastName') }}" required>
                             </div>
                         </div>
                         <div class="col-12 px-2">
                             {{-- Birthday --}}
                             <div class="form-group">
-                                <label for="birthday" class="mb-0 text-dark" style="font-size: 14px;">Birthday
+                                <label for="birthday" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.birthday') }}
                                     <b class="text-danger">*</b></label>
-                                <input type="date" name="birthday" class="form-control customInput" id="birthday" placeholder="Birthday" value="{{ old('birthday') }}" required>
+                                <input type="date" name="birthday" class="form-control customInput" id="birthday" placeholder="{{ __('messages.birthday') }}" value="{{ old('birthday') }}" required>
                             </div>
                         </div>
                         <div class="col-12">
                             {{-- City --}}
                             <div class="form-group">
-                                <label for="city" class="mb-0 text-dark" style="font-size: 14px;">City
+                                <label for="city" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.city') }}
                                     <b class="text-danger">*</b></label>
-                                <input type="text" name="city" class="form-control customInput" id="city" placeholder="City" value="{{ old('city') }}" required>
+                                <input type="text" name="city" class="form-control customInput" id="city" placeholder="{{ __('messages.city') }}" value="{{ old('city') }}" required>
                             </div>
                         </div>
                         <div class="col-12">
                             {{-- Country --}}
                             <div class="form-group">
-                                <label for="country" class="mb-0 text-dark" style="font-size: 14px;">Country <b class="text-danger">*</b></label>
-                                <input type="text" list="ccountries" name="country" id="country" class="form-control customInput" id="country" placeholder="Country" value="{{ old('country') }}"
+                                <label for="country" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.country') }} <b class="text-danger">*</b></label>
+                                <input type="text" list="ccountries" name="country" id="country" class="form-control customInput" id="country" placeholder="{{ __('messages.country') }}" value="{{ old('country') }}"
                                     required>
                                 <datalist id="ccountries">
                                     @foreach ($masaya->countries() as $country)
@@ -121,49 +121,48 @@
                         <div class="col-12">
                             {{-- Email --}}
                             <div class="form-group">
-                                <label for="email" class="mb-0 text-dark" style="font-size: 14px;">Email
-                                    Address <b class="text-danger">*</b></label>
-                                <input type="email" name="email" class="form-control customInput" id="emailRegister" placeholder="Email Address" value="{{ old('email') }}" required>
+                                <label for="email" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.email_address') }}
+                                    <b class="text-danger">*</b></label>
+                                <input type="email" name="email" class="form-control customInput" id="emailRegister" placeholder="{{ __('messages.email_address') }}" value="{{ old('email') }}" required>
                             </div>
                         </div>
                         <div class="col-12">
                             {{-- Mobile --}}
                             <div class="form-group d-flex flex-column">
-                                <label for="mobileNumber" class="mb-0 text-dark" style="font-size: 14px;">Mobile
-                                    No. <b class="text-danger">*</b></label>
+                                <label for="mobileNumber" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.mobile_no') }}
+                                    <b class="text-danger">*</b></label>
                                 <input type="hidden" id="countryCode" name="countryCode" value="+63">
                                 <input type="hidden" id="code" name="code" value="ph">
-                                <input type="text" name="mobileNumber" class="form-control customInput" id="mobileNumber" placeholder="Mobile No." value="{{ old('mobileNumber') }}" required>
+                                <input type="text" name="mobileNumber" class="form-control customInput" id="mobileNumber" placeholder="{{ __('messages.mobile_no') }}" value="{{ old('mobileNumber') }}" required>
                             </div>
                         </div>
                         <div class="col-12">
                             {{-- Password --}}
                             <div class="form-group">
-                                <label for="password" class="mb-0 text-dark" style="font-size: 14px;">Password <b class="text-danger">*</b></label>
-                                <input type="password" name="password" class="form-control customInput" id="passwordRegister" placeholder="Password" value="{{ old('password') }}">
+                                <label for="password" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.password') }} <b class="text-danger">*</b></label>
+                                <input type="password" name="password" class="form-control customInput" id="passwordRegister" placeholder="{{ __('messages.password') }}" value="{{ old('password') }}">
                             </div>
                         </div>
                         <div class="col-12">
                             {{-- Re-enter Password --}}
                             <div class="form-group">
-                                <label for="password_confirmation" class="mb-0 text-dark" style="font-size: 14px;">Re-enter Password <b class="text-danger">*</b></label>
-                                <input type="password" name="password_confirmation" class="form-control customInput" id="password_confirmation" placeholder="Re-enter Password"
+                                <label for="password_confirmation" class="mb-0 text-dark" style="font-size: 14px;">{{ __('messages.reenter_password') }} <b class="text-danger">*</b></label>
+                                <input type="password" name="password_confirmation" class="form-control customInput" id="password_confirmation" placeholder="{{ __('messages.reenter_password') }}"
                                     value="{{ old('password_confirmation') }}">
                             </div>
                         </div>
                         <div class="col-12">
                             <div class="form-group mb-2 d-flex">
                                 <input type="checkbox" class="custom-control-input" id="tncRegister" name="tnc" required>
-                                <label class="custom-control-label mb-0 ms-1 lh-1" for="tnc" style="font-size: 14px;">I have read and
-                                    accept the
-                                    <a href="/terms-and-conditions" target="_blank" class="theme">Terms</a>
-                                    and <a href="/privacy-policy" target="_blank" class="theme">Privacy Policy</a>?</label>
+                                <label class="custom-control-label mb-0 ms-1 lh-1" for="tnc" style="font-size: 14px;">{{ __('messages.read_accept_terms') }}
+                                    <a href="/terms-and-conditions" target="_blank" class="theme">{{ __('messages.terms') }}</a>
+                                    {{ __('messages.and') }} <a href="/privacy-policy" target="_blank" class="theme">{{ __('messages.privacy_policy') }}</a>?</label>
                             </div>
-                            <small id="tncRegisterError" hidden style="color: red">You must agree to the terms and privacy policy to register.</small>
+                            <small id="tncRegisterError" hidden style="color: red">{{ __('messages.tnc_required') }}</small>
                         </div>
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 text-center border-b">
-                                <button type="submit" class="nir-btn w-100" onclick="submitRegister()">Register</button>
+                                <button type="submit" class="nir-btn w-100" onclick="submitRegister()">{{ __('messages.register') }}</button>
                             </div>
                         </div>
                     </div>
@@ -186,9 +185,9 @@
             </div>
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
-                    <div class="fs-3 fw-bold text-center text-dark">Login</div>
-                    <p>Don't have an account?
-                        <a href="/register" class="theme fw-bold">Sign up now!</a>
+                    <div class="fs-3 fw-bold text-center text-dark">{{ __('messages.login') }}</div>
+                    <p>{{ __('messages.dont_have_account') }}
+                        <a href="/register" class="theme fw-bold">{{ __('messages.sign_up_now') }}</a>
                     </p>
                     
                     
@@ -197,13 +196,13 @@
                             @if($login->status && $login->provider === 'google')
                                 <a class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
                                     <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
-                                    <span class="">Sign-in Google</span>
+                                    <span class="">{{ __('messages.sign_in_google') }}</span>
                                 </a>
                             @endif
                             @if($login->status && $login->provider === 'facebook')
                                 <a href="{{ route('auth.social.redirect', ['social' => 'facebook']) }}" class="btn btn-primary btn-md d-flex align-items-center rounded-pill px-3 py-1 tw-bg-blue">
                                     <img src="https://img.icons8.com/color/24/000000/facebook.png" alt="Facebook Logo" class="me-2" style="">
-                                    <span class="tw-text-white">Log-in to Facebook</span>
+                                    <span class="tw-text-white">{{ __('messages.login_facebook') }}</span>
                                 </a>
                             @endif
                         </div>
@@ -242,25 +241,25 @@
                     <input type="hidden" name="intended_url" value="{{ url()->full() }}">
                     
                     <div class="form-group mb-2">
-                        <label for="email" class="text-dark mb-0"> Email</label>
-                        <input type="email" name="email" class="form-control customInput" id="emailLogin" placeholder="{{ $masaya->translate('Email Address') }}"
+                        <label for="email" class="text-dark mb-0"> {{ __('messages.email_label') }}</label>
+                        <input type="email" name="email" class="form-control customInput" id="emailLogin" placeholder="{{ __('messages.email_address') }}"
                             value="{{ old('email') }}" required>
 
                     </div>
                     <div class="form-group mb-2">
-                        <label for="password" class="text-dark mb-0">Password</label>
-                        <input type="password" name="password" class="form-control customInput" id="passwordLogin" placeholder="{{ $masaya->translate('Password') }}"
+                        <label for="password" class="text-dark mb-0">{{ __('messages.password') }}</label>
+                        <input type="password" name="password" class="form-control customInput" id="passwordLogin" placeholder="{{ __('messages.password') }}"
                             value="{{ old('password') }}" required>
                     </div>
                     <div class="form-group mb-2">
                         <input type="checkbox" class="custom-control-input" id="exampleCheck">
-                        <label class="custom-control-label mb-0" for="exampleCheck1">{{ $masaya->translate('Remember me') }}</label>
+                        <label class="custom-control-label mb-0" for="exampleCheck1">{{ __('messages.remember_me') }}</label>
                     </div>
                     <div class="comment-btn text-center mt-5">
-                        <button type="submit" class="nir-btn w-100" onclick="submitLogin()">{{ $masaya->translate('Login') }}</button>
+                        <button type="submit" class="nir-btn w-100" onclick="submitLogin()">{{ __('messages.login') }}</button>
                     </div>
                     <div class="d-flex justify-content-center mt-2 pb-5">
-                        <a href="#" style="font-size:14px" id="forgotPassword">{{ $masaya->translate('Forgot password?') }}
+                        <a href="#" style="font-size:14px" id="forgotPassword">{{ __('messages.forgot_password') }}
                         </a>
                     </div>
                 </form>

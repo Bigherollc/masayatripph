@@ -140,7 +140,7 @@
                             {{--                            <li><a href="/listVisa">{{ __('messages.visa') }}</a></li> --}}
                             <li><a href="/dining">{{ __('messages.dining') }}</a></li>
                             <li>
-                                <a href="{{ route('customer.transportation.wizard') }}">Transport</a>
+                                <a href="{{ route('customer.transportation.wizard') }}">{{ __('messages.transportation') }}</a>
                             </li>
                             <!-- <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"

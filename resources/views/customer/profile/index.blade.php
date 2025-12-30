@@ -31,7 +31,7 @@
         <div class="container ">
             <div class="row ">
                 <div class="col">
-                    <a href="/membership/my-account" class="tw-text-pink-400 tw-underline"><i class="fa fa-arrow-left"></i> Account overview</a>
+                    <a href="/membership/my-account" class="tw-text-pink-400 tw-underline"><i class="fa fa-arrow-left"></i> {{ __('messages.account_overview') }}</a>
                 </div>
             </div>
             <div class="row tw-pt-8">
@@ -44,17 +44,17 @@
                     <div id="profile" class="px-4 py-3"
                          style="border-left: 5px #F614CD solid; background-color: rgba(246, 20, 205, 0.1);">
                         <a href="#containerProfile" id="profileBtn">
-                            Profile
+                            {{ __('messages.profile') }}
                         </a>
                     </div>
                     <div id="masayaPoints" class="px-4 py-3">
                         <a href="#containerMasayaPoints" id="masayaPointsBtn">
-                            Masaya Points
+                            {{ __('messages.masaya_points') }}
                         </a>
                     </div>
                     <div id="customPassword" class="px-4 py-3">
                         <a href="#containerPassword" id="passwordBtn">
-                            Password
+                            {{ __('messages.password') }}
                         </a>
                     </div>
                 </div>

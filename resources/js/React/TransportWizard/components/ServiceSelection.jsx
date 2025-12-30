@@ -340,7 +340,7 @@ function ServiceSelection() {
                             >
                                 Schedule
                             </button>
-                            <button
+                            {/* <button
                                 type="button"
                                 onClick={() => {
                                     const now = new Date();
@@ -357,7 +357,7 @@ function ServiceSelection() {
                                 }`}
                             >
                                 Leave Now
-                            </button>
+                            </button> */}
                         </div>
 
                         {/* Date and Time */}

@@ -14,7 +14,7 @@
 
 <div id="pageLoader">
     <div class="h-100 w-100 d-flex justify-content-center align-items-center">
-        <img src="{{ asset('customer/images/loader.gif') }}" alt="Loading..." style="max-width: 20rem;">
+        <img src="{{ asset('customer/images/loader.gif') }}" alt="{{ __('messages.loading') }}" style="max-width: 20rem;">
     </div>
 </div>
 
