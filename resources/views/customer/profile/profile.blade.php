@@ -4,52 +4,52 @@
         <div class="col-12">
             <div class="px-5 rounded">
                 <div class="fs-3  text-dark">
-                    Personal and account information
+                    {{ __('messages.personal_account_info') }}
                 </div>
-                <p style="max-width: 40rem">Keep us posted by managing your profile here.</p>
+                <p style="max-width: 40rem">{{ __('messages.keep_us_posted') }}</p>
 
                 <div class="card-body">
                     <div class="row ">
                         <div class="col-lg-6">
                             <div class="form-group mb-3">
-                                <label for="firstName">{{ $masaya->translate('First Name') }}</label>
-                                <input type="text" name="firstName" class="form-control" id="firstName" placeholder="First Name" value="{{ $profile['firstName'] }}" required>
+                                <label for="firstName">{{ __('messages.first_name') }}</label>
+                                <input type="text" name="firstName" class="form-control" id="firstName" placeholder="{{ __('messages.first_name') }}" value="{{ $profile['firstName'] }}" required>
                             </div>
                             <div class="form-group mb-3">
-                                <label for="lastName">{{ $masaya->translate('Last Name') }}</label>
-                                <input type="text" name="lastName" class="form-control" id="lastName" placeholder="Last Name" value="{{ $profile['lastName'] }}" required>
+                                <label for="lastName">{{ __('messages.last_name') }}</label>
+                                <input type="text" name="lastName" class="form-control" id="lastName" placeholder="{{ __('messages.last_name') }}" value="{{ $profile['lastName'] }}" required>
                             </div>
                             <div class="form-group mb-3">
-                                <label for="city">{{ $masaya->translate('City') }}</label>
-                                <input type="text" name="city" class="form-control" id="city" placeholder="City" value="{{ count($profile['customer']) ?$profile['customer'][0]['city'] : '' }}" required>
+                                <label for="city">{{ __('messages.city') }}</label>
+                                <input type="text" name="city" class="form-control" id="city" placeholder="{{ __('messages.city') }}" value="{{ count($profile['customer']) ?$profile['customer'][0]['city'] : '' }}" required>
                             </div>
                             <div class="form-group mb-3">
-                                <label for="country">{{ $masaya->translate('Country') }}</label>
-                                <input type="text" name="country" class="form-control" id="country" placeholder="Country" value="{{ count($profile['customer']) ? $profile['customer'][0]['country'] : '' }}" required>
+                                <label for="country">{{ __('messages.country') }}</label>
+                                <input type="text" name="country" class="form-control" id="country" placeholder="{{ __('messages.country') }}" value="{{ count($profile['customer']) ? $profile['customer'][0]['country'] : '' }}" required>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group mb-3">
-                                <label for="birthday">{{ $masaya->translate('Birthday') }}</label>
-                                <input type="date" name="birthday" class="form-control" id="birthday" placeholder="Birthday" value="{{ count($profile['customer']) ? $profile['customer'][0]['birthday'] : '' }}" required>
+                                <label for="birthday">{{ __('messages.birthday') }}</label>
+                                <input type="date" name="birthday" class="form-control" id="birthday" placeholder="{{ __('messages.birthday') }}" value="{{ count($profile['customer']) ? $profile['customer'][0]['birthday'] : '' }}" required>
                             </div>
                             <div class="form-group mb-3">
-                                <label for="passport">{{ $masaya->translate('Passport') }}</label>
-                                <input type="text" name="passport" class="form-control" id="passport" placeholder="Passport Number" value="{{ count($profile['customer']) ? $profile['customer'][0]['passport'] : '' }}">
+                                <label for="passport">{{ __('messages.passport') }}</label>
+                                <input type="text" name="passport" class="form-control" id="passport" placeholder="{{ __('messages.passport_number') }}" value="{{ count($profile['customer']) ? $profile['customer'][0]['passport'] : '' }}">
                             </div>
                             <div class="form-group mb-3">
-                                <label for="mobileNumber">{{ $masaya->translate('Mobile Number') }}</label>
-                                <input type="text" name="mobileNumber" class="form-control" id="mobileNumber" placeholder="Mobile No. (11 Digit Number)" value="{{ $profile['mobileNumber'] }}"
+                                <label for="mobileNumber">{{ __('messages.mobile_number') }}</label>
+                                <input type="text" name="mobileNumber" class="form-control" id="mobileNumber" placeholder="{{ __('messages.mobile_number_placeholder') }}" value="{{ $profile['mobileNumber'] }}"
                                     required>
                             </div>
                             <div class="form-group mb-3">
-                                <label for="email">{{ $masaya->translate('Email Address') }}</label>
-                                <input type="email" name="email" class="form-control" id="email" placeholder="Email Address" value="{{ $profile['email'] }}" required>
+                                <label for="email">{{ __('messages.email_address') }}</label>
+                                <input type="email" name="email" class="form-control" id="email" placeholder="{{ __('messages.email_address') }}" value="{{ $profile['email'] }}" required>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4 float-end">
-                        <button type="submit" class="nir-btn w-100" id="btnUpdateProfile">{{ $masaya->translate('Update Profile') }}</button>
+                        <button type="submit" class="nir-btn w-100" id="btnUpdateProfile">{{ __('messages.update_profile') }}</button>
                     </div>
                 </div>
             </div>

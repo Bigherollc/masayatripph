@@ -26,11 +26,14 @@ const STEPS = [
     { id: 4, title: 'Payment', component: PaymentStep },
 ];
 
-function TransportWizardApp({ isAuthenticated = false, user = null }) {
+function TransportWizardApp({ isAuthenticated = false, user = null, translations = {} }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [isComplete, setIsComplete] = useState(false);
     const [mapConfig, setMapConfig] = useState({ api_key: null, enabled: false });
     const [loading, setLoading] = useState(true);
+    
+    // Helper function to get translation
+    const t = (key, fallback = '') => translations[key] || fallback || key;
     
     // Wizard data state
     const [wizardData, setWizardData] = useState({
@@ -140,6 +143,8 @@ function TransportWizardApp({ isAuthenticated = false, user = null }) {
         mapConfig,
         isAuthenticated,
         user,
+        translations,
+        t,
         updateWizardData,
         nextStep,
         prevStep,

@@ -273,7 +273,7 @@
 import {ref, reactive, defineProps, onMounted, nextTick, watch} from 'vue';
 import {useToast} from 'primevue/usetoast';
 import axios from 'axios';
-import {init, createElement} from '@airwallex/components-sdk';
+import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 import { loadStripe } from "@stripe/stripe-js"
 
 
@@ -429,12 +429,15 @@ const updatePaymentIntent = async () => {
 
 const loadDropInElement = async (data) => {
     try {
-        await init({
-            env: 'demo',
-            enabledElements: ['payments'],
-        });
+        console.log('[Purchase] Loading Airwallex drop-in');
+        const airwallex = await loadAirwallexSDK('demo');
+        
+        if (!airwallex) {
+            throw new Error('Airwallex SDK failed to load');
+        }
 
-        const dropInInstance = await createElement('dropIn', {
+        console.log('[Purchase] Creating drop-in element');
+        const dropInInstance = await airwallex.createElement('dropIn', {
             intent_id: data.intent_id,
             client_secret: data.client_secret,
             currency: data.currency,
@@ -445,6 +448,7 @@ const loadDropInElement = async (data) => {
 
         await nextTick();
 
+        console.log('[Purchase] Mounting drop-in');
         dropInInstance.mount('drop-in');
         dropInInstance.on('ready', onReady);
         dropInInstance.on('success', onSuccess);

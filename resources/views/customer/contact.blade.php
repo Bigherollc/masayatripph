@@ -553,9 +553,8 @@
 @section('content')
     <section class="contact-hero">
         <div class="hero-content">
-            <h1>Get in Touch</h1>
-            <p>Have questions or need assistance? We're here to help make your journey with MasayaTrip unforgettable. Reach
-                out to us anytime!</p>
+            <h1>{{ __('messages.contact_get_in_touch') }}</h1>
+            <p>{{ __('messages.contact_hero_desc') }}</p>
         </div>
     </section>
 
@@ -565,27 +564,27 @@
                 <div class="info-card">
                     <div class="info-card-header">
                         <div class="info-icon">📧</div>
-                        <h3>Email Us</h3>
+                        <h3>{{ __('messages.contact_email_us') }}</h3>
                     </div>
-                    <p>Drop us a line and we'll get back to you as soon as possible.</p>
+                    <p>{{ __('messages.contact_email_desc') }}</p>
                     <p><a href="mailto:booking@masayatrip.com">booking@masayatrip.com</a></p>
                 </div>
 
                 {{-- <div class="info-card">
                     <div class="info-card-header">
                         <div class="info-icon">📞</div>
-                        <h3>Call Us</h3>
+                        <h3>{{ __('messages.contact_call_us') }}</h3>
                     </div>
-                    <p>Speak directly with our support team during business hours.</p>
+                    <p>{{ __('messages.contact_call_desc') }}</p>
                     <p><a href="tel:+639761442451">+63 976 1-4 2451</a></p>
                 </div> --}}
 
                 <div class="info-card">
                     <div class="info-card-header">
                         <div class="info-icon">🏢</div>
-                        <h3>Visit Our Office</h3>
+                        <h3>{{ __('messages.contact_visit_office') }}</h3>
                     </div>
-                    <p><strong>Hong Kong Head Office</strong></p>
+                    <p><strong>{{ __('messages.contact_hk_office') }}</strong></p>
                     <p>Unit 1603, The L.Plaza,
                         <br>
                         367-375 Queen's Road Central
@@ -605,13 +604,13 @@
 
                 @if ($errors->any() && !session('success'))
                     <div class="alert-message alert-error">
-                        <p>⚠️ Please correct the errors below and try again.</p>
+                        <p>⚠️ {{ __('messages.contact_correct_errors') }}</p>
                     </div>
                 @endif
 
                 <div class="form-header">
-                    <h2>Send Us a Message</h2>
-                    <p class="subtitle">Fill out the form below and our team will respond within 24 hours.</p>
+                    <h2>{{ __('messages.contact_send_message') }}</h2>
+                    <p class="subtitle">{{ __('messages.contact_form_subtitle') }}</p>
                 </div>
 
 
@@ -619,39 +618,39 @@
                     @csrf
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="name">Full Name <span>*</span></label>
-                            <input type="text" id="name" name="name" class="form-control" required placeholder="Enter name">
+                            <label for="name">{{ __('messages.contact_full_name') }} <span>*</span></label>
+                            <input type="text" id="name" name="name" class="form-control" required placeholder="{{ __('messages.enter_name') }}">
                             <span class="field-error" id="error-name"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="email">Email Address <span>*</span></label>
-                            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter Email">
+                            <label for="email">{{ __('messages.contact_email_address') }} <span>*</span></label>
+                            <input type="email" id="email" name="email" class="form-control" required placeholder="{{ __('messages.enter_email') }}">
                             <span class="field-error" id="error-email"></span>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter Phone">
+                            <label for="phone">{{ __('messages.contact_phone_number') }}</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="{{ __('messages.enter_phone') }}">
                             <span class="field-error" id="error-phone"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="subject">Subject</label>
-                            <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter Subject">
+                            <label for="subject">{{ __('messages.contact_subject') }}</label>
+                            <input type="text" id="subject" name="subject" class="form-control" placeholder="{{ __('messages.enter_subject') }}">
                             <span class="field-error" id="error-subject"></span>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="message">Message <span>*</span></label>
-                        <textarea id="message" name="message" class="form-control" required placeholder="Tell us more about your inquiry..."></textarea>
+                        <label for="message">{{ __('messages.contact_message') }} <span>*</span></label>
+                        <textarea id="message" name="message" class="form-control" required placeholder="{{ __('messages.contact_message_placeholder') }}"></textarea>
                         <span class="field-error" id="error-message"></span>
                     </div>
 
-                    <button type="submit" id="contactus-submit-btn" class="submit-btn">Send Message</button>
+                    <button type="submit" id="contactus-submit-btn" class="submit-btn">{{ __('messages.contact_send_button') }}</button>
                 </form>
             </div>
         </div>
@@ -673,7 +672,7 @@
                 document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
 
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Sending...';
+                submitBtn.textContent = '{{ __('messages.contact_sending') }}';
 
                 const formData = new FormData(form);
 
@@ -693,8 +692,8 @@
                         form.reset();
                         Swal.fire({
                             icon: 'success',
-                            title: 'Message Sent!',
-                            text: data.message || "Your message has been sent successfully. We'll get back to you soon!",
+                            title: '{{ __('messages.contact_success_title') }}',
+                            text: data.message || "{{ __('messages.contact_success_message') }}",
                             confirmButtonColor: '#667eea'
                         });
                     } else if (response.status === 422) {
@@ -708,16 +707,16 @@
                         }
                         Swal.fire({
                             icon: 'error',
-                            title: 'Validation Error',
-                            text: 'Please correct the errors in the form.',
+                            title: '{{ __('messages.contact_validation_error') }}',
+                            text: '{{ __('messages.contact_validation_error_desc') }}',
                             confirmButtonColor: '#667eea'
                         });
                     } else {
                         // ❌ Unexpected Error
                         Swal.fire({
                             icon: 'error',
-                            title: 'Something went wrong',
-                            text: 'Please try again later.',
+                            title: '{{ __('messages.contact_error_title') }}',
+                            text: '{{ __('messages.contact_error_desc') }}',
                             confirmButtonColor: '#667eea'
                         });
                     }
@@ -726,14 +725,14 @@
                     console.error('Error:', error);
                     Swal.fire({
                         icon: 'error',
-                        title: 'Network Error',
-                        text: 'Unable to send your message. Please check your connection.',
+                        title: '{{ __('messages.contact_network_error') }}',
+                        text: '{{ __('messages.contact_network_error_desc') }}',
                         confirmButtonColor: '#667eea'
                     });
                 })
                 .finally(() => {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'Send Message';
+                    submitBtn.textContent = '{{ __('messages.contact_send_button') }}';
                 });
             });
         });

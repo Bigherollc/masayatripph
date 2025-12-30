@@ -39,27 +39,27 @@
                     <TabList class="w-100">
                         <Tab value="0" as="div" class="d-flex align-items-center gap-2">
                             <i class="fas fa-list-check fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Itinerary</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.itinerary }}</span>
                         </Tab>
                         <Tab value="1" as="div" class="d-flex align-items-center gap-2" v-if="tour.details.package_inclusions != null">
                             <i class="fas fa-check fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Inclusions</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.inclusions }}</span>
                         </Tab>
                         <Tab value="2" as="div" class="d-flex align-items-center gap-2" v-if="tour.details.package_exclusions != null">
                             <i class="fas fa-times fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Exclusions</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.exclusions }}</span>
                         </Tab>
                         <Tab value="3" as="div" class="d-flex align-items-center gap-2" v-show="tour.accommodation != null">
                             <i class="fas fa-bed fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Accomodation</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.accommodation }}</span>
                         </Tab>
                         <Tab value="4" as="div" class="d-flex align-items-center gap-2" v-show="tour.transportation != null">
                             <i class="fas fa-car fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Transportation</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.transportation }}</span>
                         </Tab>
                         <Tab value="5" as="div" class="d-flex align-items-center gap-2"  v-show="tour.terms_and_conditions != null">
                             <i class="fas fa-file-contract fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Terms and Conditions</span>
+                            <span class="font-bold whitespace-nowrap">{{ translations.terms_conditions }}</span>
                         </Tab>
                     </TabList>
                     <TabPanels>
@@ -138,7 +138,7 @@
                 <Button v-else :label="translations.next" data-bs-toggle="modal" data-bs-target="#loginModal" class="w-100" size="large" raised />
             </div>
             <div v-else class=" mt-5">
-                <Message class="w-100 text-center" severity="error">Voucher already Expired!</Message>
+                <Message class="w-100 text-center" severity="error">{{ translations.voucher_expired }}</Message>
             </div>
         </div>
     </div>
