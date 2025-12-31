@@ -117,7 +117,7 @@
                 style="max-height: 0px; transition-duration: 600ms; white-space:nowrap">
                 <li style="width: 110px"><a href="/eSim">{{ __('messages.esim') }}</a></li>
                 <li style="width: 110px"><a href="/insurances">{{ __('messages.insurances') }}</a></li>
-                
+
             </ul>
         </li>
         <li>

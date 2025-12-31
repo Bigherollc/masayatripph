@@ -3,13 +3,27 @@
 @section('title', 'Add Transport Vehicle')
 @section('customPageCSS')
     <style>
-        #map { height: 300px; width: 100%; border-radius: 8px; }
-        .image-preview { 
-            width: 100px; height: 80px; 
-            object-fit: cover; border-radius: 4px; 
-            margin: 5px; border: 2px solid #ddd;
+        #map {
+            height: 300px;
+            width: 100%;
+            border-radius: 8px;
         }
-        .preview-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+        .image-preview {
+            width: 100px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin: 5px;
+            border: 2px solid #ddd;
+        }
+
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
     </style>
 @endsection
 
@@ -48,13 +62,13 @@
 
                                 <form action="/transportVehicle/store" method="POST" enctype="multipart/form-data">
                                     @csrf
-                                    
+
                                     <h5 class="mb-3"><i class="mdi mdi-car mr-2"></i>Vehicle Information</h5>
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Vehicle Name <span class="text-danger">*</span></label>
-                                                <input type="text" name="name" class="form-control" required 
+                                                <input type="text" name="name" class="form-control" required
                                                     value="{{ old('name') }}" placeholder="e.g., Toyota Innova Premium">
                                             </div>
                                         </div>
@@ -62,11 +76,19 @@
                                             <div class="form-group">
                                                 <label>Vehicle Type <span class="text-danger">*</span></label>
                                                 <select name="vehicle_type" class="form-control" required>
-                                                    <option value="sedan" {{ old('vehicle_type') == 'sedan' ? 'selected' : '' }}>Sedan</option>
-                                                    <option value="suv" {{ old('vehicle_type') == 'suv' ? 'selected' : '' }}>SUV</option>
-                                                    <option value="van" {{ old('vehicle_type') == 'van' ? 'selected' : '' }}>Van</option>
-                                                    <option value="luxury" {{ old('vehicle_type') == 'luxury' ? 'selected' : '' }}>Luxury</option>
-                                                    <option value="minibus" {{ old('vehicle_type') == 'minibus' ? 'selected' : '' }}>Minibus</option>
+                                                    <option value="sedan"
+                                                        {{ old('vehicle_type') == 'sedan' ? 'selected' : '' }}>Sedan
+                                                    </option>
+                                                    <option value="suv"
+                                                        {{ old('vehicle_type') == 'suv' ? 'selected' : '' }}>SUV</option>
+                                                    <option value="van"
+                                                        {{ old('vehicle_type') == 'van' ? 'selected' : '' }}>Van</option>
+                                                    <option value="luxury"
+                                                        {{ old('vehicle_type') == 'luxury' ? 'selected' : '' }}>Luxury
+                                                    </option>
+                                                    <option value="minibus"
+                                                        {{ old('vehicle_type') == 'minibus' ? 'selected' : '' }}>Minibus
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>
@@ -76,22 +98,29 @@
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Brand</label>
-                                                <input type="text" name="brand" class="form-control" 
+                                                <input type="text" name="brand" class="form-control"
                                                     value="{{ old('brand') }}" placeholder="e.g., Toyota">
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Model</label>
-                                                <input type="text" name="model" class="form-control" 
+                                                <input type="text" name="model" class="form-control"
                                                     value="{{ old('model') }}" placeholder="e.g., Innova Crysta">
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Plate Number</label>
-                                                <input type="text" name="plate_number" class="form-control" 
+                                                <input type="text" name="plate_number" class="form-control"
                                                     value="{{ old('plate_number') }}" placeholder="e.g., ABC 1234">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>Drivers Code (Secret)</label>
+                                                <input type="text" name="drivers_code" class="form-control"
+                                                    value="{{ old('drivers_code') }}" placeholder="e.g., SECRET123">
                                             </div>
                                         </div>
                                     </div>
@@ -100,22 +129,25 @@
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Passenger Capacity <span class="text-danger">*</span></label>
-                                                <input type="number" name="passenger_capacity" class="form-control" 
-                                                    value="{{ old('passenger_capacity', 4) }}" min="1" max="50" required>
+                                                <input type="number" name="passenger_capacity" class="form-control"
+                                                    value="{{ old('passenger_capacity', 4) }}" min="1"
+                                                    max="50" required>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Luggage Capacity <span class="text-danger">*</span></label>
-                                                <input type="number" name="luggage_capacity" class="form-control" 
-                                                    value="{{ old('luggage_capacity', 2) }}" min="0" max="20" required>
+                                                <input type="number" name="luggage_capacity" class="form-control"
+                                                    value="{{ old('luggage_capacity', 2) }}" min="0" max="20"
+                                                    required>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Service Radius (km) <span class="text-danger">*</span></label>
-                                                <input type="number" name="service_radius_km" class="form-control" 
-                                                    value="{{ old('service_radius_km', 30) }}" min="1" max="500" required>
+                                                <input type="number" name="service_radius_km" class="form-control"
+                                                    value="{{ old('service_radius_km', 30) }}" min="1"
+                                                    max="500" required>
                                             </div>
                                         </div>
                                     </div>
@@ -124,62 +156,68 @@
                                         <div class="col-12">
                                             <div class="form-group">
                                                 <label>Description</label>
-                                                <textarea name="description" class="form-control" rows="3" 
-                                                    placeholder="Vehicle features and amenities...">{{ old('description') }}</textarea>
+                                                <textarea name="description" class="form-control" rows="3" placeholder="Vehicle features and amenities...">{{ old('description') }}</textarea>
                                             </div>
                                         </div>
                                     </div>
 
                                     <hr class="my-4">
-                                    <h5 class="mb-3"><i class="mdi mdi-map-marker mr-2"></i>Parked Location (Headquarters)</h5>
-                                    
+                                    <h5 class="mb-3"><i class="mdi mdi-map-marker mr-2"></i>Parked Location
+                                        (Headquarters)</h5>
+
                                     <div class="row">
                                         <div class="col-md-8">
                                             <div class="form-group">
                                                 <label>Address <span class="text-danger">*</span></label>
-                                                <input type="text" id="addressInput" name="parked_address" class="form-control" 
-                                                    value="{{ old('parked_address') }}" required placeholder="Search or click on map...">
+                                                <input type="text" id="addressInput" name="parked_address"
+                                                    class="form-control" value="{{ old('parked_address') }}" required
+                                                    placeholder="Search or click on map...">
                                             </div>
                                         </div>
                                         <div class="col-md-2">
                                             <div class="form-group">
                                                 <label>Latitude</label>
-                                                <input type="text" id="latInput" name="parked_latitude" class="form-control" 
-                                                    value="{{ old('parked_latitude') }}" readonly required>
+                                                <input type="text" id="latInput" name="parked_latitude"
+                                                    class="form-control" value="{{ old('parked_latitude') }}" readonly
+                                                    required>
                                             </div>
                                         </div>
                                         <div class="col-md-2">
                                             <div class="form-group">
                                                 <label>Longitude</label>
-                                                <input type="text" id="lngInput" name="parked_longitude" class="form-control" 
-                                                    value="{{ old('parked_longitude') }}" readonly required>
+                                                <input type="text" id="lngInput" name="parked_longitude"
+                                                    class="form-control" value="{{ old('parked_longitude') }}" readonly
+                                                    required>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-12">
                                             <div id="map"></div>
-                                            <small class="text-muted">Click on the map or search for an address to set the vehicle's parked location.</small>
+                                            <small class="text-muted">Click on the map or search for an address to set the
+                                                vehicle's parked location.</small>
                                         </div>
                                     </div>
 
                                     <hr class="my-4">
                                     <h5 class="mb-3"><i class="mdi mdi-cash mr-2"></i>Pricing</h5>
-                                    
+
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Base Fare (PHP)</label>
-                                                <input type="number" name="base_fare" class="form-control" step="0.01" 
-                                                    value="{{ old('base_fare', 0) }}" min="0" placeholder="0.00">
+                                                <input type="number" name="base_fare" class="form-control"
+                                                    step="0.01" value="{{ old('base_fare', 0) }}" min="0"
+                                                    placeholder="0.00">
                                                 <small class="text-muted">Fixed fare added to all pickup/drop trips</small>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Price per Kilometer (PHP)</label>
-                                                <input type="number" name="price_per_km" class="form-control" step="0.01" 
-                                                    value="{{ old('price_per_km', 0) }}" min="0" placeholder="0.00">
+                                                <input type="number" name="price_per_km" class="form-control"
+                                                    step="0.01" value="{{ old('price_per_km', 0) }}" min="0"
+                                                    placeholder="0.00">
                                                 <small class="text-muted">Rate per km for pickup/drop service</small>
                                             </div>
                                         </div>
@@ -189,48 +227,57 @@
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Hourly Rate (PHP)</label>
-                                                <input type="number" name="hourly_rate" class="form-control" step="0.01" 
-                                                    value="{{ old('hourly_rate', 0) }}" min="0" placeholder="0.00">
+                                                <input type="number" name="hourly_rate" class="form-control"
+                                                    step="0.01" value="{{ old('hourly_rate', 0) }}" min="0"
+                                                    placeholder="0.00">
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Half Day Rate - 4 hours (PHP)</label>
-                                                <input type="number" name="half_day_rate" class="form-control" step="0.01" 
-                                                    value="{{ old('half_day_rate', 0) }}" min="0" placeholder="0.00">
+                                                <input type="number" name="half_day_rate" class="form-control"
+                                                    step="0.01" value="{{ old('half_day_rate', 0) }}" min="0"
+                                                    placeholder="0.00">
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Full Day Rate - 8 hours (PHP)</label>
-                                                <input type="number" name="full_day_rate" class="form-control" step="0.01" 
-                                                    value="{{ old('full_day_rate', 0) }}" min="0" placeholder="0.00">
+                                                <input type="number" name="full_day_rate" class="form-control"
+                                                    step="0.01" value="{{ old('full_day_rate', 0) }}" min="0"
+                                                    placeholder="0.00">
                                             </div>
                                         </div>
                                     </div>
 
                                     <hr class="my-4">
                                     <h5 class="mb-3"><i class="mdi mdi-cog mr-2"></i>Service Availability</h5>
-                                    
+
                                     <div class="row">
                                         <div class="col-md-4">
                                             <div class="custom-control custom-switch mb-3">
-                                                <input type="checkbox" class="custom-control-input" id="availablePickupDrop" 
-                                                    name="available_for_pickup_drop" value="1" {{ old('available_for_pickup_drop', true) ? 'checked' : '' }}>
-                                                <label class="custom-control-label" for="availablePickupDrop">Available for Pickup & Drop</label>
+                                                <input type="checkbox" class="custom-control-input"
+                                                    id="availablePickupDrop" name="available_for_pickup_drop"
+                                                    value="1"
+                                                    {{ old('available_for_pickup_drop', true) ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="availablePickupDrop">Available
+                                                    for Pickup & Drop</label>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="custom-control custom-switch mb-3">
-                                                <input type="checkbox" class="custom-control-input" id="availableCarHire" 
-                                                    name="available_for_car_hire" value="1" {{ old('available_for_car_hire', true) ? 'checked' : '' }}>
-                                                <label class="custom-control-label" for="availableCarHire">Available for Car Hire</label>
+                                                <input type="checkbox" class="custom-control-input" id="availableCarHire"
+                                                    name="available_for_car_hire" value="1"
+                                                    {{ old('available_for_car_hire', true) ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="availableCarHire">Available for
+                                                    Car Hire</label>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="custom-control custom-switch mb-3">
-                                                <input type="checkbox" class="custom-control-input" id="isActive" 
-                                                    name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }}>
+                                                <input type="checkbox" class="custom-control-input" id="isActive"
+                                                    name="is_active" value="1"
+                                                    {{ old('is_active', true) ? 'checked' : '' }}>
                                                 <label class="custom-control-label" for="isActive">Active</label>
                                             </div>
                                         </div>
@@ -238,14 +285,16 @@
 
                                     <hr class="my-4">
                                     <h5 class="mb-3"><i class="mdi mdi-image-multiple mr-2"></i>Vehicle Images</h5>
-                                    
+
                                     <div class="row">
                                         <div class="col-12">
                                             <div class="form-group">
                                                 <label>Upload Images</label>
-                                                <input type="file" name="images[]" class="form-control" 
-                                                    accept="image/jpeg,image/jpg,image/png,image/webp" multiple id="imageInput">
-                                                <small class="text-muted">Max 5MB per image. First image will be set as primary.</small>
+                                                <input type="file" name="images[]" class="form-control"
+                                                    accept="image/jpeg,image/jpg,image/png,image/webp" multiple
+                                                    id="imageInput">
+                                                <small class="text-muted">Max 5MB per image. First image will be set as
+                                                    primary.</small>
                                             </div>
                                             <div class="preview-container" id="imagePreview"></div>
                                         </div>
@@ -287,71 +336,79 @@
         });
     </script>
 
-    @if($googleMapsApiKey)
-    <script>
-        let map, marker, autocomplete;
+    @if ($googleMapsApiKey)
+        <script>
+            let map, marker, autocomplete;
 
-        function initMap() {
-            const defaultLocation = { lat: 14.5995, lng: 120.9842 }; // Manila
-            
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: defaultLocation,
-                zoom: 12,
-            });
+            function initMap() {
+                const defaultLocation = {
+                    lat: 14.5995,
+                    lng: 120.9842
+                }; // Manila
 
-            marker = new google.maps.Marker({
-                position: defaultLocation,
-                map: map,
-                draggable: true,
-            });
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: defaultLocation,
+                    zoom: 12,
+                });
 
-            // Initialize Places Autocomplete
-            autocomplete = new google.maps.places.Autocomplete(
-                document.getElementById('addressInput'),
-                { types: ['geocode'] }
-            );
+                marker = new google.maps.Marker({
+                    position: defaultLocation,
+                    map: map,
+                    draggable: true,
+                });
 
-            autocomplete.addListener('place_changed', function() {
-                const place = autocomplete.getPlace();
-                if (place.geometry) {
-                    map.setCenter(place.geometry.location);
-                    marker.setPosition(place.geometry.location);
-                    updateCoordinates(place.geometry.location.lat(), place.geometry.location.lng());
-                }
-            });
+                // Initialize Places Autocomplete
+                autocomplete = new google.maps.places.Autocomplete(
+                    document.getElementById('addressInput'), {
+                        types: ['geocode']
+                    }
+                );
 
-            // Map click handler
-            map.addListener('click', function(e) {
-                marker.setPosition(e.latLng);
-                updateCoordinates(e.latLng.lat(), e.latLng.lng());
-                reverseGeocode(e.latLng);
-            });
+                autocomplete.addListener('place_changed', function() {
+                    const place = autocomplete.getPlace();
+                    if (place.geometry) {
+                        map.setCenter(place.geometry.location);
+                        marker.setPosition(place.geometry.location);
+                        updateCoordinates(place.geometry.location.lat(), place.geometry.location.lng());
+                    }
+                });
 
-            // Marker drag handler
-            marker.addListener('dragend', function(e) {
-                updateCoordinates(e.latLng.lat(), e.latLng.lng());
-                reverseGeocode(e.latLng);
-            });
-        }
+                // Map click handler
+                map.addListener('click', function(e) {
+                    marker.setPosition(e.latLng);
+                    updateCoordinates(e.latLng.lat(), e.latLng.lng());
+                    reverseGeocode(e.latLng);
+                });
 
-        function updateCoordinates(lat, lng) {
-            document.getElementById('latInput').value = lat.toFixed(8);
-            document.getElementById('lngInput').value = lng.toFixed(8);
-        }
+                // Marker drag handler
+                marker.addListener('dragend', function(e) {
+                    updateCoordinates(e.latLng.lat(), e.latLng.lng());
+                    reverseGeocode(e.latLng);
+                });
+            }
 
-        function reverseGeocode(latLng) {
-            const geocoder = new google.maps.Geocoder();
-            geocoder.geocode({ location: latLng }, function(results, status) {
-                if (status === 'OK' && results[0]) {
-                    document.getElementById('addressInput').value = results[0].formatted_address;
-                }
-            });
-        }
-    </script>
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initMap" async defer></script>
+            function updateCoordinates(lat, lng) {
+                document.getElementById('latInput').value = lat.toFixed(8);
+                document.getElementById('lngInput').value = lng.toFixed(8);
+            }
+
+            function reverseGeocode(latLng) {
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({
+                    location: latLng
+                }, function(results, status) {
+                    if (status === 'OK' && results[0]) {
+                        document.getElementById('addressInput').value = results[0].formatted_address;
+                    }
+                });
+            }
+        </script>
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initMap"
+            async defer></script>
     @else
-    <script>
-        document.getElementById('map').innerHTML = '<div class="alert alert-warning m-3">Google Maps API Key not configured. Please add it in the settings above.</div>';
-    </script>
+        <script>
+            document.getElementById('map').innerHTML =
+                '<div class="alert alert-warning m-3">Google Maps API Key not configured. Please add it in the settings above.</div>';
+        </script>
     @endif
 @endsection

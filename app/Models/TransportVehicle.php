@@ -18,6 +18,7 @@ class TransportVehicle extends Model
         'brand',
         'model',
         'plate_number',
+        'drivers_code',
         'passenger_capacity',
         'luggage_capacity',
         'description',
@@ -92,8 +93,8 @@ class TransportVehicle extends Model
         $lonDiff = deg2rad($longitude - $this->parked_longitude);
 
         $a = sin($latDiff / 2) * sin($latDiff / 2) +
-             cos(deg2rad($this->parked_latitude)) * cos(deg2rad($latitude)) *
-             sin($lonDiff / 2) * sin($lonDiff / 2);
+            cos(deg2rad($this->parked_latitude)) * cos(deg2rad($latitude)) *
+            sin($lonDiff / 2) * sin($lonDiff / 2);
 
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
 
@@ -113,11 +114,11 @@ class TransportVehicle extends Model
             // Check for overlapping bookings
             $query->where(function ($q) use ($startTime, $endTime) {
                 $q->whereBetween('pickup_time', [$startTime, $endTime])
-                  ->orWhere(function ($subQ) use ($startTime, $endTime) {
-                      $subQ->where('pickup_time', '<=', $startTime)
-                           ->whereNotNull('hire_end_time')
-                           ->where('hire_end_time', '>=', $startTime);
-                  });
+                    ->orWhere(function ($subQ) use ($startTime, $endTime) {
+                        $subQ->where('pickup_time', '<=', $startTime)
+                            ->whereNotNull('hire_end_time')
+                            ->where('hire_end_time', '>=', $startTime);
+                    });
             });
         } else {
             $query->where('pickup_time', $startTime);

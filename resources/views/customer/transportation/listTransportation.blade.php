@@ -340,4 +340,18 @@
     // });
     // });
     </script>
+    @if (!Auth::check())
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var loginModalElement = document.getElementById('loginModal');
+                if (loginModalElement) {
+                    var loginModal = new bootstrap.Modal(loginModalElement, {
+                        backdrop: 'static',
+                        keyboard: false
+                    });
+                    loginModal.show();
+                }
+            });
+        </script>
+    @endif
 @endsection

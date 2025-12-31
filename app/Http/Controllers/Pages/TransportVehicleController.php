@@ -70,6 +70,7 @@ class TransportVehicleController extends Controller
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'plate_number' => 'nullable|string|max:50',
+            'drivers_code' => 'required|string|max:50|unique:transport_vehicles,drivers_code',
             'passenger_capacity' => 'required|integer|min:1|max:50',
             'luggage_capacity' => 'required|integer|min:0|max:20',
             'description' => 'nullable|string',
@@ -107,6 +108,7 @@ class TransportVehicleController extends Controller
                 'brand' => $request->input('brand'),
                 'model' => $request->input('model'),
                 'plate_number' => $request->input('plate_number'),
+                'drivers_code' => $request->input('drivers_code'),
                 'passenger_capacity' => $request->input('passenger_capacity', 4),
                 'luggage_capacity' => $request->input('luggage_capacity', 2),
                 'description' => $request->input('description'),
@@ -191,6 +193,7 @@ class TransportVehicleController extends Controller
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'plate_number' => 'nullable|string|max:50',
+            'drivers_code' => 'required|string|max:50|unique:transport_vehicles,drivers_code,' . $id,
             'passenger_capacity' => 'required|integer|min:1|max:50',
             'luggage_capacity' => 'required|integer|min:0|max:20',
             'description' => 'nullable|string',
@@ -230,6 +233,7 @@ class TransportVehicleController extends Controller
                 'brand' => $request->input('brand'),
                 'model' => $request->input('model'),
                 'plate_number' => $request->input('plate_number'),
+                'drivers_code' => $request->input('drivers_code'),
                 'passenger_capacity' => $request->input('passenger_capacity', 4),
                 'luggage_capacity' => $request->input('luggage_capacity', 2),
                 'description' => $request->input('description'),
@@ -260,7 +264,7 @@ class TransportVehicleController extends Controller
                 $imagesToDelete = TransportVehicleImage::whereIn('id', $deleteIds)
                     ->where('vehicle_id', $vehicle->id)
                     ->get();
-                
+
                 foreach ($imagesToDelete as $image) {
                     Storage::disk('public')->delete($image->image_path);
                     $image->delete();
@@ -331,12 +335,12 @@ class TransportVehicleController extends Controller
     {
         try {
             $vehicle = TransportVehicle::findOrFail($id);
-            
+
             // Check for active bookings
             $activeBookings = TransportBooking::where('transport_vehicle_id', $id)
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->count();
-            
+
             if ($activeBookings > 0) {
                 return redirect()->back()->with([
                     'response' => ['errors' => ['Cannot delete vehicle with active bookings.'], 'message' => 'Error'],
