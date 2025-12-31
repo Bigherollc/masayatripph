@@ -232,11 +232,21 @@ class TransportWizardApiController extends Controller
 
                     // Send email
                     $user = $booking->user; // May be null
+
+                    Log::info('Preparing to send transport confirmation email', [
+                        'to' => $booking->customer_email,
+                        'booking_number' => $booking->booking_number,
+                        'email_data' => $emailData
+                    ]);
+
                     Mail::to($booking->customer_email)->send(
                         new DynamicEmail('transport-booking-confirmation', $emailData, $user)
                     );
+
+                    Log::info('Transport confirmation email sent successfully');
                 } catch (\Exception $th) {
                     Log::error('Transport email error: ' . $th->getMessage());
+                    Log::error($th->getTraceAsString());
                 }
 
                 return response()->json([
