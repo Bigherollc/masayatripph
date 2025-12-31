@@ -99,6 +99,11 @@
     @viteReactRefresh
     @vite(['resources/js/React/TransportWizard/index.jsx'], 'build-root')
     @if (!Auth::check())
+        <style>
+            #loginModal .btn-close {
+                display: none !important;
+            }
+        </style>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 var loginModalElement = document.getElementById('loginModal');
@@ -108,6 +113,18 @@
                         keyboard: false
                     });
                     loginModal.show();
+
+                    // Prevent closing
+                    loginModalElement.addEventListener('hide.bs.modal', function(e) {
+                        e.preventDefault();
+                    });
+
+                    // Just in case it gets closed somehow, check and reopen
+                    setInterval(function() {
+                        if (!document.body.classList.contains('modal-open')) {
+                            loginModal.show();
+                        }
+                    }, 1000);
                 }
             });
         </script>
