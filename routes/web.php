@@ -109,7 +109,7 @@ Route::get('/diningCheckout', function () {
 
 // Transport Verification (Public)
 Route::get('/transport/verify', [TransportVerificationController::class, 'show'])->name('transport.verification.show');
-Route::post('/transport/verify', [TransportVerificationController::class, 'verify'])->name('transport.verification.verify');
+Route::post('/transport/verification', [TransportVerificationController::class, 'verify'])->name('transport.verification.verify');
 
 Route::group(['prefix' => 'transportations'], function () {
     Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');

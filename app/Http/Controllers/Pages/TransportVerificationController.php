@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Validator;
 
 class TransportVerificationController extends Controller
 {
-    /**
-     * Show verification form
-     */
     public function show(Request $request)
     {
         $ref = $request->query('ref');
@@ -21,13 +18,14 @@ class TransportVerificationController extends Controller
             try {
                 $bookingNumber = \Illuminate\Support\Facades\Crypt::decryptString($ref);
             } catch (\Illuminate\Contracts\Encryption\DecryptException $e) {
-                // Handle invalid hash, maybe log or leave null
+                return redirect()->back()->withErrors(['error' => 'Invalid booking reference.']);
             }
         }
 
         $data = [
             'pageType' => 'withHeader',
         ];
+        // $bookingNumber = 'TRN-2025-00004';
 
         return view('transport.verification', [
             'booking_number' => $bookingNumber
@@ -53,17 +51,13 @@ class TransportVerificationController extends Controller
             ->where('booking_number', $request->booking_number)
             ->first();
 
-        // 1. Check OTP
         if ($booking->otp !== $request->otp) {
             return redirect()->back()->withErrors(['otp' => 'Invalid OTP provided.'])->withInput();
         }
-
-        // 2. Check Drivers Code
         if (!$booking->vehicle || $booking->vehicle->drivers_code !== $request->drivers_code) {
             return redirect()->back()->withErrors(['drivers_code' => 'Invalid Drivers Code.'])->withInput();
         }
 
-        // Success
         return redirect()->back()->with('success', 'Booking verified successfully! Passenger: ' . $booking->customer_name);
     }
 }

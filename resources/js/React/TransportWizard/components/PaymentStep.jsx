@@ -24,8 +24,22 @@ function PaymentStep() {
     const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     // Check if selected payment method is Airwallex
-    const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex') || 
-                        wizardData.paymentMethod?.toLowerCase().includes('e-payment');
+    const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex') ||
+        wizardData.paymentMethod?.toLowerCase().includes('e-payment');
+
+    const isMasayaPoints = wizardData.paymentMethod?.toLowerCase().includes('masaya points');
+
+    const getFormattedPrice = (amount, currencyCode, isMasaya = false) => {
+        if (isMasaya) {
+            return `${Math.round(amount).toLocaleString()} Masaya Points`;
+        }
+        return `${currencyCode} ${amount.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })}`;
+    };
+
+    const priceDisplay = getFormattedPrice(totalAmount, currency, isMasayaPoints);
 
     useEffect(() => {
         fetchPaymentMethods();
@@ -43,14 +57,14 @@ function PaymentStep() {
             const result = await transportApi.getPaymentGateways();
             if (result.payment_gateways) {
                 let activeGateways = result.payment_gateways.filter(g => g.active == 1);
-                
+
                 if (!isAuthenticated) {
-                    activeGateways = activeGateways.filter(g => 
-                        !g.method.toLowerCase().includes('masaya') && 
+                    activeGateways = activeGateways.filter(g =>
+                        !g.method.toLowerCase().includes('masaya') &&
                         !g.method.toLowerCase().includes('wallet')
                     );
                 }
-                
+
                 setPaymentMethods(activeGateways);
                 if (activeGateways.length > 0 && !wizardData.paymentMethod) {
                     updateWizardData({ paymentMethod: activeGateways[0].method });
@@ -72,13 +86,13 @@ function PaymentStep() {
                 console.log('Airwallex cleanup:', e);
             }
         }
-        
+
         updateWizardData({ paymentMethod: method });
         setError(null);
-        
-        const isAirwallexMethod = method.toLowerCase().includes('airwallex') || 
-                                  method.toLowerCase().includes('e-payment');
-        
+
+        const isAirwallexMethod = method.toLowerCase().includes('airwallex') ||
+            method.toLowerCase().includes('e-payment');
+
         // If Airwallex is selected, create booking and show drop-in immediately
         if (isAirwallexMethod && !bookingCreated) {
             await createBookingAndShowDropIn();
@@ -91,10 +105,10 @@ function PaymentStep() {
     // Create booking and load Airwallex drop-in
     const createBookingAndShowDropIn = async () => {
         if (creatingBooking) return;
-        
+
         setCreatingBooking(true);
         setError(null);
-        
+
         try {
             const bookingResult = await transportApi.createBooking({
                 customer_name: wizardData.customerName,
@@ -130,7 +144,7 @@ function PaymentStep() {
             setCreatingBooking(false);
         }
     };
-    
+
     const loadAirwallexDropIn = async (booking) => {
         if (!booking) return;
 
@@ -139,7 +153,7 @@ function PaymentStep() {
             console.log('Airwallex already loading...');
             return;
         }
-        
+
         if (dropInInstanceRef.current) {
             console.log('Airwallex drop-in already mounted');
             return;
@@ -152,13 +166,13 @@ function PaymentStep() {
             // 1️⃣ Create payment intent
             console.log('Creating payment intent for booking:', booking.id);
             const intentResult = await transportApi.createPaymentIntent({
-            amount: totalAmount,
-            currency,
-            booking_id: booking.id,
+                amount: totalAmount,
+                currency,
+                booking_id: booking.id,
             });
 
             if (!intentResult.success) {
-            throw new Error(intentResult.message || 'Failed to create payment intent');
+                throw new Error(intentResult.message || 'Failed to create payment intent');
             }
 
             console.log('Payment intent created:', intentResult.intent_id);
@@ -166,37 +180,37 @@ function PaymentStep() {
             // 2️⃣ Load Airwallex (ensures SDK is initialized)
             console.log('Loading Airwallex SDK with mode:', intentResult.mode);
             const airwallex = await loadAirwallexSDK(intentResult.mode);
-            
+
             if (!airwallex) {
                 throw new Error('Airwallex SDK failed to load');
             }
-            
+
             console.log('Airwallex SDK loaded, checking if initialized...');
-            
+
             // Give the SDK a moment to be fully ready
             await new Promise((r) => setTimeout(r, 200));
 
             // 3️⃣ Create drop-in
             console.log('Creating drop-in element with intent:', intentResult.intent_id);
             const dropInInstance = await airwallex.createElement('dropIn', {
-            intent_id: intentResult.intent_id,
-            client_secret: intentResult.client_secret,
-            currency: intentResult.currency || currency,
-            allowedPaymentMethods: [
-            'card',
-            ],
-            theme: {
-                palette: { primary: '#9333ea' },
-            },
+                intent_id: intentResult.intent_id,
+                client_secret: intentResult.client_secret,
+                currency: intentResult.currency || currency,
+                allowedPaymentMethods: [
+                    'card',
+                ],
+                theme: {
+                    palette: { primary: '#9333ea' },
+                },
             });
-            
+
             console.log('Drop-in instance created successfully');
 
             // 4️⃣ Mount
             await new Promise((r) => setTimeout(r, 100));
 
             if (!dropInRef.current) {
-            throw new Error('Drop-in container not found');
+                throw new Error('Drop-in container not found');
             }
 
             console.log('Mounting drop-in to container');
@@ -206,27 +220,27 @@ function PaymentStep() {
 
             // 5️⃣ Events
             dropInInstance.on('ready', () => {
-            console.log('Airwallex drop-in ready');
-            setAirwallexLoading(false);
+                console.log('Airwallex drop-in ready');
+                setAirwallexLoading(false);
             });
 
             dropInInstance.on('success', async () => {
-            console.log('Payment successful');
-            try {
-                const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
-                verifyResult?.success
-                ? completeBooking(verifyResult.booking)
-                : setError('Payment verification failed');
-            } catch (err) {
-                console.error(err);
-                completeBooking(booking);
-            }
+                console.log('Payment successful');
+                try {
+                    const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
+                    verifyResult?.success
+                        ? completeBooking(verifyResult.booking)
+                        : setError('Payment verification failed');
+                } catch (err) {
+                    console.error(err);
+                    completeBooking(booking);
+                }
             });
 
             dropInInstance.on('error', (event) => {
-            console.error('Airwallex error:', event.detail);
-            setError(event.detail?.message || 'Payment failed');
-            setAirwallexLoading(false);
+                console.error('Airwallex error:', event.detail);
+                setError(event.detail?.message || 'Payment failed');
+                setAirwallexLoading(false);
             });
 
         } catch (err) {
@@ -237,7 +251,7 @@ function PaymentStep() {
             loadingAirwallexRef.current = false;
         }
     };
-    
+
     // Cleanup on unmount
     useEffect(() => {
         return () => {
@@ -251,16 +265,16 @@ function PaymentStep() {
             }
         };
     }, []);
-    
+
     // Handle form submission for non-Airwallex payments only
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+
         if (!wizardData.paymentMethod) {
             setError('Please select a payment method');
             return;
         }
-        
+
         // Airwallex is handled via radio button selection
         if (isAirwallex) {
             return;
@@ -296,7 +310,7 @@ function PaymentStep() {
                 // For non-Airwallex payment methods (demo/direct)
                 const confirmResult = await transportApi.confirmPayment(
                     bookingResult.booking.id,
-                    { 
+                    {
                         payment_method: wizardData.paymentMethod,
                         payment_reference: 'DEMO-' + Date.now()
                     }
@@ -348,11 +362,10 @@ function PaymentStep() {
                                         paymentMethods.map((method) => (
                                             <label
                                                 key={method.id}
-                                                className={`tw-flex tw-items-center tw-p-4 tw-border-2 tw-rounded-xl tw-cursor-pointer tw-transition-all ${
-                                                    wizardData.paymentMethod === method.method
+                                                className={`tw-flex tw-items-center tw-p-4 tw-border-2 tw-rounded-xl tw-cursor-pointer tw-transition-all ${wizardData.paymentMethod === method.method
                                                         ? 'tw-border-purple-600 tw-bg-purple-50'
                                                         : 'tw-border-gray-200 hover:tw-border-gray-300'
-                                                }`}
+                                                    }`}
                                             >
                                                 <input
                                                     type="radio"
@@ -363,20 +376,19 @@ function PaymentStep() {
                                                     className="tw-sr-only"
                                                     disabled={creatingBooking || airwallexLoading}
                                                 />
-                                                <div className={`tw-w-5 tw-h-5 tw-rounded-full tw-border-2 tw-mr-4 tw-flex tw-items-center tw-justify-center ${
-                                                    wizardData.paymentMethod === method.method
+                                                <div className={`tw-w-5 tw-h-5 tw-rounded-full tw-border-2 tw-mr-4 tw-flex tw-items-center tw-justify-center ${wizardData.paymentMethod === method.method
                                                         ? 'tw-border-purple-600'
                                                         : 'tw-border-gray-300'
-                                                }`}>
+                                                    }`}>
                                                     {wizardData.paymentMethod === method.method && (
                                                         <div className="tw-w-3 tw-h-3 tw-rounded-full tw-bg-purple-600"></div>
                                                     )}
                                                 </div>
                                                 <div className="tw-flex tw-items-center tw-gap-3">
                                                     {method.logo && (
-                                                        <img 
-                                                            src={method.logo} 
-                                                            alt={method.method} 
+                                                        <img
+                                                            src={method.logo}
+                                                            alt={method.method}
                                                             className="tw-h-8 tw-w-auto tw-object-contain"
                                                             onError={(e) => e.target.style.display = 'none'}
                                                         />
@@ -428,7 +440,7 @@ function PaymentStep() {
                             {/* SSL Badge */}
                             <div className="tw-flex tw-items-center tw-gap-2 tw-mb-8 tw-text-green-600">
                                 <svg className="tw-w-5 tw-h-5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
                                 </svg>
                                 <span className="tw-text-sm tw-font-medium">SSL ENCRYPTED</span>
                             </div>
@@ -439,11 +451,10 @@ function PaymentStep() {
                                     <button
                                         type="submit"
                                         disabled={loading || !wizardData.paymentMethod}
-                                        className={`tw-w-full tw-py-4 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${
-                                            loading || !wizardData.paymentMethod
+                                        className={`tw-w-full tw-py-4 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${loading || !wizardData.paymentMethod
                                                 ? 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
                                                 : 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
-                                        }`}
+                                            }`}
                                     >
                                         {loading ? (
                                             <>
@@ -452,7 +463,7 @@ function PaymentStep() {
                                             </>
                                         ) : (
                                             <>
-                                                Confirm and Pay {currency} {totalAmount.toLocaleString()}
+                                                Confirm and Pay {priceDisplay}
                                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                                 </svg>
@@ -468,7 +479,7 @@ function PaymentStep() {
                                     </p>
                                 </>
                             )}
-                            
+
                             {/* Terms for Airwallex */}
                             {isAirwallex && (
                                 <p className="tw-text-center tw-text-sm tw-text-gray-500 tw-mt-4">
@@ -504,7 +515,7 @@ function PaymentStep() {
                                         <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.pickupAddress}</p>
                                     </div>
                                 </div>
-                                
+
                                 {wizardData.serviceType === 'pickup_drop' && wizardData.dropoffAddress && (
                                     <div className="tw-flex tw-items-start tw-gap-3">
                                         <div className="tw-w-3 tw-h-3 tw-rounded-full tw-bg-pink-500 tw-mt-1.5"></div>
@@ -553,7 +564,7 @@ function PaymentStep() {
                             <div className="tw-py-4 tw-space-y-2">
                                 <div className="tw-flex tw-justify-between tw-text-sm">
                                     <span className="tw-text-gray-600">Base Fare</span>
-                                    <span className="tw-text-gray-800">{currency} {totalAmount.toLocaleString()}</span>
+                                    <span className="tw-text-gray-800">{priceDisplay}</span>
                                 </div>
                                 <div className="tw-flex tw-justify-between tw-text-sm">
                                     <span className="tw-text-gray-600">Taxes & Fees</span>
@@ -566,7 +577,7 @@ function PaymentStep() {
                                 <div className="tw-flex tw-justify-between tw-items-center">
                                     <span className="tw-font-semibold tw-text-gray-800">Total</span>
                                     <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
-                                        {currency} {totalAmount.toLocaleString()}
+                                        {priceDisplay}
                                     </span>
                                 </div>
                             </div>

@@ -130,7 +130,7 @@
                     @endif
 
                     @if (isset($booking_number) && $booking_number)
-                        <form action="{{ url('/transport/verify') }}" method="POST" id="verificationForm">
+                        <form action="{{ url('/transport/verification') }}" method="POST" id="verificationForm">
                             @csrf
 
                             {{-- Completely hidden booking number as requested --}}
@@ -163,10 +163,6 @@
                                         class="form-control form-control-lg border-start-0 ps-0 driver-code-input"
                                         id="drivers_code" name="drivers_code" placeholder="ENTER CODE" required>
                                 </div>
-                                <div class="text-end mt-1">
-                                    <small class="text-muted" style="font-size: 0.75rem;">Ask your driver for this
-                                        code</small>
-                                </div>
                             </div>
 
                             <button type="submit"
@@ -182,7 +178,7 @@
                             </div>
                             <h5 class="fw-bold text-dark mb-2">Invalid Verification Link</h5>
                             <p class="text-muted mb-4 small">
-                                We could not find a valid booking reference in your link. <br>
+                                We could not find a valid booking in your link. <br>
                                 Please ensure you are accessing this page directly from your booking confirmation email.
                             </p>
                             <a href="{{ url('/') }}" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">Return
@@ -258,16 +254,27 @@
 
             // Form submission handling
             if (form) {
-                form.addEventListener('submit', function(e) {
-                    updateHiddenOtp(); // Ensure latest value
-                    if (hiddenOtp.value.length !== 6) {
-                        e.preventDefault();
-                        // Optional: Highlight empty fields or show error
-                        inputs.forEach(input => {
-                            if (!input.value) input.style.borderColor = 'red';
-                        });
-                    }
-                });
+                // Form submission handling
+                if (form) {
+                    form.addEventListener('submit', function(e) {
+                        updateHiddenOtp(); // Ensure latest value
+                        console.log('OTP Length:', hiddenOtp.value.length);
+
+                        if (hiddenOtp.value.length !== 6) {
+                            e.preventDefault();
+                            console.log('Form submission blocked: OTP incomplete');
+                            // Show visual feedback
+                            inputs.forEach(input => {
+                                if (!input.value) input.style.borderColor = 'red';
+                            });
+                            // Optional: Add a shake animation or alert for clarity
+                            // alert('Please enter the complete 6-digit OTP code.');
+                        } else {
+                            console.log('Form submitting with OTP:', hiddenOtp.value);
+                            form.submit();
+                        }
+                    });
+                }
             }
         });
     </script>

@@ -192,58 +192,7 @@ class TransportWizardApiController extends Controller
                 ]);
 
                 try {
-                    // Generate QR code URL pointing to verification page
-                    // The verification page url will be like: /transport/verify?ref={encrypted_booking_number}
-                    $encryptedRef = \Illuminate\Support\Facades\Crypt::encryptString($booking->booking_number);
-                    $verificationUrl = url('/transport/verify?ref=' . $encryptedRef);
-                    $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($verificationUrl);
-
-                    // Parse customer name from booking
-                    $nameParts = explode(' ', trim($booking->customer_name), 2);
-                    $firstName = $nameParts[0] ?? 'Valued';
-                    $lastName = $nameParts[1] ?? 'Customer';
-
-                    $emailData = [
-                        // Standard / Legacy fields
-                        'first_name'         => $firstName,
-                        'last_name'          => $lastName,
-                        'customer_name'      => $booking->customer_name,
-                        'transaction_id'     => $booking->booking_number,
-                        'transaction_number' => $booking->booking_number,
-                        'amount_paid'        => number_format($booking->total_amount, 2),
-                        'total_amount_paid'  => number_format($booking->total_amount, 2),
-                        'currency'           => $booking->currency,
-                        'currency_code'      => $booking->currency,
-                        'payment_method'     => $booking->payment_method ?? 'N/A',
-                        'paymentMethod'      => $booking->payment_method ?? 'N/A',
-                        'special_requests'   => $booking->special_request ?? '',
-                        'reservation_date'   => $booking->pickup_date->format('F j, Y'),
-                        'reservation_time'   => $booking->pickup_time,
-
-                        // Transport Specific fields
-                        'vehicle_name'       => $booking->vehicle->name ?? 'Assigned Vehicle',
-                        'plate_number'       => $booking->vehicle->plate_number ?? '',
-                        'pickup_location'    => $booking->pickup_address,
-                        'dropoff_location'   => $booking->dropoff_address ?? 'N/A',
-                        'pickup_datetime'    => $booking->pickup_date->format('M d, Y') . ' ' . $booking->pickup_time,
-                        'otp'                => $otp,
-                        'qr_code'            => $qrCodeUrl,
-                    ];
-
-                    // Send email
-                    $user = $booking->user; // May be null
-
-                    Log::info('Preparing to send transport confirmation email', [
-                        'to' => $booking->customer_email,
-                        'booking_number' => $booking->booking_number,
-                        'email_data' => $emailData
-                    ]);
-
-                    Mail::to($booking->customer_email)->send(
-                        new DynamicEmail('transport-booking-confirmation', $emailData, $user)
-                    );
-
-                    Log::info('Transport confirmation email sent successfully');
+                    $this->sendBookingConfirmationEmail($booking, $otp);
                 } catch (\Exception $th) {
                     Log::error('Transport email error: ' . $th->getMessage());
                     Log::error($th->getTraceAsString());
@@ -857,16 +806,91 @@ class TransportWizardApiController extends Controller
             ], 404);
         }
 
+        if (!$booking->otp) {
+            $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+            $booking->update(['otp' => $otp]);
+        } else {
+            $otp = $booking->otp;
+        }
+
         $booking->markAsPaid(
             $request->payment_method ?? 'Unknown',
             $request->payment_reference ?? null
         );
+
+        try {
+            $this->sendBookingConfirmationEmail($booking, $otp);
+        } catch (\Exception $th) {
+            Log::error('Transport email error (generic confirm): ' . $th->getMessage());
+        }
 
         return response()->json([
             'success' => true,
             'message' => 'Payment confirmed',
             'booking' => $this->formatBookingResponse($booking->fresh()),
         ]);
+    }
+
+    /**
+     * Send booking confirmation email
+     */
+    private function sendBookingConfirmationEmail(TransportBooking $booking, string $otp): void
+    {
+        $encryptedRef = \Illuminate\Support\Facades\Crypt::encryptString($booking->booking_number);
+        $verificationUrl = url('/transport/verify?ref=' . $encryptedRef);
+        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($verificationUrl);
+
+        $nameParts = explode(' ', trim($booking->customer_name), 2);
+        $firstName = $nameParts[0] ?? 'Valued';
+        $lastName = $nameParts[1] ?? 'Customer';
+
+        // Format amount string based on payment method
+        $paymentMethod = $booking->payment_method ?? 'N/A';
+        $amountDisplay = number_format($booking->total_amount, 2) . ' ' . $booking->currency;
+
+        if (stripos($paymentMethod, 'masaya points') !== false) {
+            // Remove decimals for points usually, or keep them if points can be fractional
+            $amountDisplay = number_format($booking->total_amount, 0) . ' Masaya Points';
+        }
+
+        $emailData = [
+            'first_name'         => $firstName,
+            'last_name'          => $lastName,
+            'customer_name'      => $booking->customer_name,
+            'transaction_id'     => $booking->booking_number,
+            'transaction_number' => $booking->booking_number,
+            'amount_paid'        => $amountDisplay,
+            'total_amount_paid'  => $amountDisplay,
+            'currency'           => $booking->currency,
+            'currency_code'      => $booking->currency,
+            'payment_method'     => $paymentMethod,
+            'paymentMethod'      => $paymentMethod,
+            'special_requests'   => $booking->special_request ?? '',
+            'reservation_date'   => $booking->pickup_date->format('F j, Y'),
+            'reservation_time'   => $booking->pickup_time,
+            'vehicle_name'       => $booking->vehicle->name ?? 'Assigned Vehicle',
+            'plate_number'       => $booking->vehicle->plate_number ?? '',
+            'pickup_location'    => $booking->pickup_address,
+            'dropoff_location'   => $booking->dropoff_address ?? 'N/A',
+            'pickup_datetime'    => $booking->pickup_date->format('M d, Y') . ' ' . $booking->pickup_time,
+            'otp'                => $otp,
+            'qr_code'            => $qrCodeUrl,
+        ];
+
+
+        $user = $booking->user;
+
+        Log::info('Preparing to send transport confirmation email', [
+            'to' => $booking->customer_email,
+            'booking_number' => $booking->booking_number,
+            'email_data' => $emailData
+        ]);
+
+        Mail::to($booking->customer_email)->send(
+            new DynamicEmail('transport-booking-confirmation', $emailData, $user)
+        );
+
+        Log::info('Transport confirmation email sent successfully');
     }
 
     /**
