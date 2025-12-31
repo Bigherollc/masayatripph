@@ -1,80 +1,94 @@
 /**
- * Unified Airwallex SDK Loader
+ * Global Airwallex SDK Loader
  * Ensures the Airwallex SDK is loaded and initialized ONLY ONCE globally
  * to prevent "Cannot redefine property" errors
  * 
- * This is used by both Vue and React components across all modules
+ * This is the single global instance used by all modules
  */
 
-let airwallexLoadPromise = null;
-let airwallexModule = null;
-let initializationPromise = null;
+// Use a single global variable to track the loader across all modules
+if (!window.__AIRWALLEX_GLOBAL__) {
+  window.__AIRWALLEX_GLOBAL__ = {
+    loadPromise: null,
+    module: null,
+    initPromise: null,
+  };
+}
+
+const globalState = window.__AIRWALLEX_GLOBAL__;
 
 export async function loadAirwallexSDK(env = 'demo') {
   // If SDK is already fully loaded and ready, return it immediately
-  if (airwallexModule && window.__AIRWALLEX_READY__) {
-    console.log('[Airwallex] SDK already loaded, returning cached module');
-    return airwallexModule;
+  if (globalState.module && window.__AIRWALLEX_READY__) {
+    console.log('[Airwallex] SDK already loaded globally, returning cached module');
+    return globalState.module;
   }
 
   // If loading is in progress, wait for it
-  if (airwallexLoadPromise) {
-    console.log('[Airwallex] Loading already in progress, waiting...');
-    return airwallexLoadPromise;
+  if (globalState.loadPromise) {
+    console.log('[Airwallex] Loading already in progress globally, waiting...');
+    return globalState.loadPromise;
   }
 
-  // Start loading and cache the promise
-  airwallexLoadPromise = (async () => {
+  // Start loading and cache the promise in global state
+  globalState.loadPromise = (async () => {
     try {
       // If already loaded in this session, return cached module
-      if (airwallexModule) {
-        console.log('[Airwallex] Module cached, returning...');
-        return airwallexModule;
+      if (globalState.module) {
+        console.log('[Airwallex] Module cached globally, returning...');
+        return globalState.module;
       }
 
-      console.log('[Airwallex] Importing SDK module...');
+      console.log('[Airwallex] Importing SDK module globally...');
       // Import the SDK module
       const module = await import('@airwallex/components-sdk');
 
-      // Initialize the SDK only once
+      // Initialize the SDK only once globally
       if (!window.__AIRWALLEX_INITIALIZED__) {
-        console.log('[Airwallex] Initializing SDK with env:', env === 'live' ? 'prod' : 'demo');
+        console.log('[Airwallex] Initializing SDK globally with env:', env === 'live' ? 'prod' : 'demo');
         
-        // Guard against multiple concurrent init calls
-        if (!initializationPromise) {
-          initializationPromise = module.init({
+        // Guard against multiple concurrent init calls globally
+        if (!globalState.initPromise) {
+          globalState.initPromise = module.init({
             env: env === 'live' ? 'prod' : 'demo',
             enabledElements: ['payments'],
           });
         }
         
-        await initializationPromise;
+        await globalState.initPromise;
         window.__AIRWALLEX_INITIALIZED__ = true;
-        console.log('[Airwallex] SDK initialized successfully');
+        console.log('[Airwallex] SDK initialized globally successfully');
       } else {
-        console.log('[Airwallex] SDK already initialized');
+        console.log('[Airwallex] SDK already initialized globally');
       }
 
       // Cache the module globally
-      airwallexModule = module;
+      globalState.module = module;
       window.__AIRWALLEX_READY__ = true;
-      window.AirwallexComponentsSDK = module;
       
-      console.log('[Airwallex] SDK fully loaded and ready');
+      // Only set window.AirwallexComponentsSDK if it doesn't exist
+      if (!window.AirwallexComponentsSDK) {
+        window.AirwallexComponentsSDK = module;
+        console.log('[Airwallex] SDK set to global window property');
+      } else {
+        console.log('[Airwallex] SDK window property already exists, using global cache');
+      }
+      
+      console.log('[Airwallex] SDK fully loaded and ready globally');
       return module;
     } catch (error) {
-      console.error('[Airwallex] Error loading SDK:', error.message);
+      console.error('[Airwallex] Error loading SDK globally:', error.message);
       // Reset on error so next attempt can retry
-      airwallexLoadPromise = null;
-      airwallexModule = null;
-      initializationPromise = null;
+      globalState.loadPromise = null;
+      globalState.module = null;
+      globalState.initPromise = null;
       window.__AIRWALLEX_INITIALIZED__ = false;
       window.__AIRWALLEX_READY__ = false;
       throw error;
     }
   })();
 
-  return airwallexLoadPromise;
+  return globalState.loadPromise;
 }
 
 /**

@@ -182,6 +182,9 @@ function PaymentStep() {
             intent_id: intentResult.intent_id,
             client_secret: intentResult.client_secret,
             currency: intentResult.currency || currency,
+            allowedPaymentMethods: [
+            'card',
+            ],
             theme: {
                 palette: { primary: '#9333ea' },
             },
