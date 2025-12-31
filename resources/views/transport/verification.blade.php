@@ -125,7 +125,9 @@
                         <div
                             class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger mb-4 rounded-3 text-center">
                             <i class="fa-solid fa-circle-exclamation me-1"></i>
-                            {{ $errors->first() }}
+                            @foreach ($errors->all() as $error)
+                                <div class="d-block">{{ $error }}</div>
+                            @endforeach
                         </div>
                     @endif
 
