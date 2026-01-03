@@ -19,6 +19,7 @@ use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Checkout\Services\AirwallexService;
 use Illuminate\Support\Facades\Mail;
 use Modules\EmailTemplates\Emails\DynamicEmail;
+use App\Services\MasayaServices;
 
 class TransportWizardApiController extends Controller
 {
@@ -386,6 +387,8 @@ class TransportWizardApiController extends Controller
 
         $vehicles = $vehiclesQuery->get();
         $estimates = [];
+        $masayaServices = app(MasayaServices::class);
+        $currencyCode = session('currency', 'PHP');
 
         foreach ($vehicles as $vehicle) {
             // Check if pickup location is within service area
@@ -422,10 +425,10 @@ class TransportWizardApiController extends Controller
                 $estimate['distance_text'] = $distanceInfo['distance_text'];
                 $estimate['duration_minutes'] = $distanceInfo['duration_minutes'];
                 $estimate['duration_text'] = $distanceInfo['duration_text'];
-                $estimate['base_fare'] = $pricing->base_fare;
+                $estimate['base_fare'] = $masayaServices->convertValue($pricing->base_fare);
                 $estimate['base_fare_points'] = $pricing->base_fare_points;
-                $estimate['price_per_km'] = $pricing->price_per_km;
-                $estimate['total_fare'] = round($price, 2);
+                $estimate['price_per_km'] = $masayaServices->convertValue($pricing->price_per_km);
+                $estimate['total_fare'] = $masayaServices->convertValue($price);
                 $estimate['total_points'] = round($points, 2);
                 $estimate['estimated'] = $distanceInfo['estimated'];
             } else {
@@ -441,15 +444,15 @@ class TransportWizardApiController extends Controller
 
                 $estimate['hire_duration_type'] = $request->hire_duration_type;
                 $estimate['hire_duration_value'] = $request->hire_duration_value;
-                $estimate['half_day_rate'] = $pricing->half_day_rate;
-                $estimate['full_day_rate'] = $pricing->full_day_rate;
+                $estimate['half_day_rate'] = $masayaServices->convertValue($pricing->half_day_rate);
+                $estimate['full_day_rate'] = $masayaServices->convertValue($pricing->full_day_rate);
                 $estimate['half_day_rate_points'] = $pricing->half_day_rate_points;
                 $estimate['full_day_rate_points'] = $pricing->full_day_rate_points;
-                $estimate['total_fare'] = round($price, 2);
+                $estimate['total_fare'] = $masayaServices->convertValue($price);
                 $estimate['total_points'] = round($points, 2);
             }
 
-            $estimate['currency'] = $pricing->currency;
+            $estimate['currency'] = $currencyCode;
             $estimates[] = $estimate;
         }
 
@@ -504,6 +507,9 @@ class TransportWizardApiController extends Controller
         $pickupDate = $request->pickup_date;
         $pickupTime = $request->pickup_time;
 
+        $masayaServices = app(MasayaServices::class);
+        $currencyCode = session('currency', 'PHP');
+
         // Calculate end time for car hire
         $endTime = null;
         if ($request->service_type === 'car_hire') {
@@ -545,19 +551,21 @@ class TransportWizardApiController extends Controller
                 $vehicleData['estimate'] = [
                     'distance_km' => $distanceInfo['distance_km'],
                     'duration_minutes' => $distanceInfo['duration_minutes'],
-                    'total_fare' => round($pricing->calculatePickupDropPrice($distanceInfo['distance_km']), 2),
+                    'total_fare' => $masayaServices->convertValue($pricing->calculatePickupDropPrice($distanceInfo['distance_km'])),
                     'total_points' => round($pricing->calculatePickupDropPoints($distanceInfo['distance_km']), 2),
+                    'currency' => $currencyCode,
                 ];
             } elseif ($request->service_type === 'car_hire') {
                 $vehicleData['estimate'] = [
-                    'total_fare' => round($pricing->calculateCarHirePrice(
+                    'total_fare' => $masayaServices->convertValue($pricing->calculateCarHirePrice(
                         $request->hire_duration_type,
                         $request->hire_duration_value
-                    ), 2),
+                    )),
                     'total_points' => round($pricing->calculateCarHirePoints(
                         $request->hire_duration_type,
                         $request->hire_duration_value
                     ), 2),
+                    'currency' => $currencyCode,
                 ];
             }
 
@@ -657,6 +665,10 @@ class TransportWizardApiController extends Controller
 
             // Calculate pricing
             $pricing = $vehicle->pricing;
+
+            $masayaServices = app(MasayaServices::class);
+            $currencyCode = session('currency', 'PHP');
+
             $baseFare = 0;
             $distanceFare = 0;
             $durationFare = 0;
@@ -673,13 +685,13 @@ class TransportWizardApiController extends Controller
 
                 $distanceKm = $distanceInfo['distance_km'];
                 $durationMinutes = $distanceInfo['duration_minutes'];
-                $baseFare = $pricing->base_fare;
-                $distanceFare = $distanceKm * $pricing->price_per_km;
+                $baseFare = $masayaServices->convertValue($pricing->base_fare);
+                $distanceFare = $masayaServices->convertValue($distanceKm * $pricing->price_per_km);
             } else {
-                $durationFare = $pricing->calculateCarHirePrice(
+                $durationFare = $masayaServices->convertValue($pricing->calculateCarHirePrice(
                     $request->hire_duration_type,
                     $request->hire_duration_value
-                );
+                ));
             }
 
             $totalAmount = max($baseFare, $distanceFare) + $durationFare;
@@ -711,7 +723,7 @@ class TransportWizardApiController extends Controller
                 'distance_fare' => $distanceFare,
                 'duration_fare' => $durationFare,
                 'total_amount' => $totalAmount,
-                'currency' => $pricing->currency,
+                'currency' => $currencyCode,
                 'special_request' => $request->special_request,
                 'status' => 'pending',
                 'payment_status' => 'pending',
