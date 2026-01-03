@@ -127,8 +127,8 @@ function VehicleSelection() {
                             <button
                                 onClick={() => setFilterType('all')}
                                 className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-transition-colors ${filterType === 'all'
-                                        ? 'tw-bg-purple-600 tw-text-white'
-                                        : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                    ? 'tw-bg-purple-600 tw-text-white'
+                                    : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                     }`}
                             >
                                 All Vehicles
@@ -138,8 +138,8 @@ function VehicleSelection() {
                                     key={type}
                                     onClick={() => setFilterType(type)}
                                     className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-capitalize tw-transition-colors ${filterType === type
-                                            ? 'tw-bg-purple-600 tw-text-white'
-                                            : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                        ? 'tw-bg-purple-600 tw-text-white'
+                                        : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                         }`}
                                 >
                                     {type}
@@ -162,8 +162,8 @@ function VehicleSelection() {
                                         key={vehicle.id}
                                         onClick={() => handleVehicleSelect(vehicle)}
                                         className={`tw-border-2 tw-rounded-xl tw-p-4 tw-cursor-pointer tw-transition-all ${wizardData.selectedVehicle?.id === vehicle.id
-                                                ? 'tw-border-purple-600 tw-bg-purple-50'
-                                                : 'tw-border-gray-200 hover:tw-border-gray-300'
+                                            ? 'tw-border-purple-600 tw-bg-purple-50'
+                                            : 'tw-border-gray-200 hover:tw-border-gray-300'
                                             }`}
                                     >
                                         <div className="tw-flex tw-gap-4">
@@ -189,10 +189,10 @@ function VehicleSelection() {
                                                         </p>
                                                     </div>
                                                     <span className={`tw-px-2 tw-py-1 tw-text-xs tw-font-medium tw-rounded-full tw-capitalize ${vehicle.vehicle_type === 'luxury'
-                                                            ? 'tw-bg-yellow-100 tw-text-yellow-700'
-                                                            : vehicle.vehicle_type === 'suv'
-                                                                ? 'tw-bg-blue-100 tw-text-blue-700'
-                                                                : 'tw-bg-gray-100 tw-text-gray-700'
+                                                        ? 'tw-bg-yellow-100 tw-text-yellow-700'
+                                                        : vehicle.vehicle_type === 'suv'
+                                                            ? 'tw-bg-blue-100 tw-text-blue-700'
+                                                            : 'tw-bg-gray-100 tw-text-gray-700'
                                                         }`}>
                                                         {vehicle.vehicle_type}
                                                     </span>
@@ -219,7 +219,7 @@ function VehicleSelection() {
                                                 {vehicle.estimate && (
                                                     <>
                                                         <p className="tw-text-2xl tw-font-bold tw-text-purple-600">
-                                                            {vehicle.pricing?.currency || 'PHP'} {vehicle.estimate.total_fare?.toLocaleString()}
+                                                            {vehicle.estimate?.currency || vehicle.pricing?.currency || 'PHP'} {vehicle.estimate.total_fare?.toLocaleString()}
                                                         </p>
                                                         {vehicle.estimate.total_points && (
                                                             <p className="tw-text-sm tw-font-medium tw-text-pink-600">
@@ -339,7 +339,7 @@ function VehicleSelection() {
                                 <div className="tw-flex tw-justify-between tw-items-center">
                                     <span className="tw-text-gray-600">Estimated Total</span>
                                     <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
-                                        {wizardData.selectedVehicle.pricing?.currency || 'PHP'} {wizardData.estimate.total_fare?.toLocaleString()}
+                                        {wizardData.estimate?.currency || wizardData.selectedVehicle.pricing?.currency || 'PHP'} {wizardData.estimate.total_fare?.toLocaleString()}
                                     </span>
                                 </div>
                             </div>
@@ -350,8 +350,8 @@ function VehicleSelection() {
                             onClick={handleContinue}
                             disabled={!wizardData.selectedVehicle}
                             className={`tw-w-full tw-py-3 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${wizardData.selectedVehicle
-                                    ? 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
-                                    : 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
+                                ? 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
+                                : 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
                                 }`}
                         >
                             Continue to Payment

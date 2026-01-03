@@ -26,7 +26,7 @@ function PaymentStep() {
         ? (wizardData.estimate?.total_points || 0)
         : (wizardData.estimate?.total_fare || 0);
 
-    const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
+    const currency = wizardData.estimate?.currency || wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     // Check if selected payment method is Airwallex
     const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex') ||
