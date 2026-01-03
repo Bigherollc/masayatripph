@@ -70,6 +70,7 @@ class TransportVehicleController extends Controller
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'plate_number' => 'nullable|string|max:50',
+            'drivers_code' => 'required|string|max:50|unique:transport_vehicles,drivers_code',
             'passenger_capacity' => 'required|integer|min:1|max:50',
             'luggage_capacity' => 'required|integer|min:0|max:20',
             'description' => 'nullable|string',
@@ -83,9 +84,11 @@ class TransportVehicleController extends Controller
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
+            'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
+            'half_day_rate_points' => 'nullable|numeric|min:0',
             'full_day_rate' => 'nullable|numeric|min:0',
+            'full_day_rate_points' => 'nullable|numeric|min:0',
             // Images
             'images.*' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
@@ -107,6 +110,7 @@ class TransportVehicleController extends Controller
                 'brand' => $request->input('brand'),
                 'model' => $request->input('model'),
                 'plate_number' => $request->input('plate_number'),
+                'drivers_code' => $request->input('drivers_code'),
                 'passenger_capacity' => $request->input('passenger_capacity', 4),
                 'luggage_capacity' => $request->input('luggage_capacity', 2),
                 'description' => $request->input('description'),
@@ -124,9 +128,11 @@ class TransportVehicleController extends Controller
                 'vehicle_id' => $vehicle->id,
                 'price_per_km' => $request->input('price_per_km', 0),
                 'base_fare' => $request->input('base_fare', 0),
-                'hourly_rate' => $request->input('hourly_rate', 0),
+                'base_fare_points' => $request->input('base_fare_points', 0),
                 'half_day_rate' => $request->input('half_day_rate', 0),
+                'half_day_rate_points' => $request->input('half_day_rate_points', 0),
                 'full_day_rate' => $request->input('full_day_rate', 0),
+                'full_day_rate_points' => $request->input('full_day_rate_points', 0),
             ]);
 
             // Handle image uploads
@@ -191,6 +197,7 @@ class TransportVehicleController extends Controller
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'plate_number' => 'nullable|string|max:50',
+            'drivers_code' => 'required|string|max:50|unique:transport_vehicles,drivers_code,' . $id,
             'passenger_capacity' => 'required|integer|min:1|max:50',
             'luggage_capacity' => 'required|integer|min:0|max:20',
             'description' => 'nullable|string',
@@ -204,9 +211,11 @@ class TransportVehicleController extends Controller
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
+            'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
+            'half_day_rate_points' => 'nullable|numeric|min:0',
             'full_day_rate' => 'nullable|numeric|min:0',
+            'full_day_rate_points' => 'nullable|numeric|min:0',
             // Images
             'images.*' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
@@ -230,6 +239,7 @@ class TransportVehicleController extends Controller
                 'brand' => $request->input('brand'),
                 'model' => $request->input('model'),
                 'plate_number' => $request->input('plate_number'),
+                'drivers_code' => $request->input('drivers_code'),
                 'passenger_capacity' => $request->input('passenger_capacity', 4),
                 'luggage_capacity' => $request->input('luggage_capacity', 2),
                 'description' => $request->input('description'),
@@ -248,9 +258,11 @@ class TransportVehicleController extends Controller
                 [
                     'price_per_km' => $request->input('price_per_km', 0),
                     'base_fare' => $request->input('base_fare', 0),
-                    'hourly_rate' => $request->input('hourly_rate', 0),
+                    'base_fare_points' => $request->input('base_fare_points', 0),
                     'half_day_rate' => $request->input('half_day_rate', 0),
+                    'half_day_rate_points' => $request->input('half_day_rate_points', 0),
                     'full_day_rate' => $request->input('full_day_rate', 0),
+                    'full_day_rate_points' => $request->input('full_day_rate_points', 0),
                 ]
             );
 
@@ -260,7 +272,7 @@ class TransportVehicleController extends Controller
                 $imagesToDelete = TransportVehicleImage::whereIn('id', $deleteIds)
                     ->where('vehicle_id', $vehicle->id)
                     ->get();
-                
+
                 foreach ($imagesToDelete as $image) {
                     Storage::disk('public')->delete($image->image_path);
                     $image->delete();
@@ -331,12 +343,12 @@ class TransportVehicleController extends Controller
     {
         try {
             $vehicle = TransportVehicle::findOrFail($id);
-            
+
             // Check for active bookings
             $activeBookings = TransportBooking::where('transport_vehicle_id', $id)
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->count();
-            
+
             if ($activeBookings > 0) {
                 return redirect()->back()->with([
                     'response' => ['errors' => ['Cannot delete vehicle with active bookings.'], 'message' => 'Error'],

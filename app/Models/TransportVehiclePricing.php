@@ -15,9 +15,11 @@ class TransportVehiclePricing extends Model
         'vehicle_id',
         'price_per_km',
         'base_fare',
-        'hourly_rate',
+        'base_fare_points',
         'half_day_rate',
+        'half_day_rate_points',
         'full_day_rate',
+        'full_day_rate_points',
         'half_day_hours',
         'full_day_hours',
         'currency',
@@ -26,9 +28,11 @@ class TransportVehiclePricing extends Model
     protected $casts = [
         'price_per_km' => 'decimal:2',
         'base_fare' => 'decimal:2',
-        'hourly_rate' => 'decimal:2',
+        'base_fare_points' => 'decimal:2',
         'half_day_rate' => 'decimal:2',
+        'half_day_rate_points' => 'decimal:2',
         'full_day_rate' => 'decimal:2',
+        'full_day_rate_points' => 'decimal:2',
     ];
 
     /**
@@ -49,13 +53,21 @@ class TransportVehiclePricing extends Model
     }
 
     /**
+     * Calculate points for pickup & drop service
+     */
+    public function calculatePickupDropPoints(float $distanceKm): float
+    {
+        // Currently no per-km points, so just base fare points
+        // If eventually we add price_per_km_points, we add it here
+        return $this->base_fare_points;
+    }
+
+    /**
      * Calculate price for car hire service
      */
     public function calculateCarHirePrice(string $durationType, int $durationValue): float
     {
         switch ($durationType) {
-            case 'hourly':
-                return $this->hourly_rate * $durationValue;
             case 'half_day':
                 return $this->half_day_rate * $durationValue;
             case 'daily':
@@ -66,18 +78,31 @@ class TransportVehiclePricing extends Model
     }
 
     /**
-     * Get the best rate for given hours (auto-select hourly vs half-day vs daily)
+     * Calculate points for car hire service
+     */
+    public function calculateCarHirePoints(string $durationType, int $durationValue): float
+    {
+        switch ($durationType) {
+            case 'half_day':
+                return $this->half_day_rate_points * $durationValue;
+            case 'daily':
+                return $this->full_day_rate_points * $durationValue;
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * Get the best rate for given hours (auto-select half-day vs daily)
      */
     public function getBestRateForHours(int $hours): array
     {
-        $hourlyTotal = $this->hourly_rate * $hours;
         $halfDays = ceil($hours / $this->half_day_hours);
         $halfDayTotal = $this->half_day_rate * $halfDays;
         $days = ceil($hours / $this->full_day_hours);
         $dailyTotal = $this->full_day_rate * $days;
 
         $options = [
-            ['type' => 'hourly', 'value' => $hours, 'total' => $hourlyTotal],
             ['type' => 'half_day', 'value' => $halfDays, 'total' => $halfDayTotal],
             ['type' => 'daily', 'value' => $days, 'total' => $dailyTotal],
         ];

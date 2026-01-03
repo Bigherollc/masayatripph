@@ -126,11 +126,10 @@ function VehicleSelection() {
                         <div className="tw-flex tw-gap-2 tw-mb-6 tw-overflow-x-auto tw-pb-2">
                             <button
                                 onClick={() => setFilterType('all')}
-                                className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-transition-colors ${
-                                    filterType === 'all'
-                                        ? 'tw-bg-purple-600 tw-text-white'
-                                        : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
-                                }`}
+                                className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-transition-colors ${filterType === 'all'
+                                    ? 'tw-bg-purple-600 tw-text-white'
+                                    : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                    }`}
                             >
                                 All Vehicles
                             </button>
@@ -138,11 +137,10 @@ function VehicleSelection() {
                                 <button
                                     key={type}
                                     onClick={() => setFilterType(type)}
-                                    className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-capitalize tw-transition-colors ${
-                                        filterType === type
-                                            ? 'tw-bg-purple-600 tw-text-white'
-                                            : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
-                                    }`}
+                                    className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-whitespace-nowrap tw-capitalize tw-transition-colors ${filterType === type
+                                        ? 'tw-bg-purple-600 tw-text-white'
+                                        : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                        }`}
                                 >
                                     {type}
                                 </button>
@@ -163,23 +161,22 @@ function VehicleSelection() {
                                     <div
                                         key={vehicle.id}
                                         onClick={() => handleVehicleSelect(vehicle)}
-                                        className={`tw-border-2 tw-rounded-xl tw-p-4 tw-cursor-pointer tw-transition-all ${
-                                            wizardData.selectedVehicle?.id === vehicle.id
-                                                ? 'tw-border-purple-600 tw-bg-purple-50'
-                                                : 'tw-border-gray-200 hover:tw-border-gray-300'
-                                        }`}
+                                        className={`tw-border-2 tw-rounded-xl tw-p-4 tw-cursor-pointer tw-transition-all ${wizardData.selectedVehicle?.id === vehicle.id
+                                            ? 'tw-border-purple-600 tw-bg-purple-50'
+                                            : 'tw-border-gray-200 hover:tw-border-gray-300'
+                                            }`}
                                     >
                                         <div className="tw-flex tw-gap-4">
                                             {/* Vehicle Image */}
                                             <div className="tw-w-32 tw-h-24 tw-bg-gray-100 tw-rounded-lg tw-overflow-hidden tw-flex-shrink-0">
                                                 <img
-                                                        src={getVehicleImage(vehicle)}
-                                                        alt={vehicle.name}
-                                                        className="tw-w-full tw-h-full tw-object-cover"
-                                                        onError={(e) => {
-                                                            e.target.src = VEHICLE_PLACEHOLDERS.default;
-                                                        }}
-                                                    />
+                                                    src={getVehicleImage(vehicle)}
+                                                    alt={vehicle.name}
+                                                    className="tw-w-full tw-h-full tw-object-cover"
+                                                    onError={(e) => {
+                                                        e.target.src = VEHICLE_PLACEHOLDERS.default;
+                                                    }}
+                                                />
                                             </div>
 
                                             {/* Vehicle Info */}
@@ -191,13 +188,12 @@ function VehicleSelection() {
                                                             {vehicle.brand} {vehicle.model}
                                                         </p>
                                                     </div>
-                                                    <span className={`tw-px-2 tw-py-1 tw-text-xs tw-font-medium tw-rounded-full tw-capitalize ${
-                                                        vehicle.vehicle_type === 'luxury' 
-                                                            ? 'tw-bg-yellow-100 tw-text-yellow-700'
-                                                            : vehicle.vehicle_type === 'suv'
-                                                                ? 'tw-bg-blue-100 tw-text-blue-700'
-                                                                : 'tw-bg-gray-100 tw-text-gray-700'
-                                                    }`}>
+                                                    <span className={`tw-px-2 tw-py-1 tw-text-xs tw-font-medium tw-rounded-full tw-capitalize ${vehicle.vehicle_type === 'luxury'
+                                                        ? 'tw-bg-yellow-100 tw-text-yellow-700'
+                                                        : vehicle.vehicle_type === 'suv'
+                                                            ? 'tw-bg-blue-100 tw-text-blue-700'
+                                                            : 'tw-bg-gray-100 tw-text-gray-700'
+                                                        }`}>
                                                         {vehicle.vehicle_type}
                                                     </span>
                                                 </div>
@@ -223,8 +219,13 @@ function VehicleSelection() {
                                                 {vehicle.estimate && (
                                                     <>
                                                         <p className="tw-text-2xl tw-font-bold tw-text-purple-600">
-                                                            {vehicle.pricing?.currency || 'PHP'} {vehicle.estimate.total_fare?.toLocaleString()}
+                                                            {vehicle.estimate?.currency || vehicle.pricing?.currency || 'PHP'} {vehicle.estimate.total_fare?.toLocaleString()}
                                                         </p>
+                                                        {vehicle.estimate.total_points && (
+                                                            <p className="tw-text-sm tw-font-medium tw-text-pink-600">
+                                                                or {vehicle.estimate.total_points?.toLocaleString()} Points
+                                                            </p>
+                                                        )}
                                                         {wizardData.serviceType === 'pickup_drop' && vehicle.estimate.distance_km && (
                                                             <p className="tw-text-xs tw-text-gray-500">
                                                                 {vehicle.estimate.distance_km} km • {vehicle.estimate.duration_minutes} mins
@@ -240,7 +241,7 @@ function VehicleSelection() {
                                             <div className="tw-mt-3 tw-pt-3 tw-border-t tw-border-purple-200">
                                                 <div className="tw-flex tw-items-center tw-gap-2 tw-text-purple-600">
                                                     <svg className="tw-w-5 tw-h-5" fill="currentColor" viewBox="0 0 24 24">
-                                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                                                     </svg>
                                                     <span className="tw-text-sm tw-font-medium">Selected</span>
                                                 </div>
@@ -325,7 +326,7 @@ function VehicleSelection() {
                                     <p className="tw-text-xs tw-text-gray-500">
                                         Duration: {wizardData.hireDurationValue} {
                                             wizardData.hireDurationType === 'hourly' ? 'hour(s)' :
-                                            wizardData.hireDurationType === 'half_day' ? 'half-day(s)' : 'day(s)'
+                                                wizardData.hireDurationType === 'half_day' ? 'half-day(s)' : 'day(s)'
                                         }
                                     </p>
                                 )}
@@ -338,7 +339,7 @@ function VehicleSelection() {
                                 <div className="tw-flex tw-justify-between tw-items-center">
                                     <span className="tw-text-gray-600">Estimated Total</span>
                                     <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
-                                        {wizardData.selectedVehicle.pricing?.currency || 'PHP'} {wizardData.estimate.total_fare?.toLocaleString()}
+                                        {wizardData.estimate?.currency || wizardData.selectedVehicle.pricing?.currency || 'PHP'} {wizardData.estimate.total_fare?.toLocaleString()}
                                     </span>
                                 </div>
                             </div>
@@ -348,11 +349,10 @@ function VehicleSelection() {
                         <button
                             onClick={handleContinue}
                             disabled={!wizardData.selectedVehicle}
-                            className={`tw-w-full tw-py-3 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${
-                                wizardData.selectedVehicle
-                                    ? 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
-                                    : 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
-                            }`}
+                            className={`tw-w-full tw-py-3 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${wizardData.selectedVehicle
+                                ? 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
+                                : 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
+                                }`}
                         >
                             Continue to Payment
                             <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

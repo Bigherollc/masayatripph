@@ -8,7 +8,7 @@ function ServiceSelection() {
     const [tripEstimate, setTripEstimate] = useState(null);
     const [estimating, setEstimating] = useState(false);
     const [mapsLoaded, setMapsLoaded] = useState(false);
-    
+
     const pickupInputRef = useRef(null);
     const dropoffInputRef = useRef(null);
     const mapRef = useRef(null);
@@ -71,7 +71,7 @@ function ServiceSelection() {
             pickupInputRef.current,
             { types: ['geocode', 'establishment'] }
         );
-        
+
         pickupAutocompleteRef.current.addListener('place_changed', () => {
             const place = pickupAutocompleteRef.current.getPlace();
             console.log('Pickup place selected:', place);
@@ -91,7 +91,7 @@ function ServiceSelection() {
             dropoffInputRef.current,
             { types: ['geocode', 'establishment'] }
         );
-        
+
         dropoffAutocompleteRef.current.addListener('place_changed', () => {
             const place = dropoffAutocompleteRef.current.getPlace();
             console.log('Dropoff place selected:', place);
@@ -133,7 +133,7 @@ function ServiceSelection() {
         if (!mapInstanceRef.current) return;
 
         const markerRef = type === 'pickup' ? pickupMarkerRef : dropoffMarkerRef;
-        
+
         if (markerRef.current) {
             markerRef.current.setMap(null);
         }
@@ -277,7 +277,7 @@ function ServiceSelection() {
                         {/* Location inputs */}
                         <div className="tw-relative tw-mb-6">
                             <div className="tw-absolute tw-left-4 tw-top-0 tw-bottom-0 tw-w-0.5 tw-bg-gray-200"></div>
-                            
+
                             {/* Pickup Location */}
                             <div className="tw-relative tw-mb-4">
                                 <div className="tw-absolute tw-left-2 tw-top-1/2 tw-transform tw--translate-y-1/2 tw-w-4 tw-h-4 tw-rounded-full tw-bg-purple-600 tw-border-2 tw-border-white tw-shadow"></div>
@@ -291,9 +291,8 @@ function ServiceSelection() {
                                         value={wizardData.pickupAddress}
                                         onChange={(e) => updateWizardData({ pickupAddress: e.target.value })}
                                         placeholder="Enter pickup address"
-                                        className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${
-                                            errors.pickupAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
-                                        }`}
+                                        className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.pickupAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                            }`}
                                     />
                                     {errors.pickupAddress && (
                                         <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.pickupAddress}</p>
@@ -315,9 +314,8 @@ function ServiceSelection() {
                                             value={wizardData.dropoffAddress}
                                             onChange={(e) => updateWizardData({ dropoffAddress: e.target.value })}
                                             placeholder="Enter destination"
-                                            className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${
-                                                errors.dropoffAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
-                                            }`}
+                                            className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.dropoffAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                                }`}
                                         />
                                         {errors.dropoffAddress && (
                                             <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.dropoffAddress}</p>
@@ -332,11 +330,10 @@ function ServiceSelection() {
                             <button
                                 type="button"
                                 onClick={() => updateWizardData({ scheduleNow: false })}
-                                className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-transition-colors ${
-                                    !wizardData.scheduleNow
+                                className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-transition-colors ${!wizardData.scheduleNow
                                         ? 'tw-bg-purple-600 tw-text-white'
                                         : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
-                                }`}
+                                    }`}
                             >
                                 Schedule
                             </button>
@@ -372,9 +369,8 @@ function ServiceSelection() {
                                     onChange={handleDateChange}
                                     min={today}
                                     disabled={wizardData.scheduleNow}
-                                    className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${
-                                        errors.pickupDate ? 'tw-border-red-500' : 'tw-border-gray-300'
-                                    } ${wizardData.scheduleNow ? 'tw-bg-gray-100' : ''}`}
+                                    className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.pickupDate ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                        } ${wizardData.scheduleNow ? 'tw-bg-gray-100' : ''}`}
                                 />
                                 {errors.pickupDate && (
                                     <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.pickupDate}</p>
@@ -389,9 +385,8 @@ function ServiceSelection() {
                                     value={wizardData.pickupTime}
                                     onChange={handleTimeChange}
                                     disabled={wizardData.scheduleNow}
-                                    className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${
-                                        errors.pickupTime ? 'tw-border-red-500' : 'tw-border-gray-300'
-                                    } ${wizardData.scheduleNow ? 'tw-bg-gray-100' : ''}`}
+                                    className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.pickupTime ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                        } ${wizardData.scheduleNow ? 'tw-bg-gray-100' : ''}`}
                                 />
                                 {errors.pickupTime && (
                                     <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.pickupTime}</p>
@@ -406,18 +401,17 @@ function ServiceSelection() {
                                     Duration
                                 </label>
                                 <div className="tw-grid tw-grid-cols-3 tw-gap-2 tw-mb-4">
-                                    {['hourly', 'half_day', 'daily'].map((type) => (
+                                    {['half_day', 'daily'].map((type) => (
                                         <button
                                             key={type}
                                             type="button"
                                             onClick={() => updateWizardData({ hireDurationType: type })}
-                                            className={`tw-px-4 tw-py-3 tw-rounded-xl tw-text-sm tw-font-medium tw-transition-colors ${
-                                                wizardData.hireDurationType === type
+                                            className={`tw-px-4 tw-py-3 tw-rounded-xl tw-text-sm tw-font-medium tw-transition-colors ${wizardData.hireDurationType === type
                                                     ? 'tw-bg-purple-600 tw-text-white'
                                                     : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
-                                            }`}
+                                                }`}
                                         >
-                                            {type === 'hourly' ? 'Hourly' : type === 'half_day' ? 'Half Day' : 'Daily'}
+                                            {type === 'half_day' ? 'Half Day' : 'Daily'}
                                         </button>
                                     ))}
                                 </div>
@@ -444,11 +438,9 @@ function ServiceSelection() {
                                         </svg>
                                     </button>
                                     <span className="tw-text-gray-500">
-                                        {wizardData.hireDurationType === 'hourly' 
-                                            ? `hour${wizardData.hireDurationValue > 1 ? 's' : ''}` 
-                                            : wizardData.hireDurationType === 'half_day'
-                                                ? `half-day${wizardData.hireDurationValue > 1 ? 's' : ''}`
-                                                : `day${wizardData.hireDurationValue > 1 ? 's' : ''}`}
+                                        {wizardData.hireDurationType === 'half_day'
+                                            ? `half-day${wizardData.hireDurationValue > 1 ? 's' : ''}`
+                                            : `day${wizardData.hireDurationValue > 1 ? 's' : ''}`}
                                     </span>
                                 </div>
                             </div>
@@ -481,7 +473,7 @@ function ServiceSelection() {
 
                 {/* Map Section */}
                 <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-overflow-hidden">
-                    <div 
+                    <div
                         ref={mapRef}
                         className="tw-w-full tw-h-[400px] lg:tw-h-full tw-min-h-[400px] tw-bg-gray-200"
                     >

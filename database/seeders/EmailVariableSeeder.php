@@ -81,6 +81,14 @@ class EmailVariableSeeder extends Seeder
             // Community & Partner Sign-Up
             '[Community Blog Tittle]' => 'community_blog_title',
             '[Community Date entered]' => 'community_date_entered',
+
+            // Transport
+            '[OTP]'                   => 'otp',
+            '[VehicleName]'           => 'vehicle_name',
+            '[PlateNumber]'           => 'plate_number',
+            '[PickupLocation]'        => 'pickup_location',
+            '[DropoffLocation]'       => 'dropoff_location',
+            '[PickupDateTime]'        => 'pickup_datetime',
         ];
         EmailTemplateVariable::truncate();
         foreach ($predefinedTags as $tag => $variable) {

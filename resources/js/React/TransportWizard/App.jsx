@@ -31,10 +31,10 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
     const [isComplete, setIsComplete] = useState(false);
     const [mapConfig, setMapConfig] = useState({ api_key: null, enabled: false });
     const [loading, setLoading] = useState(true);
-    
+
     // Helper function to get translation
     const t = (key, fallback = '') => translations[key] || fallback || key;
-    
+
     // Wizard data state
     const [wizardData, setWizardData] = useState({
         // Step 1: Customer Info
@@ -42,7 +42,7 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
         customerEmail: '',
         customerPhone: '',
         customerCountryCode: '+63',
-        
+
         // Step 2: Service Selection
         serviceType: 'pickup_drop', // 'pickup_drop' or 'car_hire'
         pickupAddress: '',
@@ -54,16 +54,16 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
         pickupDate: '',
         pickupTime: '',
         scheduleNow: false,
-        hireDurationType: 'hourly', // 'hourly', 'half_day', 'daily'
+        hireDurationType: 'half_day', // 'half_day', 'daily'
         hireDurationValue: 1,
-        
+
         // Step 3: Vehicle Selection
         selectedVehicle: null,
         estimate: null,
-        
+
         // Step 4: Payment
         paymentMethod: '',
-        
+
         // Booking result
         booking: null,
     });
@@ -126,7 +126,7 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
             pickupDate: '',
             pickupTime: '',
             scheduleNow: false,
-            hireDurationType: 'hourly',
+            hireDurationType: 'half_day',
             hireDurationValue: 1,
             selectedVehicle: null,
             estimate: null,
@@ -175,7 +175,7 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
     return (
         <WizardContext.Provider value={contextValue}>
             <div className="tw-min-h-screen tw-bg-gray-50">
-                
+
                 {/* <div className="tw-bg-white tw-shadow-sm tw-border-b">
                     <div className="tw-container tw-mx-auto tw-px-4 tw-py-4">
                         <div className="tw-flex tw-items-center tw-justify-between">

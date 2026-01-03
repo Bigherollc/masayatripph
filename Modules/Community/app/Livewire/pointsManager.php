@@ -29,62 +29,62 @@ class PointsManager extends Component
     ];
 
     // Get points summary from MasayaPoints transactions
-   private function getPointsSummary()
-{
-    $totalPointsUsed = 0;
-    $totalPointsDistributed = 0;
-    $postDistributions = [];
+    private function getPointsSummary()
+    {
+        $totalPointsUsed = 0;
+        $totalPointsDistributed = 0;
+        $postDistributions = [];
 
-    // Get all deduction transactions (authors)
-    $deductionTransactions = MasayaPointsTransaction::where('description', 'like', '%blog post sharing reward%')->get();
+        // Get all deduction transactions (authors)
+        $deductionTransactions = MasayaPointsTransaction::where('description', 'like', '%blog post sharing reward%')->get();
 
-    // Get all earning transactions (users)
-    $earningTransactions = MasayaPointsTransaction::where('description', 'like', '%Blog Sharing Reward%')->get();
+        // Get all earning transactions (users)
+        $earningTransactions = MasayaPointsTransaction::where('description', 'like', '%Blog Sharing Reward%')->get();
 
-    foreach ($deductionTransactions as $transaction) {
-        preg_match('/Post\s?#?(\d+)/i', $transaction->description, $matches);
+        foreach ($deductionTransactions as $transaction) {
+            preg_match('/Post\s?#?(\d+)/i', $transaction->description, $matches);
 
-        if (isset($matches[1])) {
-            $postId = (int)$matches[1];
+            if (isset($matches[1])) {
+                $postId = (int)$matches[1];
 
-            if (!isset($postDistributions[$postId])) {
-                $postDistributions[$postId] = [
-                    'points' => 0,
-                    'shares' => 0,
-                ];
+                if (!isset($postDistributions[$postId])) {
+                    $postDistributions[$postId] = [
+                        'points' => 0,
+                        'shares' => 0,
+                    ];
+                }
+
+                $postDistributions[$postId]['points'] += abs($transaction->to - $transaction->from);
+                $postDistributions[$postId]['shares']++; // one deduction = one share
             }
 
-            $postDistributions[$postId]['points'] += abs($transaction->to - $transaction->from);
-            $postDistributions[$postId]['shares']++; // one deduction = one share
+            $totalPointsUsed += abs($transaction->to - $transaction->from);
         }
 
-        $totalPointsUsed += abs($transaction->to - $transaction->from);
-    }
+        foreach ($earningTransactions as $transaction) {
+            $totalPointsDistributed += abs($transaction->to - $transaction->from);
+        }
 
-    foreach ($earningTransactions as $transaction) {
-        $totalPointsDistributed += abs($transaction->to - $transaction->from);
+        return [
+            'total_points_used' => $totalPointsUsed,
+            'total_points_distributed' => $totalPointsDistributed,
+            'post_distributions' => $postDistributions,
+        ];
     }
-
-    return [
-        'total_points_used' => $totalPointsUsed,
-        'total_points_distributed' => $totalPointsDistributed,
-        'post_distributions' => $postDistributions,
-    ];
-}
 
 
     // Get posts with points data
     public function getPostsWithPointsData()
     {
-        $query = Post::with(['user']);
+        $query = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'status')->with(['user']);
 
         if ($this->search) {
-            $query->where(function($q) {
+            $query->where(function ($q) {
                 $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('user', function($userQuery) {
-                      $userQuery->where('name', 'like', '%' . $this->search . '%');
-                  });
+                    // ->orWhere('description', 'like', '%' . $this->search . '%')
+                    ->orWhereHas('user', function ($userQuery) {
+                        $userQuery->where('name', 'like', '%' . $this->search . '%');
+                    });
             });
         }
 

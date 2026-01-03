@@ -8,6 +8,7 @@ use App\Models\TransportBooking;
 use App\Models\TransportVehicle;
 use App\Models\TransportVehiclePricing;
 use App\Services\GoogleMapsService;
+use App\Services\MasayaPointService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Checkout\Services\AirwallexService;
+use Illuminate\Support\Facades\Mail;
+use Modules\EmailTemplates\Emails\DynamicEmail;
+use App\Services\MasayaServices;
 
 class TransportWizardApiController extends Controller
 {
@@ -35,21 +39,21 @@ class TransportWizardApiController extends Controller
         $methods = PaymentMethod::where('active_status', 1)
             ->with('paymentMethodCredentials')
             ->get();
-        
+
         $result = $methods->map(function ($method) {
             // Get credentials from related table
             $credentials = $method->paymentMethodCredentials->first()?->credentials ?? [];
-            
+
             // Extract public key based on payment method
             $publishableKey = null;
             $methodLower = strtolower($method->method);
-            
+
             if (str_contains($methodLower, 'stripe')) {
                 $publishableKey = $credentials['publishable_key'] ?? null;
             } elseif (str_contains($methodLower, 'airwallex')) {
                 $publishableKey = $credentials['client_id'] ?? null;
             }
-            
+
             return [
                 'id' => $method->id,
                 'method' => $method->method,
@@ -99,7 +103,7 @@ class TransportWizardApiController extends Controller
 
         try {
             $airwallexService = app(AirwallexService::class);
-            
+
             $booking = TransportBooking::find($request->booking_id);
             if (!$booking) {
                 return response()->json([
@@ -156,7 +160,7 @@ class TransportWizardApiController extends Controller
     {
         try {
             $booking = TransportBooking::find($bookingId);
-            
+
             if (!$booking) {
                 return response()->json([
                     'success' => false,
@@ -182,44 +186,19 @@ class TransportWizardApiController extends Controller
                     $intent['id']
                 );
 
-                // try {
-                //     if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                //         // Load necessary relationships
-                //         $transaction->load(['userVouchers.voucherRestaurant.restaurant', 'user']);
-                        
-                //         $userVoucher = $transaction->userVouchers->first();
-                //         $voucherRestaurant = $userVoucher->voucherRestaurant;
-                //         $restaurant = $voucherRestaurant->restaurant;
-                        
-                //         // Generate QR code URL
-                //         $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($userVoucher->unique_identifier);
-                        
-                //         $emailData = [
-                //             'restaurant_name'    => $restaurant->name ?? 'N/A',
-                //             'first_name'         => $transaction->user->firstName ?? '',
-                //             'last_name'          => $transaction->user->lastName ?? '',
-                //             'transaction_id'     => $transaction->transactionNumber,
-                //             'transaction_number' => $transaction->transactionNumber,
-                //             'amount_paid'         => number_format($intent['amount'], 2),   // was amount_paid
-                //             'total_amount_paid' => number_format($intent['amount'], 2), // for 
-                //             'currency_code'           => $intent['currency'],
-                //             'currency'           => $intent['currency'],
-                //             'payment_method'      => $intent['latest_payment_attempt']['payment_method']['type'],                        // or keep payment_method and adjust map
-                //             'paymentMethod'     => $intent['latest_payment_attempt']['payment_method']['type'],
-                //             'qr_code'            => $qrCodeUrl,
-                //             'special_requests'   => $transaction->specialRequest ?? '',
-                //             'voucher_id'         => $userVoucher->unique_identifier,
-                //             'reservation_date'   => $userVoucher->reservation_date ?? date('F j, Y'), // was reservationDate
-                //             'reservation_time'   => $userVoucher->reservation_time ?? date('g:i A'),  // was reservationTime
-                //         ];
-                        
-                //         Mail::to(auth()->user()->email)->send(
-                //             new DynamicEmail('transpo-voucher-confirmation', $emailData, $transaction->user)
-                //         );
-                //     }
-                // }catch (\Exception $th) {
-                //     //throw $th;
-                // }
+                // Generate OTP
+                $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+                $booking->update([
+                    'otp' => $otp,
+                    'status' => 'confirmed',
+                ]);
+
+                try {
+                    $this->sendBookingConfirmationEmail($booking, $otp);
+                } catch (\Exception $th) {
+                    Log::error('Transport email error: ' . $th->getMessage());
+                    Log::error($th->getTraceAsString());
+                }
 
                 return response()->json([
                     'success' => true,
@@ -337,8 +316,8 @@ class TransportWizardApiController extends Controller
                 'within_service_area' => $isWithinArea,
                 'distance_from_vehicle' => round($distance, 2),
                 'service_radius' => $vehicle->service_radius_km,
-                'message' => $isWithinArea 
-                    ? 'Location is within service area' 
+                'message' => $isWithinArea
+                    ? 'Location is within service area'
                     : "We don't serve this location yet",
             ]);
         }
@@ -361,8 +340,8 @@ class TransportWizardApiController extends Controller
             'success' => true,
             'within_service_area' => count($availableVehicles) > 0,
             'available_vehicles_count' => count($availableVehicles),
-            'message' => count($availableVehicles) > 0 
-                ? 'Location is serviceable' 
+            'message' => count($availableVehicles) > 0
+                ? 'Location is serviceable'
                 : "We don't serve this location yet",
         ]);
     }
@@ -378,7 +357,7 @@ class TransportWizardApiController extends Controller
             'pickup_longitude' => 'required|numeric',
             'dropoff_latitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
             'dropoff_longitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
             'vehicle_id' => 'nullable|exists:transport_vehicles,id',
         ]);
@@ -408,6 +387,8 @@ class TransportWizardApiController extends Controller
 
         $vehicles = $vehiclesQuery->get();
         $estimates = [];
+        $masayaServices = app(MasayaServices::class);
+        $currencyCode = session('currency', 'PHP');
 
         foreach ($vehicles as $vehicle) {
             // Check if pickup location is within service area
@@ -438,14 +419,17 @@ class TransportWizardApiController extends Controller
 
                 $distanceKm = $distanceInfo['distance_km'];
                 $price = $pricing->calculatePickupDropPrice($distanceKm);
+                $points = $pricing->calculatePickupDropPoints($distanceKm);
 
                 $estimate['distance_km'] = $distanceKm;
                 $estimate['distance_text'] = $distanceInfo['distance_text'];
                 $estimate['duration_minutes'] = $distanceInfo['duration_minutes'];
                 $estimate['duration_text'] = $distanceInfo['duration_text'];
-                $estimate['base_fare'] = $pricing->base_fare;
-                $estimate['price_per_km'] = $pricing->price_per_km;
-                $estimate['total_fare'] = round($price, 2);
+                $estimate['base_fare'] = $masayaServices->convertValue($pricing->base_fare);
+                $estimate['base_fare_points'] = $pricing->base_fare_points;
+                $estimate['price_per_km'] = $masayaServices->convertValue($pricing->price_per_km);
+                $estimate['total_fare'] = $masayaServices->convertValue($price);
+                $estimate['total_points'] = round($points, 2);
                 $estimate['estimated'] = $distanceInfo['estimated'];
             } else {
                 // Car hire pricing
@@ -453,16 +437,22 @@ class TransportWizardApiController extends Controller
                     $request->hire_duration_type,
                     $request->hire_duration_value
                 );
+                $points = $pricing->calculateCarHirePoints(
+                    $request->hire_duration_type,
+                    $request->hire_duration_value
+                );
 
                 $estimate['hire_duration_type'] = $request->hire_duration_type;
                 $estimate['hire_duration_value'] = $request->hire_duration_value;
-                $estimate['hourly_rate'] = $pricing->hourly_rate;
-                $estimate['half_day_rate'] = $pricing->half_day_rate;
-                $estimate['full_day_rate'] = $pricing->full_day_rate;
-                $estimate['total_fare'] = round($price, 2);
+                $estimate['half_day_rate'] = $masayaServices->convertValue($pricing->half_day_rate);
+                $estimate['full_day_rate'] = $masayaServices->convertValue($pricing->full_day_rate);
+                $estimate['half_day_rate_points'] = $pricing->half_day_rate_points;
+                $estimate['full_day_rate_points'] = $pricing->full_day_rate_points;
+                $estimate['total_fare'] = $masayaServices->convertValue($price);
+                $estimate['total_points'] = round($points, 2);
             }
 
-            $estimate['currency'] = $pricing->currency;
+            $estimate['currency'] = $currencyCode;
             $estimates[] = $estimate;
         }
 
@@ -490,7 +480,7 @@ class TransportWizardApiController extends Controller
             'pickup_longitude' => 'required|numeric',
             'dropoff_latitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
             'dropoff_longitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
         ]);
 
@@ -517,11 +507,13 @@ class TransportWizardApiController extends Controller
         $pickupDate = $request->pickup_date;
         $pickupTime = $request->pickup_time;
 
+        $masayaServices = app(MasayaServices::class);
+        $currencyCode = session('currency', 'PHP');
+
         // Calculate end time for car hire
         $endTime = null;
         if ($request->service_type === 'car_hire') {
             $hours = match ($request->hire_duration_type) {
-                'hourly' => $request->hire_duration_value,
                 'half_day' => $request->hire_duration_value * 4,
                 'daily' => $request->hire_duration_value * 8,
                 default => 1,
@@ -559,14 +551,21 @@ class TransportWizardApiController extends Controller
                 $vehicleData['estimate'] = [
                     'distance_km' => $distanceInfo['distance_km'],
                     'duration_minutes' => $distanceInfo['duration_minutes'],
-                    'total_fare' => round($pricing->calculatePickupDropPrice($distanceInfo['distance_km']), 2),
+                    'total_fare' => $masayaServices->convertValue($pricing->calculatePickupDropPrice($distanceInfo['distance_km'])),
+                    'total_points' => round($pricing->calculatePickupDropPoints($distanceInfo['distance_km']), 2),
+                    'currency' => $currencyCode,
                 ];
             } elseif ($request->service_type === 'car_hire') {
                 $vehicleData['estimate'] = [
-                    'total_fare' => round($pricing->calculateCarHirePrice(
+                    'total_fare' => $masayaServices->convertValue($pricing->calculateCarHirePrice(
+                        $request->hire_duration_type,
+                        $request->hire_duration_value
+                    )),
+                    'total_points' => round($pricing->calculateCarHirePoints(
                         $request->hire_duration_type,
                         $request->hire_duration_value
                     ), 2),
+                    'currency' => $currencyCode,
                 ];
             }
 
@@ -574,8 +573,9 @@ class TransportWizardApiController extends Controller
         }
 
         // Sort by price
-        usort($availableVehicles, fn($a, $b) => 
-            ($a['estimate']['total_fare'] ?? 0) <=> ($b['estimate']['total_fare'] ?? 0)
+        usort(
+            $availableVehicles,
+            fn($a, $b) => ($a['estimate']['total_fare'] ?? 0) <=> ($b['estimate']['total_fare'] ?? 0)
         );
 
         return response()->json([
@@ -596,30 +596,30 @@ class TransportWizardApiController extends Controller
             'customer_email' => 'required|email|max:255',
             'customer_phone' => 'required|string|max:20',
             'customer_country_code' => 'nullable|string|max:10',
-            
+
             // Service details
             'service_type' => 'required|in:pickup_drop,car_hire',
             'vehicle_id' => 'required|exists:transport_vehicles,id',
-            
+
             // Pickup location
             'pickup_address' => 'required|string|max:500',
             'pickup_latitude' => 'required|numeric',
             'pickup_longitude' => 'required|numeric',
-            
+
             // Dropoff location (for pickup_drop)
             'dropoff_address' => 'required_if:service_type,pickup_drop|string|max:500|nullable',
             'dropoff_latitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
             'dropoff_longitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
-            
+
             // Schedule
             'pickup_date' => 'required|date|after_or_equal:today',
             'pickup_time' => 'required|date_format:H:i',
             'schedule_now' => 'boolean',
-            
+
             // Car hire duration
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
-            
+
             // Optional
             'special_request' => 'nullable|string|max:1000',
         ]);
@@ -648,7 +648,6 @@ class TransportWizardApiController extends Controller
             $endTime = null;
             if ($request->service_type === 'car_hire') {
                 $hours = match ($request->hire_duration_type) {
-                    'hourly' => $request->hire_duration_value,
                     'half_day' => $request->hire_duration_value * ($vehicle->pricing->half_day_hours ?? 4),
                     'daily' => $request->hire_duration_value * ($vehicle->pricing->full_day_hours ?? 8),
                     default => 1,
@@ -666,6 +665,10 @@ class TransportWizardApiController extends Controller
 
             // Calculate pricing
             $pricing = $vehicle->pricing;
+
+            $masayaServices = app(MasayaServices::class);
+            $currencyCode = session('currency', 'PHP');
+
             $baseFare = 0;
             $distanceFare = 0;
             $durationFare = 0;
@@ -682,13 +685,13 @@ class TransportWizardApiController extends Controller
 
                 $distanceKm = $distanceInfo['distance_km'];
                 $durationMinutes = $distanceInfo['duration_minutes'];
-                $baseFare = $pricing->base_fare;
-                $distanceFare = $distanceKm * $pricing->price_per_km;
+                $baseFare = $masayaServices->convertValue($pricing->base_fare);
+                $distanceFare = $masayaServices->convertValue($distanceKm * $pricing->price_per_km);
             } else {
-                $durationFare = $pricing->calculateCarHirePrice(
+                $durationFare = $masayaServices->convertValue($pricing->calculateCarHirePrice(
                     $request->hire_duration_type,
                     $request->hire_duration_value
-                );
+                ));
             }
 
             $totalAmount = max($baseFare, $distanceFare) + $durationFare;
@@ -720,7 +723,7 @@ class TransportWizardApiController extends Controller
                 'distance_fare' => $distanceFare,
                 'duration_fare' => $durationFare,
                 'total_amount' => $totalAmount,
-                'currency' => $pricing->currency,
+                'currency' => $currencyCode,
                 'special_request' => $request->special_request,
                 'status' => 'pending',
                 'payment_status' => 'pending',
@@ -828,16 +831,136 @@ class TransportWizardApiController extends Controller
             ], 404);
         }
 
+        // Normalize payment method check (handle 'Masaya Points' vs 'masaya_points')
+        $method = strtolower($request->payment_method ?? '');
+        if (str_contains($method, 'masaya') && str_contains($method, 'point')) {
+            try {
+                // Determine points cost
+                $pricing = $booking->vehicle->pricing;
+
+                $pointsCost = 0;
+                if ($booking->service_type === 'pickup_drop') {
+                    $pointsCost = $pricing->calculatePickupDropPoints($booking->distance_km ?? 0);
+                } else {
+                    $pointsCost = $pricing->calculateCarHirePoints(
+                        $booking->hire_duration_type,
+                        $booking->hire_duration_value
+                    );
+                }
+
+                // Deduct points
+                $deducted = MasayaPointService::deductPoints(
+                    auth()->user(),
+                    $pointsCost,
+                    "Payment for Transport Booking #" . $booking->booking_number
+                );
+
+                if (!$deducted) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Insufficient Masaya Points balance',
+                    ], 400);
+                }
+
+                // Update booking to reflect points payment
+                $booking->update([
+                    'total_amount' => $pointsCost,
+                    'currency' => 'POINTS',
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Masaya Points payment error: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to process Masaya Points payment',
+                ], 500);
+            }
+        }
+
+        if (!$booking->otp) {
+            $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+            $booking->update(['otp' => $otp]);
+        } else {
+            $otp = $booking->otp;
+        }
+
         $booking->markAsPaid(
             $request->payment_method ?? 'Unknown',
             $request->payment_reference ?? null
         );
+
+        try {
+            $this->sendBookingConfirmationEmail($booking, $otp);
+        } catch (\Exception $th) {
+            Log::error('Transport email error (generic confirm): ' . $th->getMessage());
+        }
 
         return response()->json([
             'success' => true,
             'message' => 'Payment confirmed',
             'booking' => $this->formatBookingResponse($booking->fresh()),
         ]);
+    }
+
+    /**
+     * Send booking confirmation email
+     */
+    private function sendBookingConfirmationEmail(TransportBooking $booking, string $otp): void
+    {
+        $encryptedRef = \Illuminate\Support\Facades\Crypt::encryptString($booking->booking_number);
+        $verificationUrl = url('/transport/verify?ref=' . $encryptedRef);
+        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($verificationUrl);
+
+        $nameParts = explode(' ', trim($booking->customer_name), 2);
+        $firstName = $nameParts[0] ?? 'Valued';
+        $lastName = $nameParts[1] ?? 'Customer';
+
+        // Format amount string based on payment method
+        $paymentMethod = $booking->payment_method ?? 'N/A';
+        $amountDisplay = number_format($booking->total_amount, 2) . ' ' . $booking->currency;
+
+        if (stripos($paymentMethod, 'masaya points') !== false) {
+            // Remove decimals for points usually, or keep them if points can be fractional
+            $amountDisplay = number_format($booking->total_amount, 0) . ' Masaya Points';
+        }
+
+        $emailData = [
+            'first_name'         => $firstName,
+            'last_name'          => $lastName,
+            'customer_name'      => $booking->customer_name,
+            'transaction_id'     => $booking->booking_number,
+            'transaction_number' => $booking->booking_number,
+            'amount_paid'        => $amountDisplay,
+            'total_amount_paid'  => $amountDisplay,
+            'currency'           => $booking->currency,
+            'currency_code'      => $booking->currency,
+            'payment_method'     => $paymentMethod,
+            'paymentMethod'      => $paymentMethod,
+            'special_requests'   => $booking->special_request ?? '',
+            'reservation_date'   => $booking->pickup_date->format('F j, Y'),
+            'reservation_time'   => $booking->pickup_time,
+            'vehicle_name'       => $booking->vehicle->name ?? 'Assigned Vehicle',
+            'plate_number'       => $booking->vehicle->plate_number ?? '',
+            'pickup_location'    => $booking->pickup_address,
+            'dropoff_location'   => $booking->dropoff_address ?? 'N/A',
+            'pickup_datetime'    => $booking->pickup_date->format('M d, Y') . ' ' . $booking->pickup_time,
+            'otp'                => $otp,
+            'qr_code'            => $qrCodeUrl,
+        ];
+
+
+        $user = $booking->user;
+
+        Log::info('Preparing to send transport confirmation email', [
+            'to' => $booking->customer_email,
+            'booking_number' => $booking->booking_number,
+            'email_data' => $emailData
+        ]);
+
+        Mail::to($booking->customer_email)->send(
+            new DynamicEmail('transport-booking-confirmation', $emailData, $user)
+        );
+
+        Log::info('Transport confirmation email sent successfully');
     }
 
     /**
@@ -924,8 +1047,8 @@ class TransportWizardApiController extends Controller
                 'id' => $booking->vehicle->id,
                 'name' => $booking->vehicle->name,
                 'type' => $booking->vehicle->vehicle_type,
-                'image' => $booking->vehicle->primaryImage 
-                    ? getImageResource($booking->vehicle->primaryImage->image_path) 
+                'image' => $booking->vehicle->primaryImage
+                    ? getImageResource($booking->vehicle->primaryImage->image_path)
                     : null,
             ] : null,
             'special_request' => $booking->special_request,

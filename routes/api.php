@@ -146,7 +146,7 @@ Route::prefix('transport-wizard')->group(function () {
     Route::post('/booking', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'createBooking']);
     Route::get('/booking/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getBooking']);
     Route::post('/booking/{id}/payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'processPayment']);
-    Route::post('/booking/{id}/confirm-payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'confirmPayment']);
+    Route::post('/booking/{id}/confirm-payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'confirmPayment'])->middleware('auth:sanctum');
     Route::post('/create-intent', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'createPaymentIntent']);
     Route::get('/payment-success/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'handlePaymentSuccess']);
 });

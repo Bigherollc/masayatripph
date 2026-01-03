@@ -43,6 +43,7 @@ use App\Http\Controllers\Pages\TransactionTypeController;
 use App\Http\Controllers\Pages\TransportationCategoryController;
 use App\Http\Controllers\Pages\TransportationController;
 use App\Http\Controllers\Pages\TransportationTransactionController;
+use App\Http\Controllers\Pages\TransportVerificationController;
 use App\Http\Controllers\Pages\TravelAgencyController;
 use App\Http\Controllers\Pages\TravelPackageController;
 use App\Http\Controllers\Pages\TravelPackageTransactionController;
@@ -105,6 +106,11 @@ Route::get('/listDining', function () {
 Route::get('/diningCheckout', function () {
     return view('customer.dining.checkout');
 });
+
+// Transport Verification (Public)
+Route::get('/transport/verify', [TransportVerificationController::class, 'show'])->name('transport.verification.show');
+Route::post('/transport/verification', [TransportVerificationController::class, 'verify'])->name('transport.verification.verify');
+
 Route::group(['prefix' => 'transportations'], function () {
     Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');
 

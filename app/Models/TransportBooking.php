@@ -52,6 +52,7 @@ class TransportBooking extends Model
         'special_request',
         'cancellation_reason',
         'cancelled_at',
+        'otp',
     ];
 
     protected $casts = [
