@@ -203,7 +203,7 @@
                                     <h5 class="mb-3"><i class="mdi mdi-cash mr-2"></i>Pricing</h5>
 
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Base Fare (PHP)</label>
                                                 <input type="number" name="base_fare" class="form-control"
@@ -212,7 +212,15 @@
                                                 <small class="text-muted">Fixed fare added to all pickup/drop trips</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>Base Fare (Masaya Points)</label>
+                                                <input type="number" name="base_fare_points" class="form-control"
+                                                    step="0.01" value="{{ old('base_fare_points', 0) }}"
+                                                    min="0" placeholder="0.00">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
                                             <div class="form-group">
                                                 <label>Price per Kilometer (PHP)</label>
                                                 <input type="number" name="price_per_km" class="form-control"
@@ -224,28 +232,38 @@
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                <label>Hourly Rate (PHP)</label>
-                                                <input type="number" name="hourly_rate" class="form-control"
-                                                    step="0.01" value="{{ old('hourly_rate', 0) }}" min="0"
-                                                    placeholder="0.00">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label>Half Day Rate - 4 hours (PHP)</label>
+                                                <label>Half Day Rate (PHP)</label>
                                                 <input type="number" name="half_day_rate" class="form-control"
                                                     step="0.01" value="{{ old('half_day_rate', 0) }}" min="0"
                                                     placeholder="0.00">
+                                                <small class="text-muted">4 hours</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                <label>Full Day Rate - 8 hours (PHP)</label>
+                                                <label>Half Day Rate (Points)</label>
+                                                <input type="number" name="half_day_rate_points" class="form-control"
+                                                    step="0.01" value="{{ old('half_day_rate_points', 0) }}"
+                                                    min="0" placeholder="0.00">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label>Full Day Rate (PHP)</label>
                                                 <input type="number" name="full_day_rate" class="form-control"
                                                     step="0.01" value="{{ old('full_day_rate', 0) }}" min="0"
                                                     placeholder="0.00">
+                                                <small class="text-muted">8 hours</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label>Full Day Rate (Points)</label>
+                                                <input type="number" name="full_day_rate_points" class="form-control"
+                                                    step="0.01" value="{{ old('full_day_rate_points', 0) }}"
+                                                    min="0" placeholder="0.00">
                                             </div>
                                         </div>
                                     </div>

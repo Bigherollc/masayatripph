@@ -15,9 +15,11 @@ class TransportVehiclePricing extends Model
         'vehicle_id',
         'price_per_km',
         'base_fare',
-        'hourly_rate',
+        'base_fare_points',
         'half_day_rate',
+        'half_day_rate_points',
         'full_day_rate',
+        'full_day_rate_points',
         'half_day_hours',
         'full_day_hours',
         'currency',
@@ -26,9 +28,11 @@ class TransportVehiclePricing extends Model
     protected $casts = [
         'price_per_km' => 'decimal:2',
         'base_fare' => 'decimal:2',
-        'hourly_rate' => 'decimal:2',
+        'base_fare_points' => 'decimal:2',
         'half_day_rate' => 'decimal:2',
+        'half_day_rate_points' => 'decimal:2',
         'full_day_rate' => 'decimal:2',
+        'full_day_rate_points' => 'decimal:2',
     ];
 
     /**
@@ -54,8 +58,6 @@ class TransportVehiclePricing extends Model
     public function calculateCarHirePrice(string $durationType, int $durationValue): float
     {
         switch ($durationType) {
-            case 'hourly':
-                return $this->hourly_rate * $durationValue;
             case 'half_day':
                 return $this->half_day_rate * $durationValue;
             case 'daily':
@@ -66,18 +68,16 @@ class TransportVehiclePricing extends Model
     }
 
     /**
-     * Get the best rate for given hours (auto-select hourly vs half-day vs daily)
+     * Get the best rate for given hours (auto-select half-day vs daily)
      */
     public function getBestRateForHours(int $hours): array
     {
-        $hourlyTotal = $this->hourly_rate * $hours;
         $halfDays = ceil($hours / $this->half_day_hours);
         $halfDayTotal = $this->half_day_rate * $halfDays;
         $days = ceil($hours / $this->full_day_hours);
         $dailyTotal = $this->full_day_rate * $days;
 
         $options = [
-            ['type' => 'hourly', 'value' => $hours, 'total' => $hourlyTotal],
             ['type' => 'half_day', 'value' => $halfDays, 'total' => $halfDayTotal],
             ['type' => 'daily', 'value' => $days, 'total' => $dailyTotal],
         ];

@@ -355,7 +355,7 @@ class TransportWizardApiController extends Controller
             'pickup_longitude' => 'required|numeric',
             'dropoff_latitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
             'dropoff_longitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
             'vehicle_id' => 'nullable|exists:transport_vehicles,id',
         ]);
@@ -433,7 +433,6 @@ class TransportWizardApiController extends Controller
 
                 $estimate['hire_duration_type'] = $request->hire_duration_type;
                 $estimate['hire_duration_value'] = $request->hire_duration_value;
-                $estimate['hourly_rate'] = $pricing->hourly_rate;
                 $estimate['half_day_rate'] = $pricing->half_day_rate;
                 $estimate['full_day_rate'] = $pricing->full_day_rate;
                 $estimate['total_fare'] = round($price, 2);
@@ -467,7 +466,7 @@ class TransportWizardApiController extends Controller
             'pickup_longitude' => 'required|numeric',
             'dropoff_latitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
             'dropoff_longitude' => 'required_if:service_type,pickup_drop|numeric|nullable',
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
         ]);
 
@@ -498,7 +497,6 @@ class TransportWizardApiController extends Controller
         $endTime = null;
         if ($request->service_type === 'car_hire') {
             $hours = match ($request->hire_duration_type) {
-                'hourly' => $request->hire_duration_value,
                 'half_day' => $request->hire_duration_value * 4,
                 'daily' => $request->hire_duration_value * 8,
                 default => 1,
@@ -595,7 +593,7 @@ class TransportWizardApiController extends Controller
             'schedule_now' => 'boolean',
 
             // Car hire duration
-            'hire_duration_type' => 'required_if:service_type,car_hire|in:hourly,half_day,daily|nullable',
+            'hire_duration_type' => 'required_if:service_type,car_hire|in:half_day,daily|nullable',
             'hire_duration_value' => 'required_if:service_type,car_hire|integer|min:1|nullable',
 
             // Optional
@@ -626,7 +624,6 @@ class TransportWizardApiController extends Controller
             $endTime = null;
             if ($request->service_type === 'car_hire') {
                 $hours = match ($request->hire_duration_type) {
-                    'hourly' => $request->hire_duration_value,
                     'half_day' => $request->hire_duration_value * ($vehicle->pricing->half_day_hours ?? 4),
                     'daily' => $request->hire_duration_value * ($vehicle->pricing->full_day_hours ?? 8),
                     default => 1,

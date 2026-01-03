@@ -84,9 +84,11 @@ class TransportVehicleController extends Controller
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
+            'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
+            'half_day_rate_points' => 'nullable|numeric|min:0',
             'full_day_rate' => 'nullable|numeric|min:0',
+            'full_day_rate_points' => 'nullable|numeric|min:0',
             // Images
             'images.*' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
@@ -126,9 +128,11 @@ class TransportVehicleController extends Controller
                 'vehicle_id' => $vehicle->id,
                 'price_per_km' => $request->input('price_per_km', 0),
                 'base_fare' => $request->input('base_fare', 0),
-                'hourly_rate' => $request->input('hourly_rate', 0),
+                'base_fare_points' => $request->input('base_fare_points', 0),
                 'half_day_rate' => $request->input('half_day_rate', 0),
+                'half_day_rate_points' => $request->input('half_day_rate_points', 0),
                 'full_day_rate' => $request->input('full_day_rate', 0),
+                'full_day_rate_points' => $request->input('full_day_rate_points', 0),
             ]);
 
             // Handle image uploads
@@ -207,9 +211,11 @@ class TransportVehicleController extends Controller
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
+            'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
+            'half_day_rate_points' => 'nullable|numeric|min:0',
             'full_day_rate' => 'nullable|numeric|min:0',
+            'full_day_rate_points' => 'nullable|numeric|min:0',
             // Images
             'images.*' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
@@ -252,9 +258,11 @@ class TransportVehicleController extends Controller
                 [
                     'price_per_km' => $request->input('price_per_km', 0),
                     'base_fare' => $request->input('base_fare', 0),
-                    'hourly_rate' => $request->input('hourly_rate', 0),
+                    'base_fare_points' => $request->input('base_fare_points', 0),
                     'half_day_rate' => $request->input('half_day_rate', 0),
+                    'half_day_rate_points' => $request->input('half_day_rate_points', 0),
                     'full_day_rate' => $request->input('full_day_rate', 0),
+                    'full_day_rate_points' => $request->input('full_day_rate_points', 0),
                 ]
             );
 
