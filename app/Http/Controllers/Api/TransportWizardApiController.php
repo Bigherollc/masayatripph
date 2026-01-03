@@ -8,6 +8,7 @@ use App\Models\TransportBooking;
 use App\Models\TransportVehicle;
 use App\Models\TransportVehiclePricing;
 use App\Services\GoogleMapsService;
+use App\Services\MasayaPointService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -834,11 +835,11 @@ class TransportWizardApiController extends Controller
                     );
                 }
 
-                $pointsService = app(MasayaPointsService::class);
+                $pointsService = app(MasayaPointService::class);
 
                 // Deduct points
-                $deducted = $pointsService->deduct(
-                    Auth::id(),
+                $deducted = $pointsService->deductPoints(
+                    auth()->user(),
                     $pointsCost,
                     "Payment for Transport Booking #" . $booking->booking_number
                 );
