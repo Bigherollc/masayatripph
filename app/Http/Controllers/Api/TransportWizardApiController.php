@@ -19,7 +19,6 @@ use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Checkout\Services\AirwallexService;
 use Illuminate\Support\Facades\Mail;
 use Modules\EmailTemplates\Emails\DynamicEmail;
-use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class TransportWizardApiController extends Controller
 {
@@ -820,7 +819,9 @@ class TransportWizardApiController extends Controller
             ], 404);
         }
 
-        if ($request->payment_method === 'masaya_points') {
+        // Normalize payment method check (handle 'Masaya Points' vs 'masaya_points')
+        $method = strtolower($request->payment_method ?? '');
+        if (str_contains($method, 'masaya') && str_contains($method, 'point')) {
             try {
                 // Determine points cost
                 $pricing = $booking->vehicle->pricing;
@@ -835,10 +836,8 @@ class TransportWizardApiController extends Controller
                     );
                 }
 
-                $pointsService = app(MasayaPointService::class);
-
                 // Deduct points
-                $deducted = $pointsService->deductPoints(
+                $deducted = MasayaPointService::deductPoints(
                     auth()->user(),
                     $pointsCost,
                     "Payment for Transport Booking #" . $booking->booking_number
