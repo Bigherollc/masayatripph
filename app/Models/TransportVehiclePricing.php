@@ -53,6 +53,16 @@ class TransportVehiclePricing extends Model
     }
 
     /**
+     * Calculate points for pickup & drop service
+     */
+    public function calculatePickupDropPoints(float $distanceKm): float
+    {
+        // Currently no per-km points, so just base fare points
+        // If eventually we add price_per_km_points, we add it here
+        return $this->base_fare_points;
+    }
+
+    /**
      * Calculate price for car hire service
      */
     public function calculateCarHirePrice(string $durationType, int $durationValue): float
@@ -62,6 +72,21 @@ class TransportVehiclePricing extends Model
                 return $this->half_day_rate * $durationValue;
             case 'daily':
                 return $this->full_day_rate * $durationValue;
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * Calculate points for car hire service
+     */
+    public function calculateCarHirePoints(string $durationType, int $durationValue): float
+    {
+        switch ($durationType) {
+            case 'half_day':
+                return $this->half_day_rate_points * $durationValue;
+            case 'daily':
+                return $this->full_day_rate_points * $durationValue;
             default:
                 return 0;
         }

@@ -18,6 +18,7 @@ use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Checkout\Services\AirwallexService;
 use Illuminate\Support\Facades\Mail;
 use Modules\EmailTemplates\Emails\DynamicEmail;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class TransportWizardApiController extends Controller
 {
@@ -415,18 +416,25 @@ class TransportWizardApiController extends Controller
 
                 $distanceKm = $distanceInfo['distance_km'];
                 $price = $pricing->calculatePickupDropPrice($distanceKm);
+                $points = $pricing->calculatePickupDropPoints($distanceKm);
 
                 $estimate['distance_km'] = $distanceKm;
                 $estimate['distance_text'] = $distanceInfo['distance_text'];
                 $estimate['duration_minutes'] = $distanceInfo['duration_minutes'];
                 $estimate['duration_text'] = $distanceInfo['duration_text'];
                 $estimate['base_fare'] = $pricing->base_fare;
+                $estimate['base_fare_points'] = $pricing->base_fare_points;
                 $estimate['price_per_km'] = $pricing->price_per_km;
                 $estimate['total_fare'] = round($price, 2);
+                $estimate['total_points'] = round($points, 2);
                 $estimate['estimated'] = $distanceInfo['estimated'];
             } else {
                 // Car hire pricing
                 $price = $pricing->calculateCarHirePrice(
+                    $request->hire_duration_type,
+                    $request->hire_duration_value
+                );
+                $points = $pricing->calculateCarHirePoints(
                     $request->hire_duration_type,
                     $request->hire_duration_value
                 );
@@ -435,7 +443,10 @@ class TransportWizardApiController extends Controller
                 $estimate['hire_duration_value'] = $request->hire_duration_value;
                 $estimate['half_day_rate'] = $pricing->half_day_rate;
                 $estimate['full_day_rate'] = $pricing->full_day_rate;
+                $estimate['half_day_rate_points'] = $pricing->half_day_rate_points;
+                $estimate['full_day_rate_points'] = $pricing->full_day_rate_points;
                 $estimate['total_fare'] = round($price, 2);
+                $estimate['total_points'] = round($points, 2);
             }
 
             $estimate['currency'] = $pricing->currency;
@@ -535,10 +546,15 @@ class TransportWizardApiController extends Controller
                     'distance_km' => $distanceInfo['distance_km'],
                     'duration_minutes' => $distanceInfo['duration_minutes'],
                     'total_fare' => round($pricing->calculatePickupDropPrice($distanceInfo['distance_km']), 2),
+                    'total_points' => round($pricing->calculatePickupDropPoints($distanceInfo['distance_km']), 2),
                 ];
             } elseif ($request->service_type === 'car_hire') {
                 $vehicleData['estimate'] = [
                     'total_fare' => round($pricing->calculateCarHirePrice(
+                        $request->hire_duration_type,
+                        $request->hire_duration_value
+                    ), 2),
+                    'total_points' => round($pricing->calculateCarHirePoints(
                         $request->hire_duration_type,
                         $request->hire_duration_value
                     ), 2),
@@ -801,6 +817,51 @@ class TransportWizardApiController extends Controller
                 'success' => false,
                 'message' => 'Booking not found',
             ], 404);
+        }
+
+        if ($request->payment_method === 'masaya_points') {
+            try {
+                // Determine points cost
+                $pricing = $booking->vehicle->pricing;
+
+                $pointsCost = 0;
+                if ($booking->service_type === 'pickup_drop') {
+                    $pointsCost = $pricing->calculatePickupDropPoints($booking->distance_km ?? 0);
+                } else {
+                    $pointsCost = $pricing->calculateCarHirePoints(
+                        $booking->hire_duration_type,
+                        $booking->hire_duration_value
+                    );
+                }
+
+                $pointsService = app(MasayaPointsService::class);
+
+                // Deduct points
+                $deducted = $pointsService->deduct(
+                    Auth::id(),
+                    $pointsCost,
+                    "Payment for Transport Booking #" . $booking->booking_number
+                );
+
+                if (!$deducted) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Insufficient Masaya Points balance',
+                    ], 400);
+                }
+
+                // Update booking to reflect points payment
+                $booking->update([
+                    'total_amount' => $pointsCost,
+                    'currency' => 'POINTS',
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Masaya Points payment error: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to process Masaya Points payment',
+                ], 500);
+            }
         }
 
         if (!$booking->otp) {

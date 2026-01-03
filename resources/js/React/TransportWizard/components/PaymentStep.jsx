@@ -20,14 +20,17 @@ function PaymentStep() {
     const dropInInstanceRef = useRef(null);
     const loadingAirwallexRef = useRef(false);
 
-    const totalAmount = wizardData.estimate?.total_fare || 0;
+    const isMasayaPoints = wizardData.paymentMethod?.toLowerCase().includes('masaya points');
+
+    const totalAmount = isMasayaPoints
+        ? (wizardData.estimate?.total_points || 0)
+        : (wizardData.estimate?.total_fare || 0);
+
     const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     // Check if selected payment method is Airwallex
     const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex') ||
         wizardData.paymentMethod?.toLowerCase().includes('e-payment');
-
-    const isMasayaPoints = wizardData.paymentMethod?.toLowerCase().includes('masaya points');
 
     const getFormattedPrice = (amount, currencyCode, isMasaya = false) => {
         if (isMasaya) {
@@ -363,8 +366,8 @@ function PaymentStep() {
                                             <label
                                                 key={method.id}
                                                 className={`tw-flex tw-items-center tw-p-4 tw-border-2 tw-rounded-xl tw-cursor-pointer tw-transition-all ${wizardData.paymentMethod === method.method
-                                                        ? 'tw-border-purple-600 tw-bg-purple-50'
-                                                        : 'tw-border-gray-200 hover:tw-border-gray-300'
+                                                    ? 'tw-border-purple-600 tw-bg-purple-50'
+                                                    : 'tw-border-gray-200 hover:tw-border-gray-300'
                                                     }`}
                                             >
                                                 <input
@@ -377,8 +380,8 @@ function PaymentStep() {
                                                     disabled={creatingBooking || airwallexLoading}
                                                 />
                                                 <div className={`tw-w-5 tw-h-5 tw-rounded-full tw-border-2 tw-mr-4 tw-flex tw-items-center tw-justify-center ${wizardData.paymentMethod === method.method
-                                                        ? 'tw-border-purple-600'
-                                                        : 'tw-border-gray-300'
+                                                    ? 'tw-border-purple-600'
+                                                    : 'tw-border-gray-300'
                                                     }`}>
                                                     {wizardData.paymentMethod === method.method && (
                                                         <div className="tw-w-3 tw-h-3 tw-rounded-full tw-bg-purple-600"></div>
@@ -452,8 +455,8 @@ function PaymentStep() {
                                         type="submit"
                                         disabled={loading || !wizardData.paymentMethod}
                                         className={`tw-w-full tw-py-4 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 tw-transition-colors ${loading || !wizardData.paymentMethod
-                                                ? 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
-                                                : 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
+                                            ? 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
+                                            : 'tw-bg-purple-600 tw-text-white hover:tw-bg-purple-700'
                                             }`}
                                     >
                                         {loading ? (
