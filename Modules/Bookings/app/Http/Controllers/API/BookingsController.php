@@ -6,6 +6,7 @@ use App\Helpers\TimezoneHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
+use App\Models\TransportBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -193,8 +194,8 @@ class BookingsController extends Controller
         $transportBookings = collect([]);
 
         if ($includeTransport) {
-            $transportQuery = \App\Models\TransportBooking::query()
-                ->with(['vehicle'])
+            $transportQuery = TransportBooking::query()
+                ->with(['vehicle', 'vehicle.primaryImage'])
                 ->where('user_id', auth()->user()->id);
 
             // STATUS FILTER

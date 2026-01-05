@@ -67,17 +67,7 @@ class TransportBookingResource extends JsonResource
     private function getUnifiedData()
     {
         $vehicle = $this->vehicle;
-        $image = null;
-
-        if ($vehicle) {
-            // Assuming image is stored as relative path
-            $image = $vehicle->image ? url('storage/' . $vehicle->image) : null;
-
-            // If main image not set, try to get from images relation if loaded (optional)
-            if (!$image && $vehicle->relationLoaded('images') && $vehicle->images->count() > 0) {
-                $image = url('storage/' . $vehicle->images->first()->image_path);
-            }
-        }
+        $primaryImage = $vehicle->primaryImage ?? $vehicle->images->first();
 
         return [
             'booking_type' => 'transport',
@@ -85,7 +75,7 @@ class TransportBookingResource extends JsonResource
             'city' => explode(',', $this->pickup_address)[0] ?? null,
             'country' => explode(',', $this->pickup_address)[1] ?? null,
             'quantity' => 1,
-            'image' => $image,
+            'image' => $primaryImage ? getImageResource($primaryImage->image_path) : null,
             'location' => [
                 'address' => $this->pickup_address,
                 'latitude' => (float) $this->pickup_latitude,
