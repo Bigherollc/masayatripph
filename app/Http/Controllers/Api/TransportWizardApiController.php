@@ -20,6 +20,7 @@ use Modules\Checkout\Services\AirwallexService;
 use Illuminate\Support\Facades\Mail;
 use Modules\EmailTemplates\Emails\DynamicEmail;
 use App\Services\MasayaServices;
+use Modules\Preference\Models\Currency;
 
 class TransportWizardApiController extends Controller
 {
@@ -192,6 +193,32 @@ class TransportWizardApiController extends Controller
                     'otp' => $otp,
                     'status' => 'confirmed',
                 ]);
+
+                // Set user points for Transport Booking
+                $pointsCredited = 0;
+
+                if ($booking->currency === 'USD') {
+                    $pointsCredited = (int) $booking->total_amount;
+                } else {
+                    $amountInPhp = $booking->total_amount;
+                    $phpData = Currency::where('code', 'PHP')->first();
+
+                    if ($booking->currency !== 'PHP') {
+                        $currencyData = Currency::where('code', $booking->currency)->first();
+                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                            $amountInUsd = $booking->total_amount / $currencyData->convert_rate;
+                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                        }
+                    }
+
+                    if ($phpData && $phpData->currency_ratio > 0) {
+                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                    }
+                }
+
+                if ($pointsCredited > 0) {
+                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Transport Booking');
+                }
 
                 try {
                     $this->sendBookingConfirmationEmail($booking, $otp);

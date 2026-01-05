@@ -257,7 +257,7 @@
                                         </div>
                                     </div>
 
-                                    <hr class="my-4">
+                                    {{-- <hr class="my-4">
                                     <h5 class="mb-3"><i class="mdi mdi-cash mr-2"></i>Pricing</h5>
 
                                     <div class="row">
@@ -331,7 +331,113 @@
                                                     min="0" placeholder="0.00">
                                             </div>
                                         </div>
+                                    </div> --}}
+
+                                    <div class="card">
+                                        <div class="card-header text-center fw-bold">
+                                            Pricing
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <!-- Header -->
+                                            <div class="row fw-bold text-center mb-3">
+                                                <div class="col-md-4"></div>
+                                                <div class="col-md-4">PHP</div>
+                                                <div class="col-md-4">Masaya Points</div>
+                                            </div>
+
+                                            <!-- Base Fare -->
+                                            <div class="row align-items-center mb-3">
+                                                <div class="col-md-4">
+                                                    <label class="fw-semibold">Base Fare</label>
+                                                    <div class="text-muted small">
+                                                        Fixed fare added to all pickup/drop trips
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="base_fare" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('base_fare', $vehicle->pricing->base_fare ?? 0) }}">
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="base_fare_points" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('base_fare_points', $vehicle->pricing->base_fare_points ?? 0) }}">
+                                                </div>
+                                            </div>
+
+                                            <!-- Price per KM -->
+                                            <div class="row align-items-center mb-3">
+                                                <div class="col-md-4">
+                                                    <label class="fw-semibold">Price per KM</label>
+                                                    <div class="text-muted small">
+                                                        For pickup and drop
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="price_per_km" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('price_per_km', $vehicle->pricing->price_per_km ?? 0) }}">
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="price_per_km_points" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('price_per_km_points', $vehicle->pricing->price_per_km_points ?? 0) }}">
+                                                </div>
+                                            </div>
+
+                                            <!-- Half Day -->
+                                            <div class="row align-items-center mb-3">
+                                                <div class="col-md-4">
+                                                    <label class="fw-semibold">Half Day Rate</label>
+                                                    <div class="text-muted small">
+                                                        For car hire (4 hours)
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="half_day_rate" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('half_day_rate', $vehicle->pricing->half_day_rate ?? 0) }}">
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="half_day_rate_points"
+                                                        class="form-control" step="0.01" min="0"
+                                                        value="{{ old('half_day_rate_points', $vehicle->pricing->half_day_rate_points ?? 0) }}">
+                                                </div>
+                                            </div>
+
+                                            <!-- Full Day -->
+                                            <div class="row align-items-center">
+                                                <div class="col-md-4">
+                                                    <label class="fw-semibold">Full Day Rate</label>
+                                                    <div class="text-muted small">
+                                                        For car hire (8 hours)
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="full_day_rate" class="form-control"
+                                                        step="0.01" min="0"
+                                                        value="{{ old('full_day_rate', $vehicle->pricing->full_day_rate ?? 0) }}">
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <input type="number" name="full_day_rate_points"
+                                                        class="form-control" step="0.01" min="0"
+                                                        value="{{ old('full_day_rate_points', $vehicle->pricing->full_day_rate_points ?? 0) }}">
+                                                </div>
+                                            </div>
+
+                                        </div>
                                     </div>
+
 
                                     <hr class="my-4">
                                     <h5 class="mb-3"><i class="mdi mdi-cog mr-2"></i>Service Availability</h5>

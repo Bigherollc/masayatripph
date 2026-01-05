@@ -18,7 +18,7 @@ class TransactionBookingresource extends JsonResource
     {
 
         $transaction_deal = $this->transactionDeal[0];
-        
+
         // Determine status based on transaction status and date logic
         $status = $this->determineBookingStatus($transaction_deal);
 
@@ -38,6 +38,7 @@ class TransactionBookingresource extends JsonResource
             'type' => $transaction_deal->transactionType->transactionType,
             'guests' => GuestResource::collection($this->guestInformation),
             'cancellation_reason' => $this->reasonForCancellation,
+            'created_at' => $this->created_at,
             'transaction' => new UnifiedBookingResource($transaction_deal)
         ];
     }
@@ -51,7 +52,7 @@ class TransactionBookingresource extends JsonResource
         if ($this->transactionStatusId == 6) {
             return 'Completed';
         }
-        
+
         // If it's not paid (status 3), it can't be upcoming or completed
         if ($this->transactionStatusId != 3) {
             return 'Cancelled';
@@ -67,28 +68,28 @@ class TransactionBookingresource extends JsonResource
             if ($hotel_details && count($hotel_details) > 0) {
                 $hotelDetail = $hotel_details[0];
                 $hotel = $hotelDetail->hotel;
-                
+
                 // Get user's timezone from request or use a sensible default
                 $bookingTimezone = TimezoneHelper::getUserTimezone($request ?? request());
-                
+
                 // Parse check-in date and convert to user's timezone
                 $checkInDate = Carbon::parse($hotelDetail->checkIn)->setTimezone($bookingTimezone);
-                
+
                 // Get hotel's check-in time (default to 12:00 PM if not available)
-                $checkInTime = $hotel && $hotel->checkIn ? 
+                $checkInTime = $hotel && $hotel->checkIn ?
                     Carbon::parse($hotel->checkIn)->format('H:i:s') : '12:00:00';
-                
+
                 // Combine check-in date with check-in time in user's timezone
                 $checkInDateTime = Carbon::parse($checkInDate->format('Y-m-d') . ' ' . $checkInTime, $bookingTimezone);
-                
+
                 // Get current time in user's timezone
                 $nowInUserTimezone = Carbon::now($bookingTimezone);
-                
+
                 // If current date and time is greater than check-in date and time
                 if ($nowInUserTimezone->greaterThan($checkInDateTime)) {
                     return 'Completed';
                 }
-                
+
                 return 'Upcoming';
             }
         } else {
@@ -96,13 +97,15 @@ class TransactionBookingresource extends JsonResource
             $tour_details = $transaction_deal->transactionTravelPackageDetail;
             if ($tour_details && count($tour_details) > 0) {
                 $desiredDate = Carbon::parse($tour_details[0]->desiredDate);
-                
+
                 // If desired date has passed or it's past 12 PM on the desired day
-                if ($desiredDate->isPast() || 
-                    ($desiredDate->isToday() && $now->greaterThanOrEqualTo($completionTime))) {
+                if (
+                    $desiredDate->isPast() ||
+                    ($desiredDate->isToday() && $now->greaterThanOrEqualTo($completionTime))
+                ) {
                     return 'Completed';
                 }
-                
+
                 return 'Upcoming';
             }
         }
