@@ -8,7 +8,7 @@ let airwallexModuleCache = null;
 let airwallexInitPromise = null;
 
 function PaymentStep() {
-    const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
+    const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated, t } = useWizard();
     const [paymentMethods, setPaymentMethods] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
