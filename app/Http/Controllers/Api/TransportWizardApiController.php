@@ -134,31 +134,6 @@ class TransportWizardApiController extends Controller
             // Store intent ID on booking
             $booking->update(['payment_intent_id' => $result['id'] ?? null]);
 
-            // Set user points for Transport Booking
-            $pointsCredited = 0;
-
-            if ($request->currency === 'USD') {
-                $pointsCredited = (int) $request->amount;
-            } else {
-                $amountInPhp = $request->amount;
-                $phpData = Currency::where('code', 'PHP')->first();
-
-                if ($request->currency !== 'PHP') {
-                    $currencyData = Currency::where('code', $request->currency)->first();
-                    if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
-                        $amountInUsd = $request->amount / $currencyData->convert_rate;
-                        $amountInPhp = $amountInUsd * $phpData->convert_rate;
-                    }
-                }
-
-                if ($phpData && $phpData->currency_ratio > 0) {
-                    $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
-                }
-            }
-
-            if ($pointsCredited > 0) {
-                MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Transport Booking');
-            }
             return response()->json([
                 'success' => true,
                 'intent_id' => $result['id'],
@@ -218,6 +193,32 @@ class TransportWizardApiController extends Controller
                     'otp' => $otp,
                     'status' => 'confirmed',
                 ]);
+
+                // Set user points for Transport Booking
+                $pointsCredited = 0;
+
+                if ($request->currency === 'USD') {
+                    $pointsCredited = (int) $booking->total_amount;
+                } else {
+                    $amountInPhp = $booking->total_amount;
+                    $phpData = Currency::where('code', 'PHP')->first();
+
+                    if ($request->currency !== 'PHP') {
+                        $currencyData = Currency::where('code', $request->currency)->first();
+                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                            $amountInUsd = $booking->total_amount / $currencyData->convert_rate;
+                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                        }
+                    }
+
+                    if ($phpData && $phpData->currency_ratio > 0) {
+                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                    }
+                }
+
+                if ($pointsCredited > 0) {
+                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Transport Booking');
+                }
 
                 try {
                     $this->sendBookingConfirmationEmail($booking, $otp);
