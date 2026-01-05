@@ -15,6 +15,7 @@ use Modules\Bookings\Transformers\TransactionBookingresource;
 use Modules\Hotels\Services\BookingService as HotelBookingService;
 use Modules\MasayaPoints\Models\MasayaPointsTransaction;
 use App\Services\BookingService as GlobalBookingService;
+use Modules\Bookings\Transformers\TransportBookingResource;
 
 class BookingsController extends Controller
 {
@@ -22,7 +23,7 @@ class BookingsController extends Controller
     public function bookings(Request $request)
     {
         $booking_id     = $request->booking_id;
-        $booking_type   = $request->booking_type;
+        $booking_type   = $request->booking_type ?? 'all';
         $booking_period = $request->booking_period;
         $booking_status = strtolower($request->booking_status);
 
@@ -168,9 +169,14 @@ class BookingsController extends Controller
                     'tours'  => 2
                 ];
 
-                $q->whereHas('transactionDeal', function ($deal) use ($booking_type, $typeMap) {
-                    $deal->where('transactionTypeId', $typeMap[$booking_type] ?? 1);
-                });
+                if (isset($typeMap[$booking_type])) {
+                    $q->whereHas('transactionDeal', function ($deal) use ($booking_type, $typeMap) {
+                        $deal->where('transactionTypeId', $typeMap[$booking_type]);
+                    });
+                } else {
+                    // If the type is not hotels or tours (e.g. transport), do not return any main transactions
+                    $q->whereRaw('1 = 0');
+                }
             })
 
             ->orderBy('created_at', 'desc')
@@ -181,8 +187,82 @@ class BookingsController extends Controller
             return $booking->transactionDeal && $booking->transactionDeal->count() > 0;
         });
 
+
+        // Type Filter for Transport
+        $includeTransport = ($booking_type == 'all' || $booking_type == 'transport' || $booking_type == 'transportation');
+        $transportBookings = collect([]);
+
+        if ($includeTransport) {
+            $transportQuery = \App\Models\TransportBooking::query()
+                ->with(['vehicle'])
+                ->where('user_id', auth()->user()->id);
+
+            // STATUS FILTER
+            if ($booking_status == 'upcoming') {
+                // Show confirmed (paid) and started bookings that are in the future or ongoing
+                $transportQuery->whereIn('status', ['confirmed', 'started'])
+                    ->where(function ($q) {
+                        // Pickup date is today or future
+                        $q->whereDate('pickup_date', '>=', Carbon::today())
+                            // Or if it's ongoing (started) but date is past? Handled by status usually. 
+                            // If 'started', it is active.
+                            ->orWhere('status', 'started');
+                    });
+            } elseif ($booking_status == 'completed') {
+                $transportQuery->where(function ($q) {
+                    $q->where('status', 'completed')
+                        ->orWhere(function ($sq) {
+                            $sq->whereIn('status', ['confirmed', 'paid'])
+                                ->whereDate('pickup_date', '<', Carbon::today());
+                        });
+                });
+            } elseif ($booking_status == 'cancelled') {
+                $transportQuery->where('status', 'cancelled');
+            }
+            // Default: fetch all CONFIRMED/COMPLETED/CANCELLED (exclude pending/abandoned)
+            elseif (empty($booking_status) || $booking_status == 'all') {
+                $transportQuery->whereIn('status', ['confirmed', 'started', 'completed', 'cancelled']);
+            }
+
+            // BOOKING NUMBER FILTER
+            if ($booking_id) {
+                $transportQuery->where('booking_number', 'LIKE', '%' . $booking_id . '%');
+            }
+
+            // DATE FILTER
+            if ($booking_period && count($booking_period) > 0) {
+                if (count($booking_period) == 1) {
+                    $date = Carbon::parse($booking_period[0])->format('Y-m-d');
+                    $transportQuery->whereDate('pickup_date', $date);
+                } else {
+                    $start = Carbon::parse($booking_period[0])->format('Y-m-d');
+                    $end = Carbon::parse($booking_period[1])->format('Y-m-d');
+                    $transportQuery->whereDate('pickup_date', '>=', $start)
+                        ->whereDate('pickup_date', '<=', $end);
+                }
+            }
+
+            $transportBookings = $transportQuery->orderBy('created_at', 'desc')->get();
+        }
+
+        // Remove any transactions without deal records
+        $validBookings = $bookings->filter(function ($booking) {
+            return $booking->transactionDeal && $booking->transactionDeal->count() > 0;
+        });
+
+        // Transform and Merge
+        $transportResources = TransportBookingResource::collection($transportBookings)->resolve();
+        $transactionResources = TransactionBookingresource::collection($validBookings)->resolve();
+
+        $bookings = array_merge($transactionResources, $transportResources);
+
+        // Sort by created_at descending
+        usort($bookings, function ($a, $b) {
+            return strtotime($b['created_at']) - strtotime($a['created_at']);
+        });
+
         return response()->json([
-            'bookings' => TransactionBookingresource::collection($validBookings)
+            'bookings' => $bookings
         ], 200);
     }
 
@@ -255,16 +335,44 @@ class BookingsController extends Controller
     }
 
 
-    public function details($id)
+    public function details(Request $request, $id)
     {
 
         try {
 
             $id = Crypt::decryptString($id);
+            $type = $request->type; // Expect type to be passed (e.g., 'transport')
 
-            $details = Transaction::find($id);
+            $details = null;
+            $resource = null;
 
-            return response()->json(['message' => 'success', 'details' => new TransactionBookingresource($details)], 200);
+            if ($type == 'transport') {
+                $details = \App\Models\TransportBooking::where('user_id', auth()->id())->find($id);
+                if ($details) {
+                    $resource = new TransportBookingResource($details);
+                }
+            } else {
+                // Default to Transaction (Hotels/Tours)
+                $details = Transaction::where('userId', auth()->id())->find($id);
+                if ($details) {
+                    $resource = new TransactionBookingresource($details);
+                }
+
+                // Fallback: If not found in Transaction, try TransportBooking (in case type wasn't passed but ID is unique enough or we want to try)
+                // Note: This fallback might be risky if IDs collide, but practically useful if frontend forgets 'type'
+                if (!$details) {
+                    $details = \App\Models\TransportBooking::where('user_id', auth()->id())->find($id);
+                    if ($details) {
+                        $resource = new TransportBookingResource($details);
+                    }
+                }
+            }
+
+            if (!$details) {
+                return response()->json(['error' => 'Booking not found'], 404);
+            }
+
+            return response()->json(['message' => 'success', 'details' => $resource], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

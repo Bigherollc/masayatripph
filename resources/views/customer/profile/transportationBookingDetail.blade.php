@@ -430,21 +430,26 @@
                                     </div>
                                 </div>
                                 <div class="d-flex gap-1 text-dark">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="20">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                                     </svg>
                                     <p class="custom-font-h6">Tuguegarao City Cagayan</p>
                                 </div>
                                 <div class="d-flex gap-1 text-dark">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="20">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                                     </svg>
                                     <p class="custom-font-h6">09982785894</p>
                                 </div>
                                 <div class="d-flex gap-1 text-dark">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="20">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                     </svg>
@@ -458,7 +463,8 @@
                             <div class="row g-3 border-bottom text-dark mb-2">
                                 <div class="col-6">
                                     <div class="d-flex gap-1 text-dark">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M6.75 2.994v2.25m10.5-2.25v2.25m-14.252 13.5V7.491a2.25 2.25 0 0 1 2.25-2.25h13.5a2.25 2.25 0 0 1 2.25 2.25v11.251m-18 0a2.25 2.25 0 0 0 2.25 2.25h13.5a2.25 2.25 0 0 0 2.25-2.25m-18 0v-7.5a2.25 2.25 0 0 1 2.25-2.25h13.5a2.25 2.25 0 0 1 2.25 2.25v7.5m-6.75-6h2.25m-9 2.25h4.5m.002-2.25h.005v.006H12v-.006Zm-.001 4.5h.006v.006h-.006v-.005Zm-2.25.001h.005v.006H9.75v-.006Zm-2.25 0h.005v.005h-.006v-.005Zm6.75-2.247h.005v.005h-.005v-.005Zm0 2.247h.006v.006h-.006v-.006Zm2.25-2.248h.006V15H16.5v-.005Z" />
                                         </svg>
@@ -467,12 +473,14 @@
                                     </div>
                                 </div>
                                 <div class="col-6">
-                                    <p class="custom-font-h3">January 09 2024 -- 10:00 am</p>
+                                    <p class="custom-font-h3">{{ $reservation['pickup_date'] }} --
+                                        {{ $reservation['pickup_time'] }}</p>
                                 </div>
 
                                 <div class="col-6">
                                     <div class="d-flex gap-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M6.75 2.994v2.25m10.5-2.25v2.25m-14.252 13.5V7.491a2.25 2.25 0 0 1 2.25-2.25h13.5a2.25 2.25 0 0 1 2.25 2.25v11.251m-18 0a2.25 2.25 0 0 0 2.25 2.25h13.5a2.25 2.25 0 0 0 2.25-2.25m-18 0v-7.5a2.25 2.25 0 0 1 2.25-2.25h13.5a2.25 2.25 0 0 1 2.25 2.25v7.5m-6.75-6h2.25m-9 2.25h4.5m.002-2.25h.005v.006H12v-.006Zm-.001 4.5h.006v.006h-.006v-.005Zm-2.25.001h.005v.006H9.75v-.006Zm-2.25 0h.005v.005h-.006v-.005Zm6.75-2.247h.005v.005h-.005v-.005Zm0 2.247h.006v.006h-.006v-.006Zm2.25-2.248h.006V15H16.5v-.005Z" />
                                         </svg>
@@ -481,12 +489,19 @@
                                     </div>
                                 </div>
                                 <div class="col-6">
-                                    <p class="custom-font-h3">January 12 2024 -- 10:00 am</p>
+                                    <p class="custom-font-h3">
+                                        @if ($reservation['dropoff_date'])
+                                            {{ $reservation['dropoff_date'] }} -- {{ $reservation['dropoff_time'] }}
+                                        @else
+                                            N/A
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap gap-2 mb-2 w-100 ">
                                 <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                    <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon" alt="">
+                                    <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon"
+                                        alt="">
                                     <small>A/C</small>
                                     <div class="custom-tooltip">
                                         Equipped with air conditioning for a comfortable
@@ -494,21 +509,24 @@
                                     </div>
                                 </div>
                                 <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                    <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon" alt="">
+                                    <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon"
+                                        alt="">
                                     <small>Auto</small>
                                     <div class="custom-tooltip">
                                         Features automatic transmission for easier driving.
                                     </div>
                                 </div>
                                 <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                    <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon" alt="">
+                                    <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon"
+                                        alt="">
                                     <small>4 seats</small>
                                     <div class="custom-tooltip">
                                         Can accommodate up to 4 passengers.
                                     </div>
                                 </div>
                                 <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                    <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon" alt="">
+                                    <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon"
+                                        alt="">
                                     <small>2 Suitcase</small>
                                     <div class="custom-tooltip">
                                         Fits up to 2 medium-sized suitcases in the trunk.
@@ -533,7 +551,8 @@
                             <div class="row text-dark g-3">
                                 <div class="col-12 border-bottom ">
                                     <td style="border: none;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 148 43" fill="none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 148 43"
+                                            fill="none">
                                             <g clip-path="url(#clip0_471_16720)">
                                                 <path
                                                     d="M33.225 0.246094C29.8429 0.245183 26.5947 1.56799 24.1754 3.93151L25.4869 6.42342L24.9492 6.85623C23.8127 4.88731 22.184 3.24764 20.2227 2.09801C18.2614 0.948375 16.035 0.328271 13.7618 0.298547C6.62705 0.298547 0.8563 6.54147 0.8563 13.8598V29.5983C0.850744 29.7324 0.873076 29.8662 0.921861 29.9912C0.970646 30.1162 1.04485 30.2298 1.13976 30.3247C1.23466 30.4196 1.3482 30.4938 1.47324 30.5426C1.59828 30.5914 1.7321 30.6137 1.86621 30.6081H7.03366C7.15988 30.6099 7.28517 30.5863 7.40213 30.5389C7.51909 30.4914 7.62531 30.4209 7.71457 30.3316C7.80382 30.2424 7.87428 30.1361 7.92177 30.0192C7.96926 29.9022 7.99282 29.7769 7.99106 29.6507V13.6893C7.99106 10.0564 10.1944 7.13166 13.9454 7.13166C17.4472 7.13166 19.9523 9.75472 19.9523 13.6238V26.7391C19.9433 26.8691 19.9611 26.9996 20.0043 27.1226C20.0476 27.2455 20.1155 27.3584 20.2039 27.4542C20.2923 27.5499 20.3994 27.6266 20.5185 27.6796C20.6376 27.7325 20.7662 27.7606 20.8966 27.7621H25.7886C25.9189 27.7606 26.0476 27.7325 26.1667 27.6796C26.2858 27.6266 26.3929 27.5499 26.4813 27.4542C26.5697 27.3584 26.6376 27.2455 26.6809 27.1226C26.7242 26.9996 26.7418 26.8691 26.7329 26.7391V13.6238C26.6748 12.7862 26.791 11.9456 27.0742 11.1553C27.3574 10.3649 27.8014 9.6418 28.3783 9.03172C28.9551 8.42163 29.6521 7.9378 30.4254 7.61075C31.1987 7.28371 32.0314 7.12058 32.8709 7.13166C36.6088 7.13166 38.6941 10.1088 38.6941 13.6893V29.6245C38.7043 29.8842 38.8157 30.1297 39.0043 30.3086C39.193 30.4874 39.444 30.5855 39.704 30.5819H44.819C44.9536 30.5895 45.0883 30.5686 45.2143 30.5205C45.3403 30.4725 45.4546 30.3983 45.55 30.303C45.6453 30.2077 45.7194 30.0933 45.7675 29.9673C45.8156 29.8413 45.8365 29.7066 45.8289 29.572V13.8336C45.8289 6.489 40.3073 0.246094 33.225 0.246094Z"
@@ -550,30 +569,33 @@
                                             </g>
                                             <defs>
                                                 <clipPath id="clip0_471_16720">
-                                                    <rect width="146.879" height="42.2314" fill="white" transform="translate(0.804688 0.246094)" />
+                                                    <rect width="146.879" height="42.2314" fill="white"
+                                                        transform="translate(0.804688 0.246094)" />
                                                 </clipPath>
                                             </defs>
                                         </svg>
-                                        <p>*******2342</p>
+                                        <p>{{ $reservation['plate_number'] }}</p>
                                     </td>
                                 </div>
 
                                 <div class="col-6 ">
                                     <div class="d-flex gap-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                                         </svg>
 
-                                        <p class="custom-font-h6">Guest Name</p>
+                                        <p class="custom-font-h6">Driver Name</p>
                                     </div>
                                 </div>
                                 <div class="col-6 ">
-                                    <p class="custom-font-h3">Noir Nelgas</p>
+                                    <p class="custom-font-h3">{{ $reservation['driver_name'] }}</p>
                                 </div>
                                 <div class="col-6 ">
                                     <div class="d-flex gap-1 text-dark">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                         </svg>
@@ -581,11 +603,12 @@
                                     </div>
                                 </div>
                                 <div class="col-6 ">
-                                    <p class="custom-font-h3">guest@gmail,com</p>
+                                    <p class="custom-font-h3">{{ $reservation['driver_email'] }}</p>
                                 </div>
                                 <div class="col-6 ">
                                     <div class="d-flex gap-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                                         </svg>
@@ -593,7 +616,7 @@
                                     </div>
                                 </div>
                                 <div class="col-6 ">
-                                    <p class="custom-font-h3">987264892088</p>
+                                    <p class="custom-font-h3">{{ $reservation['driver_phone'] }}</p>
                                 </div>
                             </div>
 
@@ -601,7 +624,8 @@
 
                         <div class="d-flex flex-column border mt-3 p-3 rounded">
                             <div class="custom-font-h2 mb-1 theme">Rate Your Experience </div>
-                            <p class="custom-font-h6">We'd love to hear your feedback. Please rate your experience with us!</p>
+                            <p class="custom-font-h6">We'd love to hear your feedback. Please rate your experience with us!
+                            </p>
 
                             <div class="row mt-2">
                                 {{-- Ease of access --}}
@@ -628,19 +652,24 @@
                                 <div class="col-12">
                                     <div class="">Quality of service</div>
                                     <div class="post-rating">
-                                        <input value="5" name="qualityOfService" id="qualityOfServiceStar5" type="radio">
+                                        <input value="5" name="qualityOfService" id="qualityOfServiceStar5"
+                                            type="radio">
                                         <label for="qualityOfServiceStar5"></label>
 
-                                        <input value="4" name="qualityOfService" id="qualityOfServiceStar4" type="radio">
+                                        <input value="4" name="qualityOfService" id="qualityOfServiceStar4"
+                                            type="radio">
                                         <label for="qualityOfServiceStar4"></label>
 
-                                        <input value="3" name="qualityOfService" id="qualityOfServiceStar3" type="radio">
+                                        <input value="3" name="qualityOfService" id="qualityOfServiceStar3"
+                                            type="radio">
                                         <label for="qualityOfServiceStar3"></label>
 
-                                        <input value="2" name="qualityOfService" id="qualityOfServiceStar2" type="radio">
+                                        <input value="2" name="qualityOfService" id="qualityOfServiceStar2"
+                                            type="radio">
                                         <label for="qualityOfServiceStar2"></label>
 
-                                        <input value="1" name="qualityOfService" id="qualityOfServiceStar1" type="radio">
+                                        <input value="1" name="qualityOfService" id="qualityOfServiceStar1"
+                                            type="radio">
                                         <label for="qualityOfServiceStar1"></label>
                                     </div>
                                 </div>
@@ -695,7 +724,8 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <button type="button" class="btn bg-theme text-white mt-1 custom-font-h6">Submit</button>
+                                    <button type="button"
+                                        class="btn bg-theme text-white mt-1 custom-font-h6">Submit</button>
                                 </div>
                             </div>
 
@@ -716,7 +746,8 @@
                                         <div class="progress-item mb-1">
                                             <p class="mb-0">Cleanliness</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100"
+                                                    aria-valuemin="0" aria-valuemax="100" style="width:100%">
                                                     <span class="sr-only">100% Complete</span>
                                                 </div>
                                             </div>
@@ -724,7 +755,8 @@
                                         <div class="progress-item mb-1">
                                             <p class="mb-0">Facilities</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" style="width:80%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80"
+                                                    aria-valuemin="0" aria-valuemax="100" style="width:80%">
                                                     <span class="sr-only">80% Complete</span>
                                                 </div>
                                             </div>
@@ -732,7 +764,8 @@
                                         <div class="progress-item mb-1">
                                             <p class="mb-0">Value for money</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100"
+                                                    aria-valuemin="0" aria-valuemax="100" style="width:100%">
                                                     <span class="sr-only">100% Complete</span>
                                                 </div>
                                             </div>
@@ -740,7 +773,8 @@
                                         <div class="progress-item mb-1">
                                             <p class="mb-0">Service</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100"
+                                                    aria-valuemin="0" aria-valuemax="100" style="width:100%">
                                                     <span class="sr-only">100% Complete</span>
                                                 </div>
                                             </div>
@@ -748,7 +782,8 @@
                                         <div class="progress-item">
                                             <p class="mb-0">Location</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" style="width:80%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80"
+                                                    aria-valuemin="0" aria-valuemax="100" style="width:80%">
                                                     <span class="sr-only">80% Complete</span>
                                                 </div>
                                             </div>
@@ -778,7 +813,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ratione saepe quas nostrum
+                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                                        Ratione saepe quas nostrum
                                         reprehenderit facere? Facilis doloremque deserunt possimus dolorum odit!</p>
                                     <small class=" mt-3" style="font-size: 12px">August 28, 2024</small>
                                 </div>
@@ -800,7 +836,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ratione saepe quas nostrum
+                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                                        Ratione saepe quas nostrum
                                         reprehenderit facere? Facilis doloremque deserunt possimus dolorum odit!</p>
                                     <small class=" mt-3" style="font-size: 12px">August 28, 2024</small>
                                 </div>
@@ -818,9 +855,12 @@
                             <div class="border rounded mt-5 p-4 text-dark">
                                 <div class="custom-font-h2 mb-1">Booking No. <b class="theme">01238412985</b></div>
                                 <div class="d-flex gap-2">
-                                    <div class="custom-font-h2 bg-danger text-white custom-font-h6 px-3 py-1 rounded">Canceled</div>
-                                    <div class="custom-font-h2 bg-primary text-white custom-font-h6 px-3 py-1 rounded">Booked</div>
-                                    <div class="custom-font-h2 bg-success text-white custom-font-h6 px-3 py-1 rounded">Success</div>
+                                    <div class="custom-font-h2 bg-danger text-white custom-font-h6 px-3 py-1 rounded">
+                                        Canceled</div>
+                                    <div class="custom-font-h2 bg-primary text-white custom-font-h6 px-3 py-1 rounded">
+                                        Booked</div>
+                                    <div class="custom-font-h2 bg-success text-white custom-font-h6 px-3 py-1 rounded">
+                                        Success</div>
                                 </div>
 
                             </div>
@@ -838,7 +878,8 @@
                             <div class="border rounded mt-3 p-4 py-6">
 
                                 <div class="mb-1 text-dark custom-font-h2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="22">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="22">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
                                     </svg>
@@ -852,7 +893,9 @@
                             <div class="border rounded mt-3 p-4 py-6">
                                 <div class="mb-1 text-dark custom-font-h2 lh-1">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="22" style="margin-bottom: 6px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="22"
+                                        style="margin-bottom: 6px;">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
                                     </svg>
@@ -866,7 +909,8 @@
                                 <div class="mb-3">
                                     <textarea class="form-control" id="reason" rows="3"></textarea>
                                 </div>
-                                <button type="button" class="btn btn-danger text-white mt-1 custom-font-h6">Cancel My Booking</button>
+                                <button type="button" class="btn btn-danger text-white mt-1 custom-font-h6">Cancel My
+                                    Booking</button>
                             </div>
                         </div>
                     </div>
