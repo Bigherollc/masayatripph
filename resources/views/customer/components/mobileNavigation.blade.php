@@ -101,10 +101,10 @@
         </li>
         <li>
             <i class="fa-solid fa-car"></i>
-            <a href="{{ route('customer.transportation.list') }}">{{ __('messages.transportation') }}</a>
+            <a href="{{ route('customer.transportation.wizard') }}">{{ __('messages.transportation') }}</a>
         </li>
         <li class="flex-column gap-0">
-            <div class="d-flex masaya_menu" id="masaya_menu"
+            {{-- <div class="d-flex masaya_menu" id="masaya_menu"
                 style="display: flex; align-items: center; gap: 40px; width: 180px;">
                 <img src="{{ asset('images/masaya-favicon.png') }}" class="img-fluid" alt="image"
                     style="height: 20px">
@@ -112,7 +112,7 @@
                     {{ __('messages.masaya_plus') }}
                     <i class="icon-arrow-down" aria-hidden="true" style="transition-duration: 300ms;"></i>
                 </a>
-            </div>
+            </div> --}}
             <ul class="text-center overflow-hidden align-self-end" id="masaya_list"
                 style="max-height: 0px; transition-duration: 600ms; white-space:nowrap">
                 <li style="width: 110px"><a href="/eSim">{{ __('messages.esim') }}</a></li>
@@ -181,8 +181,7 @@
             </li>
         @else
             <li class="submenu dropdown d-flex d-xl-none  flex-column pt-3 gap-2">
-                <a class="custom-nav-item bg-transparent text-center"
-                    href="/register">{{ __('messages.sign_up') }}</a>
+                <a class="custom-nav-item bg-transparent text-center" href="/register">{{ __('messages.sign_up') }}</a>
                 <button class="custom-nav-button bg-theme px-2 rounded" data-bs-toggle="modal"
                     data-bs-target="#loginModal">{{ __('messages.login') }}</button>
             </li>
