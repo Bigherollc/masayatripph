@@ -197,14 +197,14 @@ class TransportWizardApiController extends Controller
                 // Set user points for Transport Booking
                 $pointsCredited = 0;
 
-                if ($request->currency === 'USD') {
+                if ($booking->currency === 'USD') {
                     $pointsCredited = (int) $booking->total_amount;
                 } else {
                     $amountInPhp = $booking->total_amount;
                     $phpData = Currency::where('code', 'PHP')->first();
 
-                    if ($request->currency !== 'PHP') {
-                        $currencyData = Currency::where('code', $request->currency)->first();
+                    if ($booking->currency !== 'PHP') {
+                        $currencyData = Currency::where('code', $booking->currency)->first();
                         if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
                             $amountInUsd = $booking->total_amount / $currencyData->convert_rate;
                             $amountInPhp = $amountInUsd * $phpData->convert_rate;
