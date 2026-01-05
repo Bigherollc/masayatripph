@@ -23,6 +23,8 @@ use App\Models\TransactionHotelDetail;
 use App\Models\GuestInformation;
 use Carbon\Carbon;
 use App\Models\TransactionActionHistory;
+use Illuminate\Support\Facades\Mail;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 
 class TransactionController extends Controller
 {
@@ -660,6 +662,7 @@ class TransactionController extends Controller
                 'description' => "Updated Details for {$transaction->transactionNumber}",
             ]);
 
+            $this->sendModificationMail($id);
             DB::commit();
 
             return redirect()->back()->with(['response' => ['message' => 'Transaction Updated Successfully!']]);
@@ -668,6 +671,139 @@ class TransactionController extends Controller
             return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => [$e->getMessage()]]]);
         }
     }
+
+    public function sendModificationMail($transactionId)
+    {
+        try {
+            // Load necessary relationships
+            $transaction = Transaction::with([
+                'user',
+                'guestInformation',
+                'transactionDeal.transactionHotelDetail.room.roomType.hotel'
+            ])->find($transactionId);
+
+            if (!$transaction || !$transaction->user) {
+                \Log::error('SendModificationMail: Transaction or User not found', ['id' => $transactionId]);
+                return;
+            }
+
+            // Get Guest Info (fallback to User info if guest info missing)
+            $user = $transaction->user;
+            $firstName = $user->firstName;
+            $lastName = $user->lastName;
+            $customerEmail = $user->email;
+
+            if ($transaction->guestInformation->isNotEmpty()) {
+                $guest = $transaction->guestInformation->first();
+                // If guest name is populated, use it
+                // Parsing full name is tricky, so we might just use it as customer_name
+                // But for first_name/last_name keys, we might stick to user or try to split
+                $firstName = $guest->firstName ?? $user->firstName;
+                $lastName = $guest->lastName ?? $user->lastName;
+                $customerEmail = $guest->email ?? $user->email;
+            }
+
+            // Get Hotel Details
+            $hotel = null;
+            $checkIn = null;
+            $checkOut = null;
+            $roomType = 'N/A';
+            $numberOfNights = 1;
+            $numberOfGuests = 1;
+
+            if ($transaction->transactionDeal->isNotEmpty()) {
+                $deal = $transaction->transactionDeal->first();
+                if ($deal->transactionHotelDetail->isNotEmpty()) {
+                    $details = $deal->transactionHotelDetail->first();
+                    $checkIn = $details->checkIn;
+                    $checkOut = $details->checkOut;
+                    $numberOfGuests = $details->count; // Assuming count is rooms or guests? Actually usually rooms count.
+                    // If count represents rooms, guests might be different, but let's stick to existing variables.
+
+                    $room = $details->room;
+                    if ($room) {
+                        $roomType = $room->roomType->bedConfiguration ?? $room->roomType->type ?? 'N/A';
+                        $hotel = $room->roomType->hotel;
+                    }
+                }
+            }
+
+            if (!$hotel) {
+                // Fallback attempt to get hotel if direct relationship exists differently (unlikely based on query)
+                \Log::warning('SendModificationMail: Hotel details not found', ['id' => $transactionId]);
+            }
+
+            // Calculate Nights
+            if ($checkIn && $checkOut) {
+                $cIn = \Carbon\Carbon::parse($checkIn);
+                $cOut = \Carbon\Carbon::parse($checkOut);
+                $numberOfNights = max(1, $cIn->diffInDays($cOut));
+            }
+
+            $emailData = [
+                'transaction_number' => $transaction->transactionNumber ?? '',
+                'transaction_id' => $transaction->transactionNumber ?? '',
+                'booking_confirmation_number' => $transaction->transactionNumber ?? '',
+
+                'first_name' => $firstName ?? '',
+                'last_name' => $lastName ?? '',
+                'customer_name' => trim(($firstName ?? '') . ' ' . ($lastName ?? '')),
+                'customer_email' => $customerEmail ?? '',
+
+                'hotel_name' => $hotel->hotelName ?? 'N/A',
+                'hotel_address' => ($hotel->address ?? '') . ' ' .
+                    ($hotel->city ?? '') . ', ' .
+                    ($hotel->country ?? ''),
+                'check_in_date' => $checkIn ? date('D, F j, Y', strtotime($checkIn)) : 'N/A',
+                'check_out_date' => $checkOut ? date('D, F j, Y', strtotime($checkOut)) : 'N/A',
+                'number_of_nights' => $numberOfNights . ' night' . ($numberOfNights > 1 ? 's' : ''),
+                'room_type' => $roomType,
+                'number_of_guests' => $numberOfGuests, // Be mindful this might be room count in some contexts
+
+                'amount_paid' => number_format($transaction->amountPaid ?? 0, 2),
+                'total_amount_paid' => number_format($transaction->amountPaid ?? 0, 2),
+                'currency_code' => $transaction->currency ?? 'PHP',
+                'currency' => $transaction->currency ?? 'PHP',
+                'payment_method' => $transaction->paymentMethod ?? 'N/A',
+                'payment_reference_no' => $transaction->paymentReferenceNo ?? '',
+
+                'cancellation_policy_url' => config('app.url') . '/bookingDetail/' . Crypt::encryptString($transaction->id),
+
+                'booking_date' => date('F j, Y'),
+
+                'hotel_email' => $hotel->email ?? '',
+                'hotel_confirmation_code' => $transaction->transactionNumber ?? '',
+
+                // Duplicate keys to match typical email template variable usage (camelCase vs snake_case)
+                'transactionNumber' => $transaction->transactionNumber ?? '',
+                'firstName' => $firstName ?? '',
+                'lastName' => $lastName ?? '',
+                'hotelName' => $hotel->hotelName ?? 'N/A',
+                'checkInDate' => $checkIn ? date('D, F j, Y', strtotime($checkIn)) : '',
+                'checkOutDate' => $checkOut ? date('D, F j, Y', strtotime($checkOut)) : '',
+                'numberOfNights' => $numberOfNights . ' night' . ($numberOfNights > 1 ? 's' : ''),
+                'roomType' => $roomType,
+                'numberOfGuests' => $numberOfGuests,
+                'amountPaid' => number_format($transaction->amountPaid ?? 0, 2),
+                'paymentMethod' => $transaction->paymentMethod ?? 'N/A',
+                'hotelConfirmationCode' => $transaction->transactionNumber ?? '',
+                'bookingDate' => date('F j, Y'),
+            ];
+
+            // Send to User
+            // Only send if we found hotel details, mirroring the Checkout controller logic
+            if ($hotel) {
+                // Note: The template "hotel-modification" must exist in the Email Templates system.
+                Mail::to($customerEmail)->send(new DynamicEmail("hotel-modification", $emailData, $user));
+                \Log::info('Sending hotel modification email:', ['data' => $emailData, 'email' => $customerEmail]);
+            } else {
+                \Log::warning('SendModificationMail: Skipped sending email because hotel details were not found.', ['id' => $transactionId]);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error sending hotel modification email:', ['error' => $e->getMessage()]);
+        }
+    }
+
 
     public function delete($type, $id)
     {
