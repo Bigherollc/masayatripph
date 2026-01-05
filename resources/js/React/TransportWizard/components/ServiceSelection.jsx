@@ -250,7 +250,11 @@ function ServiceSelection() {
         }
     };
 
-    const today = new Date().toISOString().split('T')[0];
+    // const today = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const tomorrowDate = tomorrow.toISOString().split('T')[0];
 
     return (
         <div className="">
@@ -331,8 +335,8 @@ function ServiceSelection() {
                                 type="button"
                                 onClick={() => updateWizardData({ scheduleNow: false })}
                                 className={`tw-px-4 tw-py-2 tw-rounded-full tw-text-sm tw-font-medium tw-transition-colors ${!wizardData.scheduleNow
-                                        ? 'tw-bg-purple-600 tw-text-white'
-                                        : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                    ? 'tw-bg-purple-600 tw-text-white'
+                                    : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                     }`}
                             >
                                 Schedule
@@ -367,7 +371,7 @@ function ServiceSelection() {
                                     type="date"
                                     value={wizardData.pickupDate}
                                     onChange={handleDateChange}
-                                    min={today}
+                                    min={tomorrowDate}
                                     disabled={wizardData.scheduleNow}
                                     className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.pickupDate ? 'tw-border-red-500' : 'tw-border-gray-300'
                                         } ${wizardData.scheduleNow ? 'tw-bg-gray-100' : ''}`}
@@ -407,8 +411,8 @@ function ServiceSelection() {
                                             type="button"
                                             onClick={() => updateWizardData({ hireDurationType: type })}
                                             className={`tw-px-4 tw-py-3 tw-rounded-xl tw-text-sm tw-font-medium tw-transition-colors ${wizardData.hireDurationType === type
-                                                    ? 'tw-bg-purple-600 tw-text-white'
-                                                    : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
+                                                ? 'tw-bg-purple-600 tw-text-white'
+                                                : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                                 }`}
                                         >
                                             {type === 'half_day' ? 'Half Day' : 'Daily'}
