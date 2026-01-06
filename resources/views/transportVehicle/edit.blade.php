@@ -594,26 +594,39 @@
         }
 
         $(document).ready(function() {
-            $('#base_fare').on('input', function() {
-                var fare = $(this).val();
-                var farePoints = fare / 1.2;
-                $('#base_fare_points').val(farePoints.toFixed(2));
+
+            const CONVERSION_RATE = 1.2;
+
+            // 🔹 Auto-calculate Masaya Points
+            $(document).on('input', 'input[type="number"]', function() {
+                const id = $(this).attr('id');
+
+                // Only convert PHP → points fields
+                if (!id || !id.endsWith('_rate') && !id.includes('fare') && !id.includes('price_per_km')) {
+                    return;
+                }
+
+                const phpValue = parseFloat($(this).val()) || 0;
+                const pointsValue = (phpValue / CONVERSION_RATE).toFixed(2);
+
+                const target = $('#' + id + '_points');
+                if (target.length) {
+                    target.val(pointsValue);
+                }
             });
-            $('#price_per_km').on('input', function() {
-                var fare = $(this).val();
-                var farePoints = fare / 1.2;
-                $('#price_per_km_points').val(farePoints.toFixed(2));
+
+            // 🔹 Disable ArrowUp / ArrowDown
+            $(document).on('keydown', 'input[type="number"]', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                }
             });
-            $('#half_day_rate').on('input', function() {
-                var fare = $(this).val();
-                var farePoints = fare / 1.2;
-                $('#half_day_rate_points').val(farePoints.toFixed(2));
+
+            // 🔹 Disable mouse scroll changing values
+            $(document).on('wheel', 'input[type="number"]', function() {
+                $(this).blur();
             });
-            $('#full_day_rate').on('input', function() {
-                var fare = $(this).val();
-                var farePoints = fare / 1.2;
-                $('#full_day_rate_points').val(farePoints.toFixed(2));
-            });
+
         });
     </script>
 
