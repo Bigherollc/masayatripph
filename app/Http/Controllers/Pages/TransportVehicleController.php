@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class TransportVehicleController extends Controller
 {
@@ -127,6 +128,7 @@ class TransportVehicleController extends Controller
             TransportVehiclePricing::create([
                 'vehicle_id' => $vehicle->id,
                 'price_per_km' => $request->input('price_per_km', 0),
+                'price_per_km_points' => $request->input('price_per_km_points', 0),
                 'base_fare' => $request->input('base_fare', 0),
                 'base_fare_points' => $request->input('base_fare_points', 0),
                 'half_day_rate' => $request->input('half_day_rate', 0),
@@ -429,21 +431,52 @@ class TransportVehicleController extends Controller
     /**
      * Display all transport bookings.
      */
-    public function allBookings()
+    public function allBookings(Request $request)
     {
-        try {
-            $bookings = TransportBooking::with('vehicle')
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
-
-            return view('transportVehicle.allBookings', [
-                'pageType' => 'withHeader',
-                'bookings' => $bookings,
-            ]);
-        } catch (\Exception $e) {
-            throw new \Exception($e->getMessage());
+        if (empty($request->input('dates'))) {
+            $startDate = date('m/d/Y', strtotime('monday this week'));
+            $endDate   = date('m/d/Y', strtotime('sunday this week'));
+        } else {
+            [$startDate, $endDate] = explode(' - ', $request->input('dates'));
         }
+
+        $start = Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+        $end   = Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+
+        $dateRange = $startDate . ' - ' . $endDate;
+
+        $query = TransportBooking::with('vehicle')
+            ->orderBy('created_at', 'desc');
+
+        if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') != null) {
+            if ($request->get('filterBy') === 'bookingDate') {
+                $query->whereBetween('created_at', [$start, $end]);
+            } elseif ($request->get('filterBy') === 'travelDate') {
+                $query->whereBetween('pickup_date', [$start, $end]);
+            }
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            if (in_array($request->status, ['paid', 'unpaid'])) {
+                $paymentStatus = [
+                    'paid'   => 'paid',
+                    'unpaid' => 'pending',
+                ];
+                $query->where('payment_status', $paymentStatus[$request->status]);
+            } else {
+                $query->where('status', $request->status);
+            }
+        }
+
+        $bookings = $query->paginate($request->get('perPage', 10));
+
+        return view('transportVehicle.allBookings', [
+            'pageType'  => 'withHeader',
+            'bookings'  => $bookings,
+            'dateRange' => $dateRange,
+        ]);
     }
+
 
     /**
      * Update booking status.
@@ -476,5 +509,85 @@ class TransportVehicleController extends Controller
                 'pageType' => 'withHeader',
             ]);
         }
+    }
+
+
+    public function exportData(Request $request)
+    {
+        $fileName = 'transport_bookings_' . now()->format('Y_m_d_His') . '.csv';
+
+        $headers = [
+            "Content-Type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0",
+        ];
+
+        $columns = [
+            'SI',
+            'Booking Number',
+            'Customer Name',
+            'Customer Email',
+            'Customer Phone',
+            'Vehicle',
+            'Service Type',
+            'Service Details',
+            'Pickup Date',
+            'Pickup Time',
+            'Amount',
+            'Payment Status',
+            'Booking Status',
+            'Created At',
+        ];
+
+        $bookings = TransportBooking::with('vehicle')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        if ($bookings->isEmpty()) {
+            return back()->with('errors', 'No transport bookings found to export.');
+        }
+
+        $callback = function () use ($bookings, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            $i = 1;
+            foreach ($bookings as $booking) {
+
+                // Service details
+                if ($booking->service_type === 'car_hire') {
+                    $serviceDetails = ucfirst($booking->hire_type) . ' - ' .
+                        $booking->hire_duration . ' ' .
+                        ($booking->hire_type === 'hourly' ? 'hrs' : 'days');
+                } else {
+                    $serviceDetails = number_format($booking->distance_km, 1) . ' km';
+                }
+
+                fputcsv($file, [
+                    $i++,
+                    $booking->booking_number,
+                    $booking->customer_name,
+                    $booking->customer_email,
+                    $booking->customer_phone,
+                    $booking->vehicle
+                        ? $booking->vehicle->name . ' (' . $booking->vehicle->brand . ' ' . $booking->vehicle->model . ')'
+                        : 'N/A',
+                    $booking->service_type === 'pickup_drop' ? 'Pickup & Drop' : 'Car Hire',
+                    $serviceDetails,
+                    Carbon::parse($booking->pickup_date)->format('M d, Y'),
+                    $booking->pickup_time,
+                    number_format($booking->total_amount, 2),
+                    ucfirst($booking->payment_status),
+                    ucfirst(str_replace('_', ' ', $booking->status)),
+                    $booking->created_at->format('M d, Y H:i'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

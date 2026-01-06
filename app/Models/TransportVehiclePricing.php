@@ -14,6 +14,7 @@ class TransportVehiclePricing extends Model
     protected $fillable = [
         'vehicle_id',
         'price_per_km',
+        'price_per_km_points',
         'base_fare',
         'base_fare_points',
         'half_day_rate',

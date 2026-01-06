@@ -870,6 +870,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::get('/bookings', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'allBookings']);
         Route::get('/vehicle-bookings/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'bookings']);
         Route::post('/booking/{id}/status', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'updateBookingStatus']);
+        Route::get('/export', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'exportData']);
     });
 
     /*

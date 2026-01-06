@@ -3,31 +3,60 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\TransportBooking;
+use Carbon\Carbon;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class TransportationTransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            if (empty($request->input('dates'))) {
+                $startDate = date('m/d/Y', strtotime('monday this week'));
+                $endDate   = date('m/d/Y', strtotime('sunday this week'));
+            } else {
+                [$startDate, $endDate] = explode(' - ', $request->input('dates'));
+            }
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/transaction', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $transactions = json_decode($response->getBody()->getContents(), true);
+            $start = Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+            $end   = Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+
+            $dateRange = $startDate . ' - ' . $endDate;
+
+            $query = TransportBooking::with('vehicle')
+                ->orderBy('created_at', 'desc');
+
+            if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') != null) {
+                if ($request->get('filterBy') === 'bookingDate') {
+                    $query->whereBetween('created_at', [$start, $end]);
+                } elseif ($request->get('filterBy') === 'travelDate') {
+                    $query->whereBetween('pickup_date', [$start, $end]);
+                }
+            }
+
+            if ($request->filled('status') && $request->status !== 'all') {
+                if (in_array($request->status, ['paid', 'unpaid'])) {
+                    $paymentStatus = [
+                        'paid'   => 'paid',
+                        'unpaid' => 'pending',
+                    ];
+                    $query->where('payment_status', $paymentStatus[$request->status]);
+                } else {
+                    $query->where('status', $request->status);
+                }
+            }
+
+
+            $bookings = $query->paginate($request->get('perPage', 10));
 
             return view('transportation.transactionDetail.index', [
                 'pageType' => 'withHeader',
-                'transactions' => $transactions['transactions'],
+                'bookings' => $bookings,
+                'dateRange' => $dateRange,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -39,26 +68,26 @@ class TransportationTransactionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/transportation', [
+            $response = $client->request('GET', config('app.url') . '/api/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $transportations = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/user/list/3', [
+            $response = $client->request('GET', config('app.url') . '/api/user/list/3', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $users = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
+            $response = $client->request('GET', config('app.url') . '/api/transactionStatus', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(), true);
@@ -69,7 +98,6 @@ class TransportationTransactionController extends Controller
                 'transportations' => $transportations['transportations'],
                 'transactionStatuses' => $transactionStatuses,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -81,18 +109,18 @@ class TransportationTransactionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/transaction/number', [
+            $response = $client->request('GET', config('app.url') . '/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('POST', config('app.url').'/api/transportation/transaction', [
+            $response = $client->request('POST', config('app.url') . '/api/transportation/transaction', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'transactionNumber' => str_replace('"', '', $transactionNo),
