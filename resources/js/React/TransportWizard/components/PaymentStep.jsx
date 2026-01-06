@@ -7,6 +7,18 @@ import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 let airwallexModuleCache = null;
 let airwallexInitPromise = null;
 
+const COUNTRY_CODES = [
+    { code: '+63', country: 'PH', name: 'Philippines' },
+    { code: '+1', country: 'US', name: 'United States' },
+    { code: '+44', country: 'GB', name: 'United Kingdom' },
+    { code: '+61', country: 'AU', name: 'Australia' },
+    { code: '+65', country: 'SG', name: 'Singapore' },
+    { code: '+81', country: 'JP', name: 'Japan' },
+    { code: '+82', country: 'KR', name: 'South Korea' },
+    { code: '+86', country: 'CN', name: 'China' },
+    { code: '+91', country: 'IN', name: 'India' },
+];
+
 function PaymentStep() {
     const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated, t } = useWizard();
     const [paymentMethods, setPaymentMethods] = useState([]);
