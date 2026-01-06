@@ -5,7 +5,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="canonical" href="{{ url()->current() }}" />
     {{-- Preconnect to third-party domains --}}
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
@@ -141,19 +141,20 @@
             $(".close_button").click(function() {
                 $("#mobile_nav").toggleClass('active');
             });
-            
+
             // Profile dropdown (same animation as Masaya Plus)
-        $("#masaya_profile").click(function(e) {
-            e.stopPropagation();
+            $("#masaya_profile").click(function(e) {
+                e.stopPropagation();
 
-            $("#masaya_profile_list").toggleClass("masaya_show");
+                $("#masaya_profile_list").toggleClass("masaya_show");
 
-            $(this).find(".profile-arrow").toggleClass("icon_rotate");
-        });
+                $(this).find(".profile-arrow").toggleClass("icon_rotate");
+            });
 
         });
     </script>
     @yield('customPageJS')
 
 </body>
+
 </html>
