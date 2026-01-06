@@ -341,7 +341,6 @@ class HotelController extends Controller
     public function hotelRoomDetail(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
             $id = Crypt::decryptString($id);
             $hotel = Hotel::findOrFail($id);
 

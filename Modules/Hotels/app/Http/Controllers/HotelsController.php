@@ -228,7 +228,19 @@ class HotelsController extends Controller
         try {
             // Decrypt the hotel ID
             // $id = Crypt::decryptString($id);
-            $id = Hotel::where('slug', $id)->first()->id;
+
+            $hotel = Hotel::where('slug', $id)->first();
+            if ($hotel) {
+                $id = $hotel->id;
+            } else {
+                $id = Crypt::decryptString($id);
+                $hotel = Hotel::findOrFail($id);
+                return redirect()->to(
+                    url('/hotels' . $hotel->slug),
+                    301
+                );
+            }
+
 
             // Fetch hotel details and reviews using repository
             $hotelData = $this->hotelRepository->getHotelDetails($id, $request);
@@ -256,7 +268,11 @@ class HotelsController extends Controller
                 'reviews'    => $reviews,
             ]);
         } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+            return redirect()->to(
+                url('/'),
+                301
+            );
+            // throw new \Exception($e->getMessage());
         }
     }
 
