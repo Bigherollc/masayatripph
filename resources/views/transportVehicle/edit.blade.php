@@ -585,22 +585,22 @@
             $('#base_fare').on('input', function() {
                 var fare = $(this).val();
                 var farePoints = fare / 1.2;
-                $('#base_fare_points').val(farePoints);
+                $('#base_fare_points').val(farePoints.toFixed(2));
             });
             $('#price_per_km').on('input', function() {
                 var fare = $(this).val();
                 var farePoints = fare / 1.2;
-                $('#price_per_km_points').val(farePoints);
+                $('#price_per_km_points').val(farePoints.toFixed(2));
             });
             $('#half_day_rate').on('input', function() {
                 var fare = $(this).val();
                 var farePoints = fare / 1.2;
-                $('#half_day_rate_points').val(farePoints);
+                $('#half_day_rate_points').val(farePoints.toFixed(2));
             });
             $('#full_day_rate').on('input', function() {
                 var fare = $(this).val();
                 var farePoints = fare / 1.2;
-                $('#full_day_rate_points').val(farePoints);
+                $('#full_day_rate_points').val(farePoints.toFixed(2));
             });
         });
     </script>
