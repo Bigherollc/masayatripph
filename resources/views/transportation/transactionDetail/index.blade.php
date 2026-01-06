@@ -148,6 +148,7 @@
                                                 <th>Vehicle</th>
                                                 <th>Service</th>
                                                 <th>Date/Time</th>
+                                                <th>Currency</th>
                                                 <th>Amount</th>
                                                 <th>Payment</th>
                                                 <th>Status</th>
@@ -193,7 +194,22 @@
                                                         <br><small>{{ $booking->pickup_time }}</small>
                                                     </td>
                                                     <td>
-                                                        <strong>₱{{ number_format($booking->total_amount, 2) }}</strong>
+                                                        {{ $booking->currency ?? 'N/A' }}
+                                                    </td>
+                                                    <td>
+                                                        @if ($booking->currency == 'POINTS')
+                                                            <strong>{{ number_format($booking->total_amount, 2) }}
+                                                                pts</strong>
+                                                        @elseif ($booking->currency != 'POINTS' && $booking->currency != null)
+                                                            @foreach ($currencies as $currency)
+                                                                @if ($currency->code == $booking->currency)
+                                                                    <strong>{{ $currency->symbol }}
+                                                                        {{ number_format($booking->total_amount, 2) }}</strong>
+                                                                @endif
+                                                            @endforeach
+                                                        @else
+                                                            <strong>{{ number_format($booking->total_amount, 2) }}</strong>
+                                                        @endif
                                                     </td>
                                                     <td>
                                                         <span

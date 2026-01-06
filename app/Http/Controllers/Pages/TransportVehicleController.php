@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
+use Modules\Preference\Models\Currency;
 
 class TransportVehicleController extends Controller
 {
@@ -469,11 +470,13 @@ class TransportVehicleController extends Controller
         }
 
         $bookings = $query->paginate($request->get('perPage', 10));
+        $currencies = Currency::get();
 
         return view('transportVehicle.allBookings', [
             'pageType'  => 'withHeader',
             'bookings'  => $bookings,
             'dateRange' => $dateRange,
+            'currencies' => $currencies,
         ]);
     }
 

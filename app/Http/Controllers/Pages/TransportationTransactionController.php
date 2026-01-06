@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Modules\Preference\Models\Currency;
 
 class TransportationTransactionController extends Controller
 {
@@ -51,11 +52,12 @@ class TransportationTransactionController extends Controller
 
 
             $bookings = $query->paginate($request->get('perPage', 10));
-
+            $currencies = Currency::get();
             return view('transportation.transactionDetail.index', [
                 'pageType' => 'withHeader',
                 'bookings' => $bookings,
                 'dateRange' => $dateRange,
+                'currencies' => $currencies,
             ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
