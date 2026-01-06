@@ -267,7 +267,7 @@ class HotelsController extends Controller
                 'categories' => $hotelData['categories'],
                 'reviews'    => $reviews,
             ]);
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             return redirect()->to(
                 url('/'),
                 301
