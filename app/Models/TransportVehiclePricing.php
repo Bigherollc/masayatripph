@@ -28,6 +28,7 @@ class TransportVehiclePricing extends Model
 
     protected $casts = [
         'price_per_km' => 'decimal:2',
+        'price_per_km_points' => 'decimal:2',
         'base_fare' => 'decimal:2',
         'base_fare_points' => 'decimal:2',
         'half_day_rate' => 'decimal:2',
@@ -50,7 +51,7 @@ class TransportVehiclePricing extends Model
     public function calculatePickupDropPrice(float $distanceKm): float
     {
         $distanceFare = $distanceKm * $this->price_per_km;
-        return max($this->base_fare, $distanceFare);
+        return $this->base_fare + $distanceFare;
     }
 
     /**
@@ -58,9 +59,8 @@ class TransportVehiclePricing extends Model
      */
     public function calculatePickupDropPoints(float $distanceKm): float
     {
-        // Currently no per-km points, so just base fare points
-        // If eventually we add price_per_km_points, we add it here
-        return $this->base_fare_points;
+        $distancePoints = $distanceKm * $this->price_per_km_points;
+        return $this->base_fare_points + $distancePoints;
     }
 
     /**
