@@ -7,8 +7,20 @@ import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 let airwallexModuleCache = null;
 let airwallexInitPromise = null;
 
+const COUNTRY_CODES = [
+    { code: '+63', country: 'PH', name: 'Philippines' },
+    { code: '+1', country: 'US', name: 'United States' },
+    { code: '+44', country: 'GB', name: 'United Kingdom' },
+    { code: '+61', country: 'AU', name: 'Australia' },
+    { code: '+65', country: 'SG', name: 'Singapore' },
+    { code: '+81', country: 'JP', name: 'Japan' },
+    { code: '+82', country: 'KR', name: 'South Korea' },
+    { code: '+86', country: 'CN', name: 'China' },
+    { code: '+91', country: 'IN', name: 'India' },
+];
+
 function PaymentStep() {
-    const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
+    const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated, t } = useWizard();
     const [paymentMethods, setPaymentMethods] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -19,7 +31,7 @@ function PaymentStep() {
     const dropInRef = useRef(null);
     const dropInInstanceRef = useRef(null);
     const loadingAirwallexRef = useRef(false);
-
+    const [errors, setErrors] = useState({});
     const isMasayaPoints = wizardData.paymentMethod?.toLowerCase().includes('masaya points');
 
     const totalAmount = isMasayaPoints
@@ -55,6 +67,35 @@ function PaymentStep() {
         }
     }, [isAirwallex, paymentMethods]);
 
+    const validateForm = () => {
+        const newErrors = {};
+
+        if (!wizardData.customerName.trim()) {
+            newErrors.customerName = 'Full name is required';
+        }
+
+        if (!wizardData.customerEmail.trim()) {
+            newErrors.customerEmail = 'Email is required';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(wizardData.customerEmail)) {
+            newErrors.customerEmail = 'Please enter a valid email';
+        }
+
+        if (!wizardData.customerPhone.trim()) {
+            newErrors.customerPhone = 'Phone number is required';
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+
+    const handleChange = (field) => (e) => {
+        updateWizardData({ [field]: e.target.value });
+        if (errors[field]) {
+            setErrors(prev => ({ ...prev, [field]: undefined }));
+        }
+    };
+
     const fetchPaymentMethods = async () => {
         try {
             const result = await transportApi.getPaymentGateways();
@@ -80,6 +121,9 @@ function PaymentStep() {
 
     // Handle payment method selection
     const handlePaymentMethodChange = async (method) => {
+        if (!validateForm()) {
+            return;
+        }
         // Cleanup previous Airwallex instance
         if (dropInInstanceRef.current) {
             try {
@@ -272,6 +316,10 @@ function PaymentStep() {
     // Handle form submission for non-Airwallex payments only
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!validateForm()) {
+            // setError('Please fill out all required fields');
+            return;
+        }
 
         if (!wizardData.paymentMethod) {
             setError('Please select a payment method');
@@ -355,6 +403,85 @@ function PaymentStep() {
                         )}
 
                         <form onSubmit={handleSubmit}>
+                            {/* Customer Info */}
+                            <div className="tw-space-y-6 tw-mb-8">
+                                <div>
+                                    <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
+                                        {t('full_name', 'Full Name')}
+                                    </label>
+                                    <div className="tw-relative">
+                                        <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
+                                            <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                            </svg>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            value={wizardData.customerName}
+                                            onChange={handleChange('customerName')}
+                                            placeholder="Enter your full name"
+                                            className={`tw-w-full tw-pl-12 tw-pr-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${errors.customerName ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                                }`}
+                                        />
+                                    </div>
+                                    {errors.customerName && (
+                                        <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.customerName}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
+                                        {t('email', 'Email Address')}
+                                    </label>
+                                    <div className="tw-relative">
+                                        <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
+                                            <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                            </svg>
+                                        </span>
+                                        <input
+                                            type="email"
+                                            value={wizardData.customerEmail}
+                                            onChange={handleChange('customerEmail')}
+                                            placeholder="your@email.com"
+                                            className={`tw-w-full tw-pl-12 tw-pr-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${errors.customerEmail ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                                }`}
+                                        />
+                                    </div>
+                                    {errors.customerEmail && (
+                                        <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.customerEmail}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
+                                        {t('phone_number', 'Phone Number')}
+                                    </label>
+                                    <div className="tw-flex tw-gap-2">
+                                        <select
+                                            value={wizardData.customerCountryCode}
+                                            onChange={handleChange('customerCountryCode')}
+                                            className="tw-w-28 tw-py-3 tw-px-3 tw-border tw-border-gray-300 tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-bg-white tw-text-sm"
+                                        >
+                                            {COUNTRY_CODES.map(({ code, country }) => (
+                                                <option key={code} value={code}>{country} {code}</option>
+                                            ))}
+                                        </select>
+                                        <input
+                                            type="tel"
+                                            value={wizardData.customerPhone}
+                                            onChange={handleChange('customerPhone')}
+                                            placeholder="912 345 6789"
+                                            className={`tw-flex-1 tw-px-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${errors.customerPhone ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                                }`}
+                                        />
+                                    </div>
+                                    {errors.customerPhone && (
+                                        <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.customerPhone}</p>
+                                    )}
+                                </div>
+                            </div>
+
                             {/* Payment Methods */}
                             <div className="tw-mb-8">
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-4">
@@ -427,6 +554,8 @@ function PaymentStep() {
                             )}
 
                             {/* Special Request */}
+
+
                             <div className="tw-mb-8">
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
                                     Special Requests (Optional)

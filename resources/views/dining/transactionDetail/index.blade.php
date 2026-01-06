@@ -6,7 +6,7 @@
     <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
     <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
     <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 
 
     <style>
@@ -73,19 +73,16 @@
                                                 <label for="filterBy">Filter By</label>
                                                 <select name="filterBy" id="filterBy" class="form-control">
                                                     <option value="" hidden>Select Filter</option>
-                                                    <option value="all" @if (Request::get('filterBy') == 'all')
-                                                        {{ 'selected' }}
-                                                        @endif>All
+                                                    <option value="all"
+                                                        @if (Request::get('filterBy') == 'all') {{ 'selected' }} @endif>All
                                                     </option>
-                                                    <option
-                                                        value="bookingDate" @if (Request::get('filterBy') == 'bookingDate')
-                                                        {{ 'selected' }}
-                                                        @endif>Booking Date
+                                                    <option value="bookingDate"
+                                                        @if (Request::get('filterBy') == 'bookingDate') {{ 'selected' }} @endif>Booking
+                                                        Date
                                                     </option>
-                                                    <option
-                                                        value="consumedDate" @if (Request::get('filterBy') == 'consumedDate')
-                                                        {{ 'selected' }}
-                                                        @endif>Consumed Date
+                                                    <option value="consumedDate"
+                                                        @if (Request::get('filterBy') == 'consumedDate') {{ 'selected' }} @endif>
+                                                        Consumed Date
                                                     </option>
                                                 </select>
                                             </div>
@@ -94,7 +91,7 @@
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
                                                 <input type="text" name="dates" id="dates" class="form-control"
-                                                       value="{{ $dateRange }}" >
+                                                    value="{{ $dateRange }}">
                                             </div>
                                         </div>
                                         <div class="col-3">
@@ -102,9 +99,8 @@
                                                 <label for="paymentStatus">Filter By</label>
                                                 <select name="paymentStatus" id="paymentStatus" class="form-control">
                                                     <option value="">All</option>
-                                                    <option
-                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
-                                                        @endif value="2">Unpaid
+                                                    <option @if (\Illuminate\Support\Facades\Request::get('paymentStatus')) selected @endif
+                                                        value="2">Unpaid
                                                     </option>
                                                     <option value="3">Paid</option>
                                                     <option value="4">Cancelled</option>
@@ -189,8 +185,10 @@
 
                                                     <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? '' }}
                                                     </td>
-                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['totalPrice'] ?? '' }}</td>
-                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['totalPrice'] ?? '' }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? '' }}
+                                                    </td>
 
                                                     <td>
                                                         {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? '') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? '') }}
@@ -203,7 +201,7 @@
 
                                                     <td>
                                                         @if (!empty($transactionDiningDetail['created_at']))
-                                                             {{ date('M d, Y', strtotime($transactionDiningDetail['created_at'])) }}
+                                                            {{ date('M d, Y', strtotime($transactionDiningDetail['created_at'])) }}
                                                         @endif
                                                     </td>
 
@@ -223,20 +221,29 @@
                                     </table>
                                     <div class="d-flex justify-content-between align-items-center mt-3">
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="text-muted">Showing {{ $transactionDiningDetails->firstItem() }} to {{ $transactionDiningDetails->lastItem() }} of {{ $transactionDiningDetails->total() }} results</span>
+                                            <span class="text-muted">Showing {{ $transactionDiningDetails->firstItem() }}
+                                                to {{ $transactionDiningDetails->lastItem() }} of
+                                                {{ $transactionDiningDetails->total() }} results</span>
                                         </div>
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="d-flex align-items-center gap-2">
-                                                <label for="perPage" class="mb-0 text-muted" style="white-space: nowrap;">Per page:</label>
-                                                <select id="perPage" class="form-control form-control-sm" style="width: auto;" onchange="changePerPage(this.value)">
-                                                    <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
-                                                    <option value="10" {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
-                                                    <option value="20" {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
-                                                    <option value="50" {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
-                                                    <option value="100" {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
+                                                <label for="perPage" class="mb-0 text-muted"
+                                                    style="white-space: nowrap;">Per page:</label>
+                                                <select id="perPage" class="form-control form-control-sm"
+                                                    style="width: auto;" onchange="changePerPage(this.value)">
+                                                    <option value="5"
+                                                        {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                                                    <option value="10"
+                                                        {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="20"
+                                                        {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
+                                                    <option value="50"
+                                                        {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100"
+                                                        {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
                                                 </select>
                                             </div>
-                                            {{ $transactionDiningDetails->appends(request()->except('page'))->links("pagination::bootstrap-5") }}
+                                            {{ $transactionDiningDetails->appends(request()->except('page'))->links('pagination::bootstrap-5') }}
                                         </div>
                                     </div>
                                 </div>
@@ -277,7 +284,9 @@
                 paging: false,
                 searching: false,
                 responsive: true,
-                order: [[0, 'desc']],
+                order: [
+                    [0, 'desc']
+                ],
                 info: false
             });
         });

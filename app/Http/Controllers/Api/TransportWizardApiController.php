@@ -977,17 +977,24 @@ class TransportWizardApiController extends Controller
 
         $user = $booking->user;
 
-        Log::info('Preparing to send transport confirmation email', [
-            'to' => $booking->customer_email,
-            'booking_number' => $booking->booking_number,
-            'email_data' => $emailData
-        ]);
 
-        Mail::to($booking->customer_email)->send(
-            new DynamicEmail('transport-booking-confirmation', $emailData, $user)
-        );
+        try {
+            Mail::to($booking->customer_email)->send(
+                new DynamicEmail('transport-booking-confirmation', $emailData, $user)
+            );
+            Log::info('Transport confirmation email sent successfully');
+        } catch (\Throwable $th) {
+            Log::info('Transport confirmation email failed to send: ' . $th->getMessage());
+        }
 
-        Log::info('Transport confirmation email sent successfully');
+        try {
+            Mail::to('masayalibrary@gmail.com')->send(
+                new DynamicEmail('admin-transport-confirmation', $emailData, $user)
+            );
+            Log::info('Admin transport confirmation email sent successfully');
+        } catch (\Throwable $th) {
+            Log::info('Admin transport confirmation email failed to send: ' . $th->getMessage());
+        }
     }
 
     /**

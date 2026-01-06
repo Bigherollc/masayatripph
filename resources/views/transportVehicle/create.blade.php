@@ -287,13 +287,14 @@
                                                     <div class="text-muted small">Fixed fare for pickup & drop</div>
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="base_fare" class="form-control"
-                                                        step="0.01" value="{{ old('base_fare', 0) }}" min="0">
+                                                    <input type="number" name="base_fare" id="base_fare"
+                                                        class="form-control no-spinner" step="0.01"
+                                                        value="{{ old('base_fare', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="base_fare_points" class="form-control"
-                                                        step="0.01" value="{{ old('base_fare_points', 0) }}"
-                                                        min="0">
+                                                    <input type="number" name="base_fare_points" id="base_fare_points"
+                                                        class="form-control no-spinner" step="0.01"
+                                                        value="{{ old('base_fare_points', 0) }}" min="0">
                                                 </div>
                                             </div>
 
@@ -306,12 +307,13 @@
                                                     <div class="text-muted small">(For pickup and drop)</div>
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="price_per_km" class="form-control"
-                                                        step="0.01" value="{{ old('price_per_km', 0) }}"
-                                                        min="0">
+                                                    <input type="number" name="price_per_km" id="price_per_km"
+                                                        class="form-control no-spinner" step="0.01"
+                                                        value="{{ old('price_per_km', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="price_per_km_points" class="form-control"
+                                                    <input type="number" name="price_per_km_points"
+                                                        id="price_per_km_points" class="form-control no-spinner"
                                                         step="0.01" value="{{ old('price_per_km_points', 0) }}"
                                                         min="0">
                                                 </div>
@@ -326,14 +328,15 @@
                                                     <div class="text-muted small">(For car hire – 4 hours)</div>
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="half_day_rate" class="form-control"
-                                                        step="0.01" value="{{ old('half_day_rate', 0) }}"
-                                                        min="0">
+                                                    <input type="number" name="half_day_rate" id="half_day_rate"
+                                                        class="form-control no-spinner" step="0.01"
+                                                        value="{{ old('half_day_rate', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="half_day_rate_points"
-                                                        class="form-control" step="0.01"
-                                                        value="{{ old('half_day_rate_points', 0) }}" min="0">
+                                                        id="half_day_rate_points" class="form-control no-spinner"
+                                                        step="0.01" value="{{ old('half_day_rate_points', 0) }}"
+                                                        min="0">
                                                 </div>
                                             </div>
 
@@ -346,14 +349,15 @@
                                                     <div class="text-muted small">(For car hire – 8 hours)</div>
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <input type="number" name="full_day_rate" class="form-control"
-                                                        step="0.01" value="{{ old('full_day_rate', 0) }}"
-                                                        min="0">
+                                                    <input type="number" name="full_day_rate" id="full_day_rate"
+                                                        class="form-control no-spinner" step="0.01"
+                                                        value="{{ old('full_day_rate', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="full_day_rate_points"
-                                                        class="form-control" step="0.01"
-                                                        value="{{ old('full_day_rate_points', 0) }}" min="0">
+                                                        id="full_day_rate_points" class="form-control no-spinner"
+                                                        step="0.01" value="{{ old('full_day_rate_points', 0) }}"
+                                                        min="0">
                                                 </div>
                                             </div>
                                         </div>
@@ -442,6 +446,42 @@
                 };
                 reader.readAsDataURL(file);
             });
+        });
+
+        $(document).ready(function() {
+
+            const CONVERSION_RATE = 1.2;
+
+            // 🔹 Auto-calculate Masaya Points
+            $(document).on('input', 'input[type="number"]', function() {
+                const id = $(this).attr('id');
+
+                // Only convert PHP → points fields
+                if (!id || !id.endsWith('_rate') && !id.includes('fare') && !id.includes('price_per_km')) {
+                    return;
+                }
+
+                const phpValue = parseFloat($(this).val()) || 0;
+                const pointsValue = (phpValue / CONVERSION_RATE).toFixed(2);
+
+                const target = $('#' + id + '_points');
+                if (target.length) {
+                    target.val(pointsValue);
+                }
+            });
+
+            // 🔹 Disable ArrowUp / ArrowDown
+            $(document).on('keydown', 'input[type="number"]', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                }
+            });
+
+            // 🔹 Disable mouse scroll changing values
+            $(document).on('wheel', 'input[type="number"]', function() {
+                $(this).blur();
+            });
+
         });
     </script>
 
