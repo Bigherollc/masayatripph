@@ -85,6 +85,7 @@ class TransportVehicleController extends Controller
             'is_active' => 'boolean',
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
+            'price_per_km_points' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
             'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
@@ -213,6 +214,7 @@ class TransportVehicleController extends Controller
             'is_active' => 'boolean',
             // Pricing
             'price_per_km' => 'nullable|numeric|min:0',
+            'price_per_km_points' => 'nullable|numeric|min:0',
             'base_fare' => 'nullable|numeric|min:0',
             'base_fare_points' => 'nullable|numeric|min:0',
             'half_day_rate' => 'nullable|numeric|min:0',
@@ -260,6 +262,7 @@ class TransportVehicleController extends Controller
                 ['vehicle_id' => $vehicle->id],
                 [
                     'price_per_km' => $request->input('price_per_km', 0),
+                    'price_per_km_points' => $request->input('price_per_km_points', 0),
                     'base_fare' => $request->input('base_fare', 0),
                     'base_fare_points' => $request->input('base_fare_points', 0),
                     'half_day_rate' => $request->input('half_day_rate', 0),
