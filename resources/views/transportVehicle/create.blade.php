@@ -288,12 +288,12 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="base_fare" id="base_fare"
-                                                        class="form-control" step="0.01"
+                                                        class="form-control no-spinner" step="0.01"
                                                         value="{{ old('base_fare', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="base_fare_points" id="base_fare_points"
-                                                        class="form-control" step="0.01"
+                                                        class="form-control no-spinner" step="0.01"
                                                         value="{{ old('base_fare_points', 0) }}" min="0">
                                                 </div>
                                             </div>
@@ -308,13 +308,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="price_per_km" id="price_per_km"
-                                                        class="form-control" step="0.01"
+                                                        class="form-control no-spinner" step="0.01"
                                                         value="{{ old('price_per_km', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="price_per_km_points"
-                                                        id="price_per_km_points" class="form-control" step="0.01"
-                                                        value="{{ old('price_per_km_points', 0) }}" min="0">
+                                                        id="price_per_km_points" class="form-control no-spinner"
+                                                        step="0.01" value="{{ old('price_per_km_points', 0) }}"
+                                                        min="0">
                                                 </div>
                                             </div>
 
@@ -328,13 +329,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="half_day_rate" id="half_day_rate"
-                                                        class="form-control" step="0.01"
+                                                        class="form-control no-spinner" step="0.01"
                                                         value="{{ old('half_day_rate', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="half_day_rate_points"
-                                                        id="half_day_rate_points" class="form-control" step="0.01"
-                                                        value="{{ old('half_day_rate_points', 0) }}" min="0">
+                                                        id="half_day_rate_points" class="form-control no-spinner"
+                                                        step="0.01" value="{{ old('half_day_rate_points', 0) }}"
+                                                        min="0">
                                                 </div>
                                             </div>
 
@@ -348,13 +350,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="full_day_rate" id="full_day_rate"
-                                                        class="form-control" step="0.01"
+                                                        class="form-control no-spinner" step="0.01"
                                                         value="{{ old('full_day_rate', 0) }}" min="0">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <input type="number" name="full_day_rate_points"
-                                                        id="full_day_rate_points" class="form-control" step="0.01"
-                                                        value="{{ old('full_day_rate_points', 0) }}" min="0">
+                                                        id="full_day_rate_points" class="form-control no-spinner"
+                                                        step="0.01" value="{{ old('full_day_rate_points', 0) }}"
+                                                        min="0">
                                                 </div>
                                             </div>
                                         </div>
