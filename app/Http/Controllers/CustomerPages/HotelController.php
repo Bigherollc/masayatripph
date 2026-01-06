@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Crypt;
@@ -15,7 +16,7 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', config('app.url').'/api/public/hotelRooms/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/public/hotelRooms/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -56,7 +57,7 @@ class HotelController extends Controller
             //     $ctr++;
             // }
 
-            $response = $client->request('GET', config('app.url').'/api/public/facilities', [
+            $response = $client->request('GET', config('app.url') . '/api/public/facilities', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -76,7 +77,7 @@ class HotelController extends Controller
                 $ctr1++;
             }
 
-            $response = $client->request('GET', config('app.url').'/api/public/propertyType', [
+            $response = $client->request('GET', config('app.url') . '/api/public/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -108,7 +109,6 @@ class HotelController extends Controller
                 'lowestPrice' => $rooms['lowestPrice'],
                 'propertyTypes' => $propertyTypes,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -119,7 +119,7 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', config('app.url').'/api/public/hotelRoom/details/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/public/hotelRoom/details/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -127,7 +127,7 @@ class HotelController extends Controller
             ]);
             $roomType = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/public/room/dates/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -141,7 +141,6 @@ class HotelController extends Controller
                 'room' => $roomType['roomType'],
                 'dates' => $dates,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -152,7 +151,7 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             // $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', config('app.url').'/api/public/room/availability', [
+            $response = $client->request('GET', config('app.url') . '/api/public/room/availability', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -289,7 +288,6 @@ class HotelController extends Controller
         //            'paginatedItems' => $paginatedItems
         //        ]);
         return view('customer.hotels.listHotel');
-
     }
 
     public function hotelPage($id, Request $request)
@@ -297,18 +295,19 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/public/hotel/details/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/public/hotel/details/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 'json' => [
+                ],
+                'json' => [
                     'sortBy' => $request->input('sortBy'),
                     'dates' => $request->input('dates'),
                 ],
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/public/hotel/reviews/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/public/hotel/reviews/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -334,7 +333,6 @@ class HotelController extends Controller
                 'categories' => $hotel['categories'],
                 'reviews' => $reviews,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -345,79 +343,17 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/public/room/details/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ], 'json' => [
-                    'dates' => $request->input('dates'),
-                ],
-            ]);
-            $room = json_decode($response->getBody()->getContents(), true);
+            $hotel = Hotel::findOrFail($id);
 
-            $response = $client->request('GET', config('app.url').'/api/public/room/reviews/'.$room['room'][0]['roomTypeId'], [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-            ]);
-            $reviews = json_decode($response->getBody()->getContents(), true);
-
-            $cleanliness = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
-            $facilities = ($reviews['reviews'][0]['facilities'] / 5) * 100;
-            $valueForMoney = ($reviews['reviews'][0]['valueForMoney'] / 5) * 100;
-            $service = ($reviews['reviews'][0]['service'] / 5) * 100;
-            $location = ($reviews['reviews'][0]['location'] / 5) * 100;
-            $noOfReviews = count($reviews['hotelUserReviews']);
-
-            $roomTypeId = $room['room'][0]['roomTypeId'];
-            $ratePlanId = $room['room'][0]['ratePlanId'];
-            $response = $client->request('GET', config('app.url').'/api/public/room/dates/'.$roomTypeId.'/'.$ratePlanId, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ], 'json' => [
-                    'currency' => Session::get('currency') ? Session::get('currency') : 'PHP',
-                ],
-            ]);
-            $dates = json_decode($response->getBody()->getContents(), true);
-
-            // return $dates;
-
-            $response = $client->request('GET', config('app.url').'/api/public/room/availability', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'date' => ! empty(Session::get('dates')) ? Session::get('dates') : date('Y-m-d'),
-                    'roomTypeId' => $room['room'][0]['roomTypeId'],
-                    'ratePlanId' => $room['room'][0]['ratePlanId'],
-                    'currency' => Session::get('currency') ? Session::get('currency') : 'PHP',
-                    'noOfRooms' => 1,
-                ],
-            ]);
-            $computation = json_decode($response->getBody()->getContents(), true);
-
-            return view('customer.hotels.hotelRoomDetail', [
-                'room' => $room['room'],
-                'reviews' => $reviews,
-                'cleanliness' => $cleanliness,
-                'facilities' => $facilities,
-                'valueForMoney' => $valueForMoney,
-                'service' => $service,
-                'location' => $location,
-                'isAuthor' => 0,
-                'noOfReviews' => $noOfReviews,
-                'dates' => $dates,
-                'computation' => $computation,
-                'hotel' => $room['room'][0]['hotel'],
-                'minPrice' => $room['minPrice'],
-                'minMasayaPoints' => $room['minMasayaPoints'],
-            ]);
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+            return redirect()->to(
+                url('/hotels/' . $hotel->slug),
+                301
+            );
+        } catch (\Exception $e) {
+            return redirect()->to(
+                url('/'),
+                301
+            );
         }
     }
 }
