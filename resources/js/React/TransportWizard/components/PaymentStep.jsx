@@ -19,7 +19,7 @@ function PaymentStep() {
     const dropInRef = useRef(null);
     const dropInInstanceRef = useRef(null);
     const loadingAirwallexRef = useRef(false);
-
+    const [errors, setErrors] = useState({});
     const isMasayaPoints = wizardData.paymentMethod?.toLowerCase().includes('masaya points');
 
     const totalAmount = isMasayaPoints
