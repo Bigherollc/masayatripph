@@ -5,7 +5,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="canonical" href="{{ url()->current() }}" />
     <title>@yield('title', 'Masaya Trip')</title>
     <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
 
@@ -100,19 +100,20 @@
                 $("#mobile_nav").toggleClass('active');
             });
 
-            
+
             // Profile dropdown (same animation as Masaya Plus)
-        $("#masaya_profile").click(function(e) {
-            e.stopPropagation();
+            $("#masaya_profile").click(function(e) {
+                e.stopPropagation();
 
-            $("#masaya_profile_list").toggleClass("masaya_show");
+                $("#masaya_profile_list").toggleClass("masaya_show");
 
-            $(this).find(".profile-arrow").toggleClass("icon_rotate");
-        });
+                $(this).find(".profile-arrow").toggleClass("icon_rotate");
+            });
 
         });
     </script>
     @yield('customPageJS')
 
 </body>
+
 </html>
