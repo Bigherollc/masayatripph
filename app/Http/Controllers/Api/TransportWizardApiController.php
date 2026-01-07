@@ -217,7 +217,7 @@ class TransportWizardApiController extends Controller
                 }
 
                 if ($pointsCredited > 0) {
-                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Transport Booking');
+                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Points Credited for Transportation Booking');
                 }
 
                 try {
