@@ -89,6 +89,12 @@
                                                     <option value="minibus"
                                                         {{ old('vehicle_type') == 'minibus' ? 'selected' : '' }}>Minibus
                                                     </option>
+                                                    <option value="APV"
+                                                        {{ old('vehicle_type') == 'APV' ? 'selected' : '' }}>APV
+                                                    </option>
+                                                    <option value="BUS"
+                                                        {{ old('vehicle_type') == 'BUS' ? 'selected' : '' }}>BUS
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>

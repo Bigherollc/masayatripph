@@ -721,7 +721,7 @@ class TransportWizardApiController extends Controller
                 ));
             }
 
-            $totalAmount = max($baseFare, $distanceFare) + $durationFare;
+            $totalAmount = $baseFare + $distanceFare + $durationFare;
 
             // Create booking
             $booking = TransportBooking::create([
