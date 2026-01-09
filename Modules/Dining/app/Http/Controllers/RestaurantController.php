@@ -321,6 +321,16 @@ class RestaurantController extends Controller
         // Add restaurantImages as restaurant_image inside $restaurant
         $restaurant->setRelation('restaurant_images', $restaurantImages);
 
+        // Translate Restaurant Details
+        $restaurant->name = (new \App\Services\MasayaServices)->translate($restaurant->name, '');
+        $restaurant->description = (new \App\Services\MasayaServices)->translate($restaurant->description, '');
+        $restaurant->termsAndConditions = (new \App\Services\MasayaServices)->translate($restaurant->termsAndConditions, '');
+
+        // Translate Vouchers
+        foreach ($restaurant->vouchers as $voucher) {
+            $voucher->name = (new \App\Services\MasayaServices)->translate($voucher->name, '');
+        }
+
         $restaurant->menu->transform(function ($menu) {
             return [
                 'id' => $menu->id,
