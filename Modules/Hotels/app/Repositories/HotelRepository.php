@@ -6,6 +6,7 @@ use App\Models\FacilityCategory;
 use App\Models\Hotel;
 use App\Models\HotelUserReviews;
 use App\Models\Room;
+use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -99,6 +100,8 @@ class HotelRepository
                 $rooms = ($sort[1] === 'asc') ? $rooms->sortBy('price') : $rooms->sortByDesc('price');
             }
 
+            $hotel->hotelName = app(MasayaServices::class)->translate($hotel->hotelName, '');
+            $hotel->description = app(MasayaServices::class)->translate($hotel->description, '');
             return [
                 'hotel' => $hotel,
                 'rooms' => $rooms,
@@ -143,11 +146,13 @@ class HotelRepository
             // Calculate overall hotel average rating
             $reviews = HotelUserReviews::where('hotelId', $id)
                 ->where('status', 1)
-                ->select(DB::raw('AVG(cleanliness) as cleanliness'),
+                ->select(
+                    DB::raw('AVG(cleanliness) as cleanliness'),
                     DB::raw('AVG(facilities) as facilities'),
                     DB::raw('AVG(valueForMoney) as valueForMoney'),
                     DB::raw('AVG(service) as service'),
-                    DB::raw('AVG(location) as location'))
+                    DB::raw('AVG(location) as location')
+                )
                 ->first();
 
             $average = ($reviews->cleanliness + $reviews->facilities + $reviews->valueForMoney + $reviews->service + $reviews->location) / 5;
