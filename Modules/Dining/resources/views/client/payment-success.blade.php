@@ -115,37 +115,39 @@
                             <circle cx="12" cy="12" r="10" />
                             <path d="M9 12l2 2 4-4" />
                         </svg>
-                        <h3 class="text-2xl font-semibold">Payment Successful</h3>
-                        <p class="mt-2 text-gray-500">Thank you {{ auth()->user()->firstName }} for your purchase!</p>
+                        <h3 class="text-2xl font-semibold">{{ $masaya->translateVue('Payment Successful') }}</h3>
+                        <p class="mt-2 text-gray-500">{{ $masaya->translateVue('Thank you') }}
+                            {{ auth()->user()->firstName }} {{ $masaya->translateVue('for your purchase!') }}</p>
                         <div class="details">
                             <div>
-                                <span>Restaurant:</span>
+                                <span>{{ $masaya->translateVue('Restaurant') }}:</span>
                                 <span
                                     class="font-medium">{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name }}</span>
                             </div>
                             <div>
-                                <span>Voucher:</span>
+                                <span>{{ $masaya->translateVue('Voucher') }}:</span>
                                 <span
                                     class="font-medium">{{ $transaction->userVouchers->first()->voucherRestaurant->name }}</span>
                             </div>
                             <div>
-                                <span>Discount:</span>
+                                <span>{{ $masaya->translateVue('Discount') }}:</span>
                                 <span class="font-medium">{{ $transaction->userVouchers->first()->discount }}</span>
                             </div>
                             <div>
-                                <span>Amount Paid:</span>
+                                <span>{{ $masaya->translateVue('Amount Paid') }}:</span>
                                 <span class="font-medium">{{ $amountPaid ?? '-' }}</span>
                             </div>
                             <div>
-                                <span>Date & Time:</span>
+                                <span>{{ $masaya->translateVue('Date & Time') }}:</span>
                                 <span class="font-medium">{{ $transactionDate }}</span>
                             </div>
                             <div>
-                                <span>Reference Number:</span>
+                                <span>{{ $masaya->translateVue('Reference Number') }}:</span>
                                 <span class="font-medium">{{ $transactionDetails->transactionNumber }}</span>
                             </div>
                         </div>
-                        <a href="/membership/my-account#dining-vouchers" class="button">View Vouchers</a>
+                        <a href="/membership/my-account#dining-vouchers"
+                            class="button">{{ $masaya->translateVue('View Vouchers') }}</a>
                     </main>
                 </div>
             </div>

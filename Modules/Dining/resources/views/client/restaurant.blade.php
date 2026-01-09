@@ -1,4 +1,5 @@
 @extends('masayapoints::layouts.master')
+@inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Restaurant')
 @section('customPageCSS')
     <style>
@@ -460,7 +461,7 @@
         {{-- <restaurant :user="{{ auth()->user() }}" :restaurant="{{ json_encode($restaurant) }}" /> --}}
         <restaurant :user='@json(auth()->user())' :restaurant='@json($restaurant)'
             currency="{{ session('currency', 'PHP') }}"
-            :translations="{{ json_encode(config('dining.dining_translations')? array_map(function ($key) {return __($key);}, config('dining.dining_translations')): []) }}" />
+            :translations="{{ json_encode(config('dining.dining_translations')? array_map(function ($key) use ($masaya) {return $masaya->translateVue($key);}, config('dining.dining_translations')): []) }}" />
 
     </div>
 @endsection

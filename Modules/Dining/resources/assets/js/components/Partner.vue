@@ -10,8 +10,9 @@
             <p class="text-muted">{{ address }}</p>
             <p class="text-muted">{{ data.restaurant.description }}</p>
             <hr class="m-0">
-            <p class="text-muted mt-1">Logged in user: <span class="fw-bold text-dark"> {{ data.name }}</span></p>
-            <a href='/me/logout'>Logout</a>
+            <p class="text-muted mt-1">{{ translations?.logged_in_user || 'Logged in user' }}: <span
+                class="fw-bold text-dark"> {{ data.name }}</span></p>
+            <a href='/me/logout'>{{ translations?.logout || 'Logout' }}</a>
           </div>
         </div>
       </div>
@@ -22,41 +23,47 @@
           <div class="card-body">
             <!-- Manual Code Entry Toggle Button -->
             <div class="mb-3 text-center" v-if="!showManualEntry">
-              <Button variant="outlined" class="btn btn-outline-secondary" severity="secondary" @click="toggleManualEntry" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
+              <Button variant="outlined" class="btn btn-outline-secondary" severity="secondary"
+                @click="toggleManualEntry" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
                 <i class="fas fa-keyboard me-2"></i>
-                Enter Code Manually
+                {{ translations?.enter_code_manually || 'Enter Code Manually' }}
               </Button>
             </div>
 
             <!-- Voucher Code Input and Apply Button (Hidden by default) -->
             <div class="mb-3" v-if="showManualEntry">
               <div class="text-center mb-3">
-                <label for="voucherCode" class="form-label fw-bold">Voucher Code</label>
+                <label for="voucherCode" class="form-label fw-bold">{{ translations?.voucher_code || 'Voucher Code'
+                  }}</label>
               </div>
               <div class="d-flex justify-content-center mb-3">
-                <InputText type="text" class="form-control w-75" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
+                <InputText type="text" class="form-control w-75" id="voucherCode" v-model="voucherCode"
+                  :placeholder="translations?.enter_voucher_code || 'Enter voucher code'" />
               </div>
               <div class="d-flex justify-content-center gap-4">
-                <Button variant="outlined" class="btn btn-sm btn-outline-secondary mr-lg-2" severity="secondary" @click="toggleManualEntry">
+                <Button variant="outlined" class="btn btn-sm btn-outline-secondary mr-lg-2" severity="secondary"
+                  @click="toggleManualEntry">
                   <i class="fas fa-times me-1"></i>
-                  Cancel
+                  {{ translations?.cancel || 'Cancel' }}
                 </Button>
-                <Button class="btn btn-sm btn-primary" severity="primary" @click="applyVoucherCode" :disabled="showScanner || applyVoucherIsLoading">
-                  <span>APPLY CODE</span>
+                <Button class="btn btn-sm btn-primary" severity="primary" @click="applyVoucherCode"
+                  :disabled="showScanner || applyVoucherIsLoading">
+                  <span>{{ translations?.apply_code || 'APPLY CODE' }}</span>
                 </Button>
               </div>
             </div>
 
             <!-- Scan Voucher QR Button and Error Message (Hidden when manual entry is active) -->
             <div class="mt-3 d-flex flex-column align-items-center" v-if="!showManualEntry">
-              <Button class="btn btn-primary btn-lg" severity="primary" @click="toggleScanner" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
+              <Button class="btn btn-primary btn-lg" severity="primary" @click="toggleScanner"
+                :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
                 <span v-if="showScanner" class="d-flex align-items-center">
-                  Scanning QR...
+                  {{ translations?.scanning_qr || 'Scanning QR...' }}
                   <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
                 </span>
                 <span v-else>
                   <i class="fas fa-qrcode me-2"></i>
-                  Scan Voucher QR
+                  {{ translations?.scan_voucher_qr || 'Scan Voucher QR' }}
                 </span>
               </Button>
             </div>
@@ -70,12 +77,7 @@
             <!-- QR Code Scanner (Centered) -->
             <div v-if="showScanner" class="mt-3 d-flex justify-content-center">
               <div class="scanner-container d-flex align-items-center justify-content-center">
-                <qrcode-stream 
-                  @decode="onDecode" 
-                  @init="onInit" 
-                  @error="onError"
-                  :constraints="cameraConstraints"
-                >
+                <qrcode-stream @decode="onDecode" @init="onInit" @error="onError" :constraints="cameraConstraints">
                   <div class="text-muted text-center">
                     <i class="fas fa-camera fa-2x mb-2"></i>
                     <p>Initializing camera...</p>
@@ -89,28 +91,31 @@
         <!-- Voucher Preview Section -->
         <div class="card shadow-sm p-3 mb-4" v-if="currentVoucher">
           <div class="card-body">
-            <p class="fw-bold text-left">Voucher Preview</p>
+            <p class="fw-bold text-left">{{ translations?.voucher_preview || 'Voucher Preview' }}</p>
             <div class="d-flex flex-row justify-content-between mb-1">
               <div>
-                <small class="text-muted">Voucher Code</small>
+                <small class="text-muted">{{ translations?.voucher_code || 'Voucher Code' }}</small>
                 <p class="fs-4 fw-bold text-dark">{{ currentVoucher.code }}</p>
               </div>
               <div>
-                <small class="text-muted">Discount</small>
+                <small class="text-muted">{{ translations?.discount || 'Discount' }}</small>
                 <p class="fs-4 fw-bold">
                   <span class="badge bg-primary rounded-pill">
-                    {{ currentVoucher.type === 'fixed' ? `${currentVoucher.currency}${currentVoucher.value}` : `${currentVoucher.value}%` }}
+                    {{ currentVoucher.type === 'fixed' ? `${currentVoucher.currency}${currentVoucher.value}` :
+                      `${currentVoucher.value}%` }}
                   </span>
                 </p>
               </div>
             </div>
             <hr>
             <div class="d-flex flex-row justify-content-between mb-1">
-              <small class="text-muted">Expiry Date: {{ formatDate(currentVoucher.expiry_date) }}</small>
+              <small class="text-muted">{{ translations?.expiry_date || 'Expiry Date' }}: {{
+                formatDate(currentVoucher.expiry_date) }}</small>
             </div>
             <div class="text-center mt-3">
-              <Button variant="outlined" class="btn btn-success btn-lg" @click="redeemVoucher" :disabled="redeemVoucherIsLoading">
-                <span>REDEEM</span>
+              <Button variant="outlined" class="btn btn-success btn-lg" @click="redeemVoucher"
+                :disabled="redeemVoucherIsLoading">
+                <span>{{ translations?.redeem || 'REDEEM' }}</span>
               </Button>
             </div>
           </div>
@@ -127,7 +132,8 @@ import { QrcodeStream } from "vue3-qrcode-reader";
 import moment from "moment";
 
 const props = defineProps({
-  data: Object
+  data: Object,
+  translations: Object
 });
 
 const voucherCode = ref("");
@@ -138,8 +144,8 @@ const showManualEntry = ref(false);
 const applyVoucherIsLoading = ref(false);
 const redeemVoucherIsLoading = ref(false);
 const currentVoucher = ref(null);
-const address = props.data.restaurant.street_address && props.data.restaurant.city 
-  ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}` 
+const address = props.data.restaurant.street_address && props.data.restaurant.city
+  ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}`
   : '(not set)';
 const cameraConstraints = ref({
   video: {
@@ -188,7 +194,7 @@ const onDecode = async (decodedString) => {
     voucherCode.value = decodedString.trim();
     showScanner.value = false;
     qrError.value = "";
-    
+
     // Automatically redeem after successful scan
     await applyAndRedeemVoucherCode();
   } else {
@@ -203,7 +209,7 @@ const onInit = async (promise) => {
     qrError.value = ""; // Clear any previous errors
   } catch (error) {
     console.error('QR Scanner initialization error:', error);
-    
+
     if (error.name === 'NotAllowedError') {
       qrError.value = "Camera access denied. Please allow camera access and try again.";
     } else if (error.name === 'NotFoundError') {
@@ -217,7 +223,7 @@ const onInit = async (promise) => {
     } else {
       qrError.value = `Camera error: ${error.message}`;
     }
-    
+
     showScanner.value = false;
   }
 };
@@ -249,7 +255,7 @@ const applyAndRedeemVoucherCode = async () => {
     }
 
     const voucher = data.voucher;
-    
+
     // Check if voucher can be used
     if (voucher.is_fully_used) {
       qrError.value = "This voucher has been fully used.";
@@ -300,7 +306,7 @@ const applyVoucherCode = async () => {
     }
 
     const voucher = data.voucher;
-    
+
     // Check if voucher can be used
     if (voucher.is_fully_used) {
       qrError.value = "This voucher has been fully used.";
@@ -320,7 +326,7 @@ const applyVoucherCode = async () => {
       usage_count: voucher.usage_count,
       remaining_usage: voucher.remaining_usage
     };
-    
+
     qrSuccess.value = `Code ${voucher.unique_identifier} applied successfully. ${voucher.remaining_usage} uses remaining.`;
     qrError.value = "";
   } catch (error) {
@@ -382,7 +388,8 @@ const formatDate = (dateString) => moment(dateString).format('MMM DD, YYYY');
   padding: 10px;
   width: 275px;
   height: 275px;
-  margin: 0 auto; /* Center the scanner container */
+  margin: 0 auto;
+  /* Center the scanner container */
 }
 
 .notification-container {
