@@ -43,11 +43,13 @@
                             @endphp
                             <div class="featured-card">
                                 <a href="{{ route('blog-detail', ['id' => $featured->id]) }}">
-                                    <img src="{{ $image }}" alt="{{ $featured->title }}"
+                                    <img src="{{ $image }}"
+                                        alt="{{ $masaya->translate($featured->title, 'community') }}"
                                         class="featured-card-image">
                                     <div class="featured-card-content">
-                                        <h5>{{ $featured->title }}</h5>
-                                        <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
+                                        <h5>{{ $masaya->translate($featured->title, 'community') }}</h5>
+                                        <span>By
+                                            {{ $masaya->translate($featured->user->name ?? 'Unknown', 'community') }}</span>
                                     </div>
                                 </a>
                             </div>
@@ -79,7 +81,8 @@
                         @foreach ($filterGroups as $key => $items)
                             @if ($items->isNotEmpty())
                                 <div class="filter-card">
-                                    <h5>{{ $masaya->translate('Filter by', 'community') }} {{ ucfirst($key) }}</h5>
+                                    <h5>{{ $masaya->translate('Filter by', 'community') }}
+                                        {{ $masaya->translate(ucfirst($key), 'community') }}</h5>
                                     @foreach ($items as $item)
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
@@ -88,7 +91,7 @@
                                                 id="filter-{{ Str::singular($key) }}-{{ $item->id ?? Str::slug($item) }}">
                                             <label class="form-check-label"
                                                 for="filter-{{ Str::singular($key) }}-{{ $item->id ?? Str::slug($item) }}">
-                                                {{ $item->name ?? $item }}
+                                                {{ $masaya->translate($item->name ?? $item, 'community') }}
                                             </label>
                                         </div>
                                     @endforeach
@@ -136,11 +139,13 @@
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
-                                                <img src="{{ $image }}" alt="{{ $blog->title }}"
+                                                <img src="{{ $image }}"
+                                                    alt="{{ $masaya->translate($blog->title, 'community') }}"
                                                     class="blog-card-image">
                                                 <div class="blog-card-content">
-                                                    <span class="category">{{ $blog->country }}</span>
-                                                    <h4>{{ $blog->title }}</h4>
+                                                    <span
+                                                        class="category">{{ $masaya->translate($blog->country, 'community') }}</span>
+                                                    <h4>{{ $masaya->translate($blog->title, 'community') }}</h4>
                                                     {{-- <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p> --}}
                                                 </div>
                                             </a>
@@ -274,7 +279,7 @@
 
                                                 <div class="author-info mt-2">
                                                     <span>{{ $masaya->translate('By', 'community') }}
-                                                        {{ $blog->user->name ?? $masaya->translate('User', 'community') }}</span>
+                                                        {{ $masaya->translate($blog->user->name ?? $masaya->translate('User', 'community'), 'community') }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -324,11 +329,12 @@
                                         <option value="">{{ $masaya->translate('Select country', 'community') }}
                                         </option>
                                         @foreach ($countries as $country)
-                                            <option value="{{ $country->name }}">{{ $country->name }}</option>
+                                            <option value="{{ $masaya->translate($country->name, 'community') }}">
+                                                {{ $masaya->translate($country->name, 'community') }}</option>
                                         @endforeach
                                     </select>
                                     @error('country')
-                                        <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                     @enderror
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -337,7 +343,7 @@
                                     <input type="text" class="form-control" id="blogCity"
                                         placeholder="{{ $masaya->translate('City', 'community') }}">
                                     @error('city')
-                                        <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                     @enderror
                                 </div>
                             </div>
@@ -348,11 +354,12 @@
                                     <option value="">-- {{ $masaya->translate('Select Category', 'community') }}
                                         --</option>
                                     @foreach ($filterGroups['categories'] as $cat)
-                                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                        <option value="{{ $cat->id }}">
+                                            {{ $masaya->translate($cat->name, 'community') }}</option>
                                     @endforeach
                                 </select>
                                 @error('category_id')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 
@@ -379,16 +386,18 @@
                                 <input type="file" class="form-control" wire:model="featured_image">
                                 <div wire:loading wire:target="featured_image" class="mt-2">Uploading...</div>
                                 @error('featured_image')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">{{ $masaya->translate('Cover Image', 'community') }}</label>
                                 <input type="file" class="form-control" wire:model="cover_image">
-                                <div wire:loading wire:target="cover_image" class="mt-2">Uploading...</div>
+                                <div wire:loading wire:target="cover_image" class="mt-2">
+                                    {{ $masaya->translate('Uploading...', 'community') }}
+                                </div>
                                 @error('cover_image')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 
