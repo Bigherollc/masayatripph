@@ -115,6 +115,7 @@ class RestaurantController extends Controller
                     "discount_value" => $voucher->discount_value,
                 ];
             }));
+            $restaurant->name = (new \App\Services\MasayaServices)->translate($restaurant->name, '');
             return $restaurant;
         });
 
