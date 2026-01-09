@@ -69,7 +69,7 @@ class TourResource extends JsonResource
         return [
             // 'id' => Crypt::encryptString($this->id),
             'id' => $this->slug,
-            'name' => $voucher->voucherName,
+            'name' => (new \App\Services\MasayaServices)->translate($voucher->voucherName, ''),
             // 'price' => (new MasayaServices)->convert($price)->format(),
             'price' => $convertedPrice,
             'raw_price' => $price, // Optional: for frontend calculations
