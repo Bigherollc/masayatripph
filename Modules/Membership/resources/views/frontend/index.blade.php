@@ -1,5 +1,4 @@
 @extends('customer.components.layout')
-@inject('masaya', 'App\Services\MasayaServices')
 @section('title', __('messages.masaya_trip_membership'))
 @section('customPageCSS')
     <style>
@@ -483,47 +482,55 @@
         <div class="container tw-pt-36">
             <div class="col-md-12 tw-p-12 tw-bg-pink-50">
                 <div>
-                    <p class="tw-text-2xl mb-2">
-                        {{ $masaya->translate('Experience Exceptional Travel with Masaya Trip', 'membership') }}</p>
-                    <p>{{ $masaya->translate("Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable experiences. Whether you're a frequent traveler or planning your dream getaway, our membership offers exclusive discounts, priority access, and special perks tailored to your travel preferences. Join Masaya Trip today and start creating lifelong memories", 'membership') }}
+                    <p class="tw-text-2xl mb-2">Experience Exceptional Travel with Masaya Trip</p>
+                    <p>Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable
+                        experiences. Whether you're a frequent traveler or planning your dream getaway, our membership
+                        offers exclusive discounts, priority access, and special perks tailored to your travel preferences.
+                        Join Masaya Trip today and start creating lifelong memories
                     </p>
                 </div>
                 <div class="tw-mt-8">
-                    <p class="tw-text-2xl mb-2">{{ $masaya->translate('Membership Benefits', 'membership') }}</p>
-                    <p>{{ $masaya->translate('Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance your travel experience:', 'membership') }}
-                    </p>
+                    <p class="tw-text-2xl mb-2">Membership Benefits</p>
+                    <p>Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance your
+                        travel experience:</p>
                     <ol>
-                        <li>1. {{ $masaya->translate('Tailored Itineraries Just for You', 'membership') }}
-                            {{ $masaya->translate('Enjoy access to customized itineraries that reflect your personal travel style. Whether you seek cultural immersion, adventure, or relaxation, our expert team will craft a journey that resonates with your desires.', 'membership') }}
+                        <li>1. Tailored Itineraries Just for You
+                            Enjoy access to customized itineraries that reflect your personal travel style. Whether you seek
+                            cultural immersion, adventure, or relaxation, our expert team will craft a journey that
+                            resonates with your desires.
                         </li>
-                        <li>2. {{ $masaya->translate('Exclusive Discounts and Offers', 'membership') }}
-                            {{ $masaya->translate('As a member, you will receive special discounts on tours, accommodations, and activities, allowing you to explore at a more affordable price.', 'membership') }}
+                        <li>2. Exclusive Discounts and Offers
+                            As a member, you will receive special discounts on tours, accommodations, and activities,
+                            allowing you to explore at a more affordable price.
 
                         </li>
-                        <li>3. {{ $masaya->translate('Members-Only Earning Program', 'membership') }}
+                        <li>3. Members-Only Earning Program
                             <ul>
-                                <li><i style="font-size: 8px"
-                                        class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Buy-In for Points: Earn points with every booking you make through Masaya Trip. The more you travel, the more points you accumulate!', 'membership') }}
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Buy-In for Points: Earn
+                                    points with every booking you make through Masaya Trip. The more you travel, the more
+                                    points you accumulate!
                                 </li>
-                                <li><i style="font-size: 8px"
-                                        class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Redeem Exclusive Deals: Use your points to unlock special deals and discounts available only to members. Enjoy unique experiences at no extra cost!', 'membership') }}
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Redeem Exclusive Deals: Use
+                                    your points to unlock special deals and discounts available only to members. Enjoy
+                                    unique experiences at no extra cost!
                                 </li>
                             </ul>
                         </li>
-                        <li>4. {{ $masaya->translate('Level Up Your Membership Tier', 'membership') }}
+                        <li>4. Level Up Your Membership Tier
                             <ul>
-                                <li><i style="font-size: 8px"
-                                        class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('As you earn points, you can level up to higher membership tiers that offer even more benefits and privileges.', 'membership') }}
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>As you earn points, you can
+                                    level up to higher membership tiers that offer even more benefits and privileges.
                                 </li>
-                                <li><i style="font-size: 8px"
-                                        class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Each tier comes with its own set of exclusive rewards, including additional discounts, priority access to new tours, and personalized concierge services.', 'membership') }}
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Each tier comes with its
+                                    own set of exclusive rewards, including additional discounts, priority access to new
+                                    tours, and personalized concierge services.
                                 </li>
                             </ul>
                         </li>
                     </ol>
                 </div>
                 <div>
-                    <p>{{ $masaya->translate('SOMETHING WE CAN CONSIDER ON THE LATER PART', 'membership') }}
+                    <p>SOMETHING WE CAN CONSIDER ON THE LATER PART
                     </p>
                 </div>
             </div>
@@ -534,22 +541,21 @@
                     <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                         alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                        <p class="tw-text-xl tw-text-black mb-2">{{ $masaya->translate('How It Work', 'membership') }}</p>
+                        <p class="tw-text-xl tw-text-black mb-2">How It Work</p>
                         <ol class="list-disc">
-                            <li><i style="font-size: 8px"
-                                    class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Sign Up: Join the Masaya Membership Program by filling out a simple registration form.', 'membership') }}
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Sign Up: Join the Masaya
+                                Membership Program by filling out a simple registration form.</li>
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Personalize Your Experience:
+                                Share your travel preferences and interests with our team.
                             </li>
-                            <li><i style="font-size: 8px"
-                                    class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Personalize Your Experience: Share your travel preferences and interests with our team.', 'membership') }}
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Earn Points: Start earning
+                                points with every booking and enjoy exclusive deals as you accumulate rewards.
                             </li>
-                            <li><i style="font-size: 8px"
-                                    class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Earn Points: Start earning points with every booking and enjoy exclusive deals as you accumulate rewards.', 'membership') }}
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Level Up: Reach new membership
+                                tiers for enhanced benefits as you earn more points.
                             </li>
-                            <li><i style="font-size: 8px"
-                                    class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Level Up: Reach new membership tiers for enhanced benefits as you earn more points.', 'membership') }}
-                            </li>
-                            <li><i style="font-size: 8px"
-                                    class="fa fa-circle tw-mr-4"></i>{{ $masaya->translate('Explore: Embark on your unique adventure with confidence, knowing you have support every step of the way.', 'membership') }}
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Explore: Embark on your unique
+                                adventure with confidence, knowing you have support every step of the way.
                             </li>
                         </ol>
                     </div>
@@ -558,10 +564,11 @@
                     <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                         alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                        <p class="tw-text-xl tw-text-black mb-2">{{ $masaya->translate('Join Us Today!', 'membership') }}
-                        </p>
+                        <p class="tw-text-xl tw-text-black mb-2">Join Us Today!</p>
                         <p>
-                            {{ $masaya->translate('Embark on an unforgettable journey with Masaya Trip. Join our membership program today and unlock exclusive benefits that will transform your travel experience. Discover the beauty of incredible destinations through personalized adventures that create lasting memories!', 'membership') }}
+                            Embark on an unforgettable journey with Masaya Trip. Join our membership program today and
+                            unlock exclusive benefits that will transform your travel experience. Discover the beauty of
+                            incredible destinations through personalized adventures that create lasting memories!
                         </p>
                     </div>
                 </div>

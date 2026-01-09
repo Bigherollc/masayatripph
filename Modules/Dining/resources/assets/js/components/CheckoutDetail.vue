@@ -1,28 +1,54 @@
 <template>
   <div class="sidebar-sticky">
-    <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
-      <h4>{{ translations.your_purchase_details || 'Your Purchase Details' }}</h4>
+    <div
+      class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
+    >
+      <h4>Your Purchase Details</h4>
       <div class="trend-full border-b pb-2 mb-2">
         <div class="row">
           <div class="col-lg-5 col-md-4">
-            <div id="hotelroomCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+            <div
+              id="hotelroomCarousel"
+              class="carousel slide carousel-fade"
+              data-bs-ride="carousel"
+            >
               <div class="carousel-inner">
-                <div v-for="(image, index) in restaurant_images" :key="index"
-                  :class="['carousel-item', { active: index == 0 }]">
-                  <div class="cover-image-main" v-bind:style="{
-                    backgroundImage: 'url(' + encodeURI(image.path) + ')',
-                    height: '10rem',
-                  }"></div>
+                <div
+                  v-for="(image, index) in restaurant_images"
+                  :key="index"
+                  :class="['carousel-item', { active: index == 0 }]"
+                >
+                  <div
+                    class="cover-image-main"
+                    v-bind:style="{
+                      backgroundImage: 'url(' + encodeURI(image.path) + ')',
+                      height: '10rem',
+                    }"
+                  ></div>
                 </div>
               </div>
-              <button class="carousel-control-prev" type="button" data-bs-target="#hotelroomCarousel"
-                data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <button
+                class="carousel-control-prev"
+                type="button"
+                data-bs-target="#hotelroomCarousel"
+                data-bs-slide="prev"
+              >
+                <span
+                  class="carousel-control-prev-icon"
+                  aria-hidden="true"
+                ></span>
                 <span class="visually-hidden">Previous</span>
               </button>
-              <button class="carousel-control-next" type="button" data-bs-target="#hotelroomCarousel"
-                data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <button
+                class="carousel-control-next"
+                type="button"
+                data-bs-target="#hotelroomCarousel"
+                data-bs-slide="next"
+              >
+                <span
+                  class="carousel-control-next-icon"
+                  aria-hidden="true"
+                ></span>
                 <span class="visually-hidden">Next</span>
               </button>
             </div>
@@ -32,19 +58,34 @@
               <h5 class="mb-0">
                 <a href="/dining/">{{
                   user_voucher.voucher_restaurant.restaurant.name
-                  }}</a>
+                }}</a>
               </h5>
               <div class="d-flex gap-2 text-dark">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" height="25">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  height="25"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
+                  />
                 </svg>
-                <small>{{
-                  user_voucher.voucher_restaurant.restaurant.street_address
-                }},
-                  {{ user_voucher.voucher_restaurant.restaurant.city }}</small>
+                <small
+                  >{{
+                    user_voucher.voucher_restaurant.restaurant.street_address
+                  }},
+                  {{ user_voucher.voucher_restaurant.restaurant.city }}</small
+                >
               </div>
             </div>
           </div>
@@ -68,15 +109,19 @@
       </div>
     </div>
 
-    <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
+    <div
+      class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
+    >
       <h4>{{ translations.non_cancelation }}</h4>
       <div class="mb-1 text-dark custom-font-h2 pb-3">
         {{ translations.non_cancelation_policy }}
       </div>
     </div>
 
-    <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
-      <h4>{{ translations.your_price_summary || 'Your Price Summary' }}</h4>
+    <div
+      class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
+    >
+      <h4>Your Price Summary</h4>
       <!-- <div class="mb-1 text-dark custom-font-h2 pb-3">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -99,13 +144,13 @@
       <table>
         <tbody>
           <tr>
-            <td>{{ translations.number_of_vouchers || 'No. Of Vouchers' }}</td>
+            <td>No. Of Vouchers</td>
             <td class="theme2">
               {{ transaction.user_vouchers.length }} Voucher
             </td>
           </tr>
           <tr>
-            <td>{{ translations.unit_price || 'Unit Price' }}</td>
+            <td>Unit Price</td>
             <td class="theme2">
               {{ currency }}
               {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
@@ -121,7 +166,7 @@
         </tbody>
         <tfoot class="bg-title">
           <tr>
-            <th class="font-weight-bold white">{{ translations.total || 'Total' }}</th>
+            <th class="font-weight-bold white">Total</th>
             <th class="font-weight-bold white">
               {{ currency }}
               {{ formatTotal(transaction.unitPrice, 0) }}
@@ -180,7 +225,7 @@ const props = defineProps({
   },
 });
 console.log(props.user_voucher);
-console.log('props-checkoutdetail', props);
+  console.log('props-checkoutdetail', props);
 
 const discountedMasayaAmount = computed(() => {
   const discountDecimal = parseFloat(props.membershipDiscount) / 100;
@@ -189,18 +234,18 @@ const discountedMasayaAmount = computed(() => {
     const discountPoints = discountDecimal * parseFloat(props.masaya_points);
     discounted = parseFloat(props.masaya_points - discountPoints).toFixed();
   }
-  //   if (coupon.value) {
-  //     let val = coupon.value;
-  //     if (val.type === "percentage") {
-  //       let discountPercentage =
-  //         parseInt(val.value) * parseFloat(props.masaya_points);
-  //       discounted = parseFloat(
-  //         props.masaya_points - discountPercentage
-  //       ).toFixed();
-  //     } else if (val.type === "fixed") {
-  //       discounted = parseFloat(discounted - val.value).toFixed();
-  //     }
-  //   }
+//   if (coupon.value) {
+//     let val = coupon.value;
+//     if (val.type === "percentage") {
+//       let discountPercentage =
+//         parseInt(val.value) * parseFloat(props.masaya_points);
+//       discounted = parseFloat(
+//         props.masaya_points - discountPercentage
+//       ).toFixed();
+//     } else if (val.type === "fixed") {
+//       discounted = parseFloat(discounted - val.value).toFixed();
+//     }
+//   }
 
   return discounted > 0 ? discounted : parseFloat(props.masaya_points).toFixed();
 });

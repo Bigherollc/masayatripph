@@ -96,12 +96,7 @@
                         :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}"
                         :user_masaya_points="{{ !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}"
                         :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ $payment_gateways }}"
-                        :auth="{{ json_encode($user) }}" currency="{{ $currency }}"
-                        :translations="{{ json_encode(
-                            collect(config('hotels.hotel_translations'))->mapWithKeys(function ($translationKey, $key) use ($masaya) {
-                                return [$key => $masaya->translateVue($translationKey)];
-                            }),
-                        ) }}">
+                        :auth="{{ json_encode($user) }}" currency="{{ $currency }}">
 
                         <template #payment-option>
                             <div id="checkout-app">

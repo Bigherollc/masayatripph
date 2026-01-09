@@ -1,5 +1,4 @@
 <div>
-    @inject('masaya', 'App\Services\MasayaServices')
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @if (session()->has('success'))
         <div class="styled-success-alert">
@@ -11,19 +10,17 @@
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="search-bar-container w-50" wire:ignore>
-                <input type="text" id="customSearchInput" class="search-bar"
-                    placeholder="{{ $masaya->translate('Search for blogs...', 'community') }}"
+                <input type="text" id="customSearchInput" class="search-bar" placeholder="Search for blogs..."
                     onkeyup="handleSearch(this.value)">
             </div>
             @if (Auth::check())
                 <div>
-                    <a href="#" class="write-blog-btn"
-                        wire:click.prevent="toggleWriteMode">{{ $masaya->translate('Write Blog', 'community') }}</a>
+                    <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
                 </div>
             @else
                 <div>
-                    <a href="#" class="write-blog-btn" data-bs-toggle="modal"
-                        data-bs-target="#loginModal">{{ $masaya->translate('Write Blog', 'community') }}</a>
+                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write
+                        Blog</a>
                 </div>
             @endif
         </div>
@@ -32,7 +29,7 @@
     @if (count($featuredBlogs) > 0)
         <section class="featured-section">
             <div class="container">
-                <h3 class="text-center">{{ $masaya->translate('Featured Blogs', 'community') }}</h3>
+                <h3 class="text-center">Featured Blogs</h3>
                 <div class="featured-carousel-container">
                     <div class="featured-carousel">
                         @forelse ($featuredBlogs as $featured)
@@ -54,8 +51,7 @@
                                 </a>
                             </div>
                         @empty
-                            <p class="text-center w-100">
-                                {{ $masaya->translate('No featured blogs available yet.', 'community') }}</p>
+                            <p class="text-center w-100">No featured blogs available yet.</p>
                         @endforelse
                     </div>
                 </div>
@@ -81,8 +77,7 @@
                         @foreach ($filterGroups as $key => $items)
                             @if ($items->isNotEmpty())
                                 <div class="filter-card">
-                                    <h5>{{ $masaya->translate('Filter by', 'community') }}
-                                        {{ $masaya->translate(ucfirst($key), 'community') }}</h5>
+                                    <h5>Filter by {{ ucfirst($key) }}</h5>
                                     @foreach ($items as $item)
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
@@ -106,14 +101,14 @@
                         wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors"
                         class="w-100 text-center">
                         <div class="spinner-border" role="status">
-                            <span class="visually-hidden">{{ $masaya->translate('Loading...', 'utility') }}</span>
+                            <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
 
                     <div wire:loading.remove
                         wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors">
                         @if ($blogs && count($blogs) === 0)
-                            <p class="text-center w-100">{{ $masaya->translate('No blogs found.', 'community') }}</p>
+                            <p class="text-center w-100">No blogs found.</p>
                         @endif
 
                         <div class="blog-content">
@@ -264,22 +259,19 @@
                                                         <button class="btn btn-sm btn-outline-success ms-2"
                                                             wire:click="openGivePointsModal({{ $blog->id }})"
                                                             title="Give points to this post">
-                                                            <i class="fa fa-gift me-1"></i>
-                                                            {{ $masaya->translate('Give Points', 'community') }}
+                                                            <i class="fa fa-gift me-1"></i> Give Points
                                                         </button>
                                                     @else
                                                         <button class="btn btn-sm btn-outline-secondary ms-2"
                                                             data-bs-toggle="modal" data-bs-target="#loginModal"
                                                             title="Login to give points">
-                                                            <i class="fa fa-gift me-1"></i>
-                                                            {{ $masaya->translate('Give Points', 'community') }}
+                                                            <i class="fa fa-gift me-1"></i> Give Points
                                                         </button>
                                                     @endif
                                                 </div>
 
                                                 <div class="author-info mt-2">
-                                                    <span>{{ $masaya->translate('By', 'community') }}
-                                                        {{ $masaya->translate($blog->user->name ?? $masaya->translate('User', 'community'), 'community') }}</span>
+                                                    <span>By {{ $blog->user->name ?? 'User' }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -307,16 +299,15 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $masaya->translate('Create a New Blog Post', 'community') }}</h5>
+                        <h5 class="modal-title">Create a New Blog Post</h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="createBlog">
                             <!-- Form fields remain the same -->
                             <div class="mb-3">
-                                <label class="form-label">{{ $masaya->translate('Blog Title', 'community') }}</label>
-                                <input type="text" class="form-control" id="blogTitle"
-                                    placeholder="{{ $masaya->translate('Blog Title', 'community') }}">
+                                <label class="form-label">Blog Title</label>
+                                <input type="text" class="form-control" id="blogTitle" placeholder="Blog Title">
                                 @error('title')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
@@ -324,10 +315,9 @@
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">{{ $masaya->translate('Country', 'community') }}</label>
+                                    <label class="form-label">Country</label>
                                     <select class="form-control" wire:model="country">
-                                        <option value="">{{ $masaya->translate('Select country', 'community') }}
-                                        </option>
+                                        <option value="">Select country</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $masaya->translate($country->name, 'community') }}">
                                                 {{ $masaya->translate($country->name, 'community') }}</option>
@@ -338,10 +328,9 @@
                                     @enderror
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">{{ $masaya->translate('City', 'community') }}</label>
+                                    <label class="form-label">City</label>
 
-                                    <input type="text" class="form-control" id="blogCity"
-                                        placeholder="{{ $masaya->translate('City', 'community') }}">
+                                    <input type="text" class="form-control" id="blogCity" placeholder="City">
                                     @error('city')
                                         <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                     @enderror
@@ -349,10 +338,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">{{ $masaya->translate('Category', 'community') }}</label>
+                                <label class="form-label">Category</label>
                                 <select class="form-select" wire:model="category_id">
-                                    <option value="">-- {{ $masaya->translate('Select Category', 'community') }}
-                                        --</option>
+                                    <option value="">-- Select Category --</option>
                                     @foreach ($filterGroups['categories'] as $cat)
                                         <option value="{{ $cat->id }}">
                                             {{ $masaya->translate($cat->name, 'community') }}</option>
@@ -366,23 +354,21 @@
                             <!-- Add Share Points Field -->
                             <div class="mb-3">
                                 <label class="form-label">
-                                    {{ $masaya->translate('Share Reward Points', 'community') }}
-                                    <small
-                                        class="text-muted">({{ $masaya->translate('Points users earn when sharing this post', 'community') }})</small>
+                                    Share Reward Points
+                                    <small class="text-muted">(Points users earn when sharing this post)</small>
                                 </label>
                                 <input type="number" class="form-control" id="sharePoints"
-                                    placeholder="{{ $masaya->translate('Enter points to reward for sharing', 'community') }}"
-                                    min="0" step="1" value="0">
+                                    placeholder="Enter points to reward for sharing" min="0" step="1"
+                                    value="0">
 
                                 <div class="form-text">
-                                    {{ $masaya->translate('Set how many points you want to reward users who share this post.', 'community') }}
-                                    {{ $masaya->translate('Points will be deducted from your balance when users share.', 'community') }}
+                                    Set how many points you want to reward users who share this post.
+                                    Points will be deducted from your balance when users share.
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label
-                                    class="form-label">{{ $masaya->translate('Featured Image', 'community') }}</label>
+                                <label class="form-label">Featured Image</label>
                                 <input type="file" class="form-control" wire:model="featured_image">
                                 <div wire:loading wire:target="featured_image" class="mt-2">Uploading...</div>
                                 @error('featured_image')
@@ -391,7 +377,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">{{ $masaya->translate('Cover Image', 'community') }}</label>
+                                <label class="form-label">Cover Image</label>
                                 <input type="file" class="form-control" wire:model="cover_image">
                                 <div wire:loading wire:target="cover_image" class="mt-2">
                                     {{ $masaya->translate('Uploading...', 'community') }}
@@ -403,8 +389,7 @@
 
                             <div class="mb-3">
                                 <div class="mb-3" wire:ignore>
-                                    <label
-                                        class="form-label">{{ $masaya->translate('Blog Content', 'community') }}</label>
+                                    <label class="form-label">Blog Content</label>
                                     <div x-data="{
                                         content: @entangle('description'),
                                         quill: null,
@@ -446,8 +431,7 @@
                             <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
                                 id="publishBtn" onclick="submitBlog()">
 
-                                <span
-                                    id="publishText">{{ $masaya->translate('Publish Blog Post', 'community') }}</span>
+                                <span id="publishText">Publish Blog Post</span>
 
                                 <span id="publishSpinner" class="spinner-border spinner-border-sm d-none"
                                     role="status" aria-hidden="true"></span>
@@ -468,7 +452,7 @@
                 <span class="close-btn" wire:click="$set('shareMode', false)"
                     style="cursor:pointer; font-size:1.5rem;">&times;</span>
 
-                <h3 class="mb-3"> {{ $masaya->translate('Share this Blog', 'community') }}</h3>
+                <h3 class="mb-3"> Share this Blog</h3>
 
                 <div class="share-options d-flex gap-3">
                     <!-- Facebook Share -->
@@ -491,7 +475,7 @@
                     <button type="button" wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn btn copy-btn btn-outline-secondary d-flex align-items-center gap-2"
                         onclick="navigator.clipboard.writeText('{{ $shareUrl }}'); alert('Link copied to clipboard!');">
-                        <i class="fa fa-link"></i> {{ $masaya->translate('Copy Link', 'community') }}
+                        <i class="fa fa-link"></i> Copy Link
                     </button>
                 </div>
             </div>
@@ -504,15 +488,15 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $masaya->translate('Give Points', 'community') }}</h5>
+                        <h5 class="modal-title">Give Points</h5>
                         <button type="button" class="btn-close" wire:click="closeGivePointsModal"></button>
                     </div>
 
                     <div class="modal-body">
-                        <p>{{ $masaya->translate('Enter the number of points you want to give', 'community') }}:</p>
+                        <p>Enter the number of points you want to give:</p>
                         <input type="number" class="form-control mb-3" id="pointsInputField"
-                            onchange="@this.set('pointsInput', this.value)"
-                            placeholder="{{ $masaya->translate('Enter points', 'community') }}" min="1">
+                            onchange="@this.set('pointsInput', this.value)" placeholder="Enter points"
+                            min="1">
 
                         @if ($givePointsMessage)
                             <div class="modal-success-message">
@@ -523,15 +507,13 @@
 
                     <div class="modal-footer">
                         @if ($givePointsSuccess)
-                            <button class="btn btn-success"
-                                wire:click="closeGivePointsModal">{{ $masaya->translate('Done', 'utility') }}</button>
+                            <button class="btn btn-success" wire:click="closeGivePointsModal">Done</button>
                         @else
-                            <button class="btn btn-secondary"
-                                wire:click="closeGivePointsModal">{{ $masaya->translate('Cancel', 'utility') }}</button>
+                            <button class="btn btn-secondary" wire:click="closeGivePointsModal">Cancel</button>
                             <button class="btn btn-primary" wire:click="submitGivePoints"
                                 wire:loading.attr="disabled">
-                                <span wire:loading.remove>{{ $masaya->translate('Give Points', 'community') }}</span>
-                                <span wire:loading>{{ $masaya->translate('Processing...', 'utility') }}</span>
+                                <span wire:loading.remove>Give Points</span>
+                                <span wire:loading>Processing...</span>
                             </button>
                         @endif
                     </div>
@@ -549,7 +531,7 @@
                         <div class="mb-3 text-success">
                             <i class="fa fa-check-circle fa-4x"></i>
                         </div>
-                        <h4 class="mb-3">{{ $masaya->translate('Success!', 'utility') }}</h4>
+                        <h4 class="mb-3">Success!</h4>
                         <p class="mb-4">{{ $successMessage }}</p>
                         <button class="btn btn-primary px-4" wire:click="closeSuccessModal">OK</button>
                     </div>

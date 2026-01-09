@@ -3,36 +3,54 @@
     <Toast />
     <Stepper v-model:value="activeStep" class="basis-[40rem]">
       <StepList>
-        <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
+        <Step
+          v-slot="{ activateCallback, value, a11yAttrs }"
+          asChild
+          :value="1"
+        >
           <div class="flex flex-row flex-auto gap-2" v-bind="a11yAttrs.root">
-            <button class="bg-transparent border-0 inline-flex flex-col gap-2" v-bind="a11yAttrs.header">
-              <span :class="[
-                'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
-                {
-                  'bg-primary text-primary-contrast border-primary':
-                    value <= activeStep,
-                  'border-surface-200 dark:border-surface-700':
-                    value > activeStep,
-                },
-              ]">
+            <button
+              class="bg-transparent border-0 inline-flex flex-col gap-2"
+              v-bind="a11yAttrs.header"
+            >
+              <span
+                :class="[
+                  'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
+                  {
+                    'bg-primary text-primary-contrast border-primary':
+                      value <= activeStep,
+                    'border-surface-200 dark:border-surface-700':
+                      value > activeStep,
+                  },
+                ]"
+              >
                 <i class="pi pi-user" />
               </span>
             </button>
             <Divider />
           </div>
         </Step>
-        <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="2">
+        <Step
+          v-slot="{ activateCallback, value, a11yAttrs }"
+          asChild
+          :value="2"
+        >
           <div class="flex flex-row pl-2" v-bind="a11yAttrs.root">
-            <button class="bg-transparent border-0 inline-flex flex-col gap-2" v-bind="a11yAttrs.header">
-              <span :class="[
-                'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
-                {
-                  'bg-primary text-primary-contrast border-primary':
-                    value <= activeStep,
-                  'border-surface-200 dark:border-surface-700':
-                    value > activeStep,
-                },
-              ]">
+            <button
+              class="bg-transparent border-0 inline-flex flex-col gap-2"
+              v-bind="a11yAttrs.header"
+            >
+              <span
+                :class="[
+                  'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
+                  {
+                    'bg-primary text-primary-contrast border-primary':
+                      value <= activeStep,
+                    'border-surface-200 dark:border-surface-700':
+                      value > activeStep,
+                  },
+                ]"
+              >
                 <i class="pi pi-check-circle" />
               </span>
             </button>
@@ -40,43 +58,67 @@
         </Step>
       </StepList>
       <StepPanels>
-        <StepPanel v-slot="{ activateCallback }" :value="1" class="bg-transparent">
+        <StepPanel
+          v-slot="{ activateCallback }"
+          :value="1"
+          class="bg-transparent"
+        >
           <Card class="mb-4">
             <template #content>
               <div class="mt-4">
                 <div class="custom-font-h2 mb-1 theme text-lg text-center">
-                  {{ props.translations.guest_information || 'Guest Information' }}
+                  Guest Information
                 </div>
                 <p class="custom-font-h6 text-center">
-                  {{ props.translations.guest_names_match_id || 'Guest names must match the valid ID which will be used at check -in.' }}
+                  Guest names must match the valid ID which will be used at
+                  check-in.
                 </p>
 
                 <Accordion :value="[0]" multiple>
-                  <AccordionPanel v-for="(room_guest, roomIndex) in guestRooms" :value="roomIndex" :key="roomIndex">
-                    <AccordionHeader>{{ room_type.type }} {{ props.translations.room || 'Room' }}
-                      {{ roomIndex + 1 }}</AccordionHeader>
+                  <AccordionPanel
+                    v-for="(room_guest, roomIndex) in guestRooms"
+                    :value="roomIndex"
+                    :key="roomIndex"
+                  >
+                    <AccordionHeader
+                      >{{ room_type.type }} Room
+                      {{ roomIndex + 1 }}</AccordionHeader
+                    >
                     <AccordionContent>
-                      <div v-for="(guest, guestIndex) in room_guest" :key="guestIndex" class="mb-1">
+                      <div
+                        v-for="(guest, guestIndex) in room_guest"
+                        :key="guestIndex"
+                        class="mb-1"
+                      >
                         <template v-if="guestIndex === 0">
-                          <h6 class="mb-1">{{ props.translations.primary_guest || 'Primary Guest' }}</h6>
+                          <h6 class="mb-1">Primary Guest</h6>
                           <div class="my-2 flex gap-2">
                             <div class="w-100">
-                              <InputText v-model="guest_name" :id="'full_name' + guestIndex"
+                              <InputText
+                                v-model="guest_name"
+                                :id="'full_name' + guestIndex"
                                 @change="guest.full_name = guest_name"
-                                :placeholder="props.translations.full_name || 'Full Name'" @blur="
+                                placeholder="Full Name"
+                                @blur="
                                   validateField(
                                     roomIndex,
                                     guestIndex,
                                     'full_name'
                                   )
-                                  "></InputText>
-                              <Message v-if="
-                                getValidationError(
-                                  roomIndex,
-                                  guestIndex,
-                                  'full_name'
-                                )
-                              " size="small" severity="error" variant="simple">
+                                "
+                              ></InputText>
+                              <Message
+                                v-if="
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    'full_name'
+                                  )
+                                "
+                                size="small"
+                                severity="error"
+                                variant="simple"
+                              >
                                 {{
                                   getValidationError(
                                     roomIndex,
@@ -87,18 +129,27 @@
                               </Message>
                             </div>
                             <div class="w-100">
-                              <InputText v-model="guest_email" :id="'email' + guest_index"
-                                @change="guest.email = guest_email" :placeholder="props.translations.email || 'Email'"
+                              <InputText
+                                v-model="guest_email"
+                                :id="'email' + guest_index"
+                                @change="guest.email = guest_email"
+                                placeholder="Email"
                                 @blur="
                                   validateField(roomIndex, guestIndex, 'email')
-                                  " />
-                              <Message v-if="
-                                getValidationError(
-                                  roomIndex,
-                                  guestIndex,
-                                  'email'
-                                )
-                              " size="small" severity="error" variant="simple">
+                                "
+                              />
+                              <Message
+                                v-if="
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    'email'
+                                  )
+                                "
+                                size="small"
+                                severity="error"
+                                variant="simple"
+                              >
                                 {{
                                   getValidationError(
                                     roomIndex,
@@ -122,30 +173,48 @@
               <div>
                 <Accordion>
                   <AccordionPanel>
-                    <AccordionHeader>{{ props.translations.special_request || 'Special Request' }}</AccordionHeader>
+                    <AccordionHeader>Special Request </AccordionHeader>
                     <AccordionContent>
                       <div class="trend-check-item bg-grey rounded p-3">
                         <div>
-                          {{ props.translations.bed_setup_preference || 'Which bed setup would you prefer?' }}
-                        </div>
-                        <div class="row">
-                          <div class="col-md-6">
-                            <input v-model="special_request_option.bed" value="large" name="bed" type="radio" />
-                            <label>{{ props.translations.large_bed || "I'd like a large bed" }}</label>
-                          </div>
-                          <div class="col-md-6">
-                            <input v-model="special_request_option.bed" value="twin" name="bed" type="radio" />
-                            <label>{{ props.translations.twin_beds || "I'd like twin beds" }}</label>
+                          <p class="font-semibold">
+                            Which bed setup would you prefer?
+                          </p>
+                          <div class="row">
+                            <div class="col-md-6">
+                              <input
+                                v-model="special_request_option.bed"
+                                value="large"
+                                name="bed"
+                                type="radio"
+                              />
+                              <label>I'd like a large bed</label>
+                            </div>
+                            <div class="col-md-6">
+                              <input
+                                v-model="special_request_option.bed"
+                                value="twin"
+                                name="bed"
+                                type="radio"
+                              />
+                              <label>I'd like twin beds</label>
+                            </div>
                           </div>
                         </div>
                       </div>
                       <div class="mt-4">
-                        <Textarea id="over_label" class="w-100" v-model="special_request" rows="5" cols="30"
+                        <Textarea
+                          id="over_label"
+                          class="w-100"
+                          v-model="special_request"
+                          rows="5"
+                          cols="30"
                           style="resize: none"
-                          :placeholder="props.translations.special_request_placeholder || 'Please enter any special requests or preferences here'" />
+                          placeholder="Please enter any special requests or preferences here"
+                        />
                       </div>
                       <div class="mt-2">
-                        {{ props.translations.special_request_note || 'Note: We will try to negotiate with hotel for all special requests.' }}
+                        Note: We will try to negotiate with hotel for all special requests.
                       </div>
                     </AccordionContent>
                   </AccordionPanel>
@@ -154,16 +223,28 @@
             </template>
           </Card>
           <div class="flex justify-content-end flex-wrap mt-3">
-            <Button :label="props.translations.next || 'Next'" icon="pi pi-arrow-right" iconPos="right"
-              @click="saveCustomerInformation()" />
+            <Button
+              label="Next"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              @click="saveCustomerInformation()"
+            />
           </div>
         </StepPanel>
-        <StepPanel v-slot="{ activateCallback }" :value="2" class="bg-transparent">
+        <StepPanel
+          v-slot="{ activateCallback }"
+          :value="2"
+          class="bg-transparent"
+        >
           <div class="p-4">
             <slot name="payment-option"></slot>
             <div class="flex justify-content-between flex-wrap mt-3">
-              <Button :label="props.translations.back || 'Back'" severity="secondary" icon="pi pi-arrow-left"
-                @click="activateCallback(1)" />
+              <Button
+                label="Back"
+                severity="secondary"
+                icon="pi pi-arrow-left"
+                @click="activateCallback(1)"
+              />
               <!--                            <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="nextStep(2)"/>-->
             </div>
           </div>
@@ -184,7 +265,6 @@ import {
 import { useToast } from "primevue/usetoast";
 import { loadStripe } from "@stripe/stripe-js";
 import axios from "axios";
-// import useState from './store/useState.js';
 
 const toast = useToast();
 const props = defineProps({
@@ -225,10 +305,6 @@ const props = defineProps({
     required: true,
   },
   auth: { required: true, type: Object },
-  translations: {
-    type: Object,
-    default: () => ({}),
-  },
 });
 
 const activeStep = ref(1);
@@ -346,7 +422,7 @@ const nextStep = (step) => {
     toast.add({
       severity: "error",
       summary: "Error",
-      detail: props.translations.select_payment_method || "Please select payment method!",
+      detail: "Please select payment method!",
       life: 3000,
     });
     return;
@@ -359,12 +435,12 @@ const saveCustomerInformation = async () => {
     await axios
       .post("/api/hotels/customer-information", {
         transaction_id: props.transaction.id,
-        room_guests: [
-          {
-            "full_name": props.auth.name,
-            "email": props.auth.email,
-            "type": "adult"
-          },
+        room_guests:  [
+            {
+                "full_name": props.auth.name,
+                "email": props.auth.email,
+                "type": "adult"
+            },
         ],
         special_request: special_request.value,
         special_request_option: special_request_option.value,
@@ -374,7 +450,7 @@ const saveCustomerInformation = async () => {
         toast.add({
           severity: "success",
           summary: "Success",
-          detail: props.translations.customer_info_saved || "Customer information saved successfully!",
+          detail: "Customer information saved successfully!",
           life: 3000,
         });
         nextStep(2);
@@ -383,7 +459,7 @@ const saveCustomerInformation = async () => {
     // Handle errors from the API
     if (error.response) {
       const { status, data } = error.response;
-
+      
       if (status === 400) {
         // Handle timezone validation error (check-in time has passed)
         toast.add({
@@ -392,18 +468,18 @@ const saveCustomerInformation = async () => {
           detail: data.message || "This booking is no longer valid as the check-in time has passed. Please make a new booking.",
           life: 5000,
         });
-
+        
         // Optionally redirect to booking page or refresh
         setTimeout(() => {
           window.location.href = "/hotels";
         }, 3000);
-
+        
       } else if (status === 404) {
         // Handle transaction not found error
         toast.add({
           severity: "error",
           summary: "Transaction Not Found",
-          detail: data.message || props.translations.transaction_not_found || "Transaction not found. Please try again.",
+          detail: data.message || "Transaction not found. Please try again.",
           life: 3000,
         });
       } else {
@@ -411,7 +487,7 @@ const saveCustomerInformation = async () => {
         toast.add({
           severity: "error",
           summary: "Error",
-          detail: data.message || props.translations.booking_error || "An error occurred while saving customer information. Please try again.",
+          detail: data.message || "An error occurred while saving customer information. Please try again.",
           life: 3000,
         });
       }
@@ -420,7 +496,7 @@ const saveCustomerInformation = async () => {
       toast.add({
         severity: "error",
         summary: "Network Error",
-        detail: props.translations.network_error || "Unable to connect to the server. Please check your internet connection and try again.",
+        detail: "Unable to connect to the server. Please check your internet connection and try again.",
         life: 3000,
       });
     }
@@ -432,7 +508,7 @@ const processBooking = async () => {
       toast.add({
         severity: "error",
         summary: "Error",
-        detail: props.translations.terms_conditions_agree_error || "Please agree to the Terms and Conditions!",
+        detail: "Please agree to the Terms and Conditions!",
         life: 3000,
       });
       return;
@@ -455,7 +531,7 @@ const processBooking = async () => {
       toast.add({
         severity: "success",
         summary: "Success",
-        detail: props.translations.book_success || "Book Successfully!",
+        detail: "Book Successfully!",
         life: 3000,
       });
       window.location.href = "/membership/my-account#bookings";
@@ -472,25 +548,25 @@ const processBooking = async () => {
     }
   } catch (error) {
     console.error("Error during checkout:", error.message);
-
+    
     // Handle API errors
     if (error.response) {
       const { status, data } = error.response;
-
+      
       if (status === 400 && data.message && data.message.includes("check-in time")) {
         // Handle timezone validation error during booking process
         toast.add({
           severity: "error",
           summary: "Booking No Longer Valid",
-          detail: data.message || props.translations.booking_no_longer_valid || "This booking is no longer valid as the check-in time has passed. Please make a new booking.",
+          detail: data.message || "This booking is no longer valid as the check-in time has passed. Please make a new booking.",
           life: 5000,
         });
-
+        
         // Redirect to hotels page after showing error
         setTimeout(() => {
           window.location.href = "/hotels";
         }, 3000);
-
+        
       } else {
         // Handle other API errors
         toast.add({
@@ -572,7 +648,7 @@ function validateField(roomIndex, guestIndex, field) {
         roomIndex,
         guestIndex,
         field,
-        props.translations.full_name_required || "Full Name is required."
+        "Full Name is required."
       );
     } else {
       clearValidationError(roomIndex, guestIndex, field);
@@ -583,7 +659,7 @@ function validateField(roomIndex, guestIndex, field) {
         roomIndex,
         guestIndex,
         field,
-        props.translations.valid_email_required || "A valid email is required."
+        "A valid email is required."
       );
     } else {
       clearValidationError(roomIndex, guestIndex, field);
