@@ -260,19 +260,22 @@
                                                         <button class="btn btn-sm btn-outline-success ms-2"
                                                             wire:click="openGivePointsModal({{ $blog->id }})"
                                                             title="Give points to this post">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            <i class="fa fa-gift me-1"></i>
+                                                            {{ $masaya->translate('Give Points', 'community') }}
                                                         </button>
                                                     @else
                                                         <button class="btn btn-sm btn-outline-secondary ms-2"
                                                             data-bs-toggle="modal" data-bs-target="#loginModal"
                                                             title="Login to give points">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            <i class="fa fa-gift me-1"></i>
+                                                            {{ $masaya->translate('Give Points', 'community') }}
                                                         </button>
                                                     @endif
                                                 </div>
 
                                                 <div class="author-info mt-2">
-                                                    <span>By {{ $blog->user->name ?? 'User' }}</span>
+                                                    <span>By
+                                                        {{ $masaya->translate($blog->user->name ?? 'User', 'community') }}</span>
                                                 </div>
                                             </div>
                                         </div>
