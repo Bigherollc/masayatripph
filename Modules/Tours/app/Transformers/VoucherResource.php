@@ -63,8 +63,8 @@ class VoucherResource extends JsonResource
         $masayaServices = new MasayaServices;
         $convertedPrice = $masayaServices->convertValue($basePrice, $currency);
         return [
-            'name'        => $this->voucherName,
-            'description' => $this->description,
+            'name' => app(MasayaServices::class)->translate($this->voucherName, ''),
+            'description' =>  app(MasayaServices::class)->translate($this->description, ''),
             'quantity'    => $this->quantity,
             'pax'         => $this->noOfPax,
 
