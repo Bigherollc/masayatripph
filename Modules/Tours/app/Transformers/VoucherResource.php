@@ -15,8 +15,8 @@ class VoucherResource extends JsonResource
     public function toArrayOld(Request $request): array
     {
         return [
-            'name' => app(MasayaServices::class)->translate($this->voucherName, ''),
-            'description' =>  app(MasayaServices::class)->translate($this->description, ''),
+            'name' => $this->voucherName,
+            'description' => $this->description,
             'quantity' => $this->quantity,
             'pax' => $this->noOfPax,
             //'price' => (new MasayaServices)->convert($this->price)->format(),
@@ -63,8 +63,8 @@ class VoucherResource extends JsonResource
         $masayaServices = new MasayaServices;
         $convertedPrice = $masayaServices->convertValue($basePrice, $currency);
         return [
-            'name' => app(MasayaServices::class)->translate($this->voucherName, ''),
-            'description' =>  app(MasayaServices::class)->translate($this->description, ''),
+            'name'        => $this->voucherName,
+            'description' => $this->description,
             'quantity'    => $this->quantity,
             'pax'         => $this->noOfPax,
 
