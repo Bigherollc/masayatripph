@@ -1,3 +1,4 @@
+@inject('masaya', 'App\Services\MasayaServices')
 <div>
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @if (session()->has('success'))
