@@ -16,8 +16,7 @@
         <div class="alert  text-center" role="alert">
           <i class="pi pi-info-circle me-2"></i>
           {{ props.translations.no_hotels_found_criteria || 'No hotels found matching your criteria.' }}
-          <span v-if="featuredHotels && featuredHotels.length > 0">{{ props.translations.featured_hotels_intro || 'Here
-            are some featured hotels you might like:' }}</span>
+          <span v-if="featuredHotels && featuredHotels.length > 0">{{ props.translations.featured_hotels_intro || 'Here are some featured hotels you might like:' }}</span>
         </div>
       </div>
 
@@ -31,7 +30,7 @@
     </template>
   </div>
 
-  <Pagination :translations="props.translations" />
+  <Pagination />
 </template>
 <script setup>
 import Pagination from './Pagination.vue';

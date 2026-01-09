@@ -29,8 +29,8 @@
     @php
         $translations = array_merge(
             config('dining.dining_translations')
-                ? array_map(function ($key) use ($masaya) {
-                    return $masaya->translateVue($key);
+                ? array_map(function ($key) {
+                    return __($key);
                 }, config('dining.dining_translations'))
                 : [],
             [
@@ -38,33 +38,6 @@
                 'non_cancelation' => $masaya->translateVue('Non-cancelation'),
                 'non_cancelation_policy' => $masaya->translateVue(
                     'Vouchers are non-cancellable and non-refundable. Please ensure that all details are correct before completing your purchase.',
-                ),
-                'payment_options' => $masaya->translateVue('Payment Options'),
-                'apply_coupon' => $masaya->translateVue('Apply Coupon'),
-                'select_coupon' => $masaya->translateVue('Select coupon'),
-                'total' => $masaya->translateVue('Total'),
-                'discount' => $masaya->translateVue('Discount'),
-                'membership_discount' => $masaya->translateVue('Membership Discount'),
-                'grand_total' => $masaya->translateVue('Grand Total'),
-                'by_proceeding_agreement' => $masaya->translateVue(
-                    "By proceeding with this booking, I agree to Masaya's",
-                ),
-                'terms_of_use' => $masaya->translateVue('Terms of Use'),
-                'and' => $masaya->translateVue('and'),
-                'privacy_policy' => $masaya->translateVue('Privacy Policy'),
-                'pay' => $masaya->translateVue('Pay'),
-                'masaya_points' => $masaya->translateVue('Masaya Points'),
-                'are_you_sure_pay_masaya' => $masaya->translateVue(
-                    'Are you sure you want to pay this using masaya points?',
-                ),
-                'confirmation' => $masaya->translateVue('Confirmation'),
-                'yes' => $masaya->translateVue('Yes'),
-                'no' => $masaya->translateVue('No'),
-                'confirmed' => $masaya->translateVue('Confirmed'),
-                'you_have_been_confirmed' => $masaya->translateVue('You have been confirmed'),
-                'oops' => $masaya->translateVue('Oops'),
-                'something_went_wrong' => $masaya->translateVue(
-                    'Something went wrong. Please check if you have enough points.',
                 ),
             ],
         );
@@ -89,7 +62,6 @@
                                         :merchant-order-id="{{ json_encode(now()) }}"
                                         :transaction-id="{{ json_encode($trans->id) }}"
                                         :payment-methods="{{ json_encode($payment_methods) }}"
-                                        :translations="{{ json_encode($translations) }}"
                                         :membership-discount={{ $membershipDiscount }} booking-type="dining" />
                                 </div>
                             </template>

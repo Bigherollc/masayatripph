@@ -1,5 +1,4 @@
 @extends('masayapoints::layouts.master')
-@inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Dining')
 @section('customPageCSS')
     <style>
@@ -465,21 +464,21 @@
             :translations="{{ json_encode(
                 array_merge(
                     config('dining.dining_translations')
-                        ? array_map(function ($key) use ($masaya) {
-                            return $masaya->translateVue($key);
+                        ? array_map(function ($key) {
+                            return __($key);
                         }, config('dining.dining_translations'))
                         : [],
                     [
                         // City translations (Keep these if dynamic or not in config)
-                        'singapore' => $masaya->translateVue('Singapore'),
-                        'hong_kong' => $masaya->translateVue('Hong Kong'),
-                        'kuala_lumpur' => $masaya->translateVue('Kuala Lumpur'),
-                        'bangkok' => $masaya->translateVue('Bangkok'),
-                        'manila' => $masaya->translateVue('Manila'),
-                        'cebu' => $masaya->translateVue('Cebu'),
-                        'davao' => $masaya->translateVue('Davao'),
-                        'baguio' => $masaya->translateVue('Baguio'),
-                        'pattaya' => $masaya->translateVue('Pattaya'),
+                        'singapore' => __('messages.singapore'),
+                        'hong_kong' => __('messages.hong_kong'),
+                        'kuala_lumpur' => __('messages.kuala_lumpur'),
+                        'bangkok' => __('messages.bangkok'),
+                        'manila' => __('messages.manila'),
+                        'cebu' => __('messages.cebu'),
+                        'davao' => __('messages.davao'),
+                        'baguio' => __('messages.baguio'),
+                        'pattaya' => __('messages.pattaya'),
                     ],
                 ),
             ) }}" />

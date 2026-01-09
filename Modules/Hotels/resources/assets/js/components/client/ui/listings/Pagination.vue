@@ -3,15 +3,13 @@
 		<nav aria-label="Page navigation">
 			<ul class="pagination pagination-lg">
 				<li class="page-item" :class="{ 'disabled': !hotels.prev_page_url }">
-					<button class="page-link" @click="searchHotels(hasFilters, hotels.current_page - 1)"
-						:disabled="!hotels.prev_page_url">
-						{{ translations.previous || (translations.back || 'Previous') }}
+					<button class="page-link" @click="searchHotels(hasFilters, hotels.current_page - 1)" :disabled="!hotels.prev_page_url">
+						Previous
 					</button>
 				</li>
 				<li class="page-item" :class="{ 'disabled': !hotels.next_page_url }">
-					<button class="page-link" @click="searchHotels(hasFilters, hotels.current_page + 1)"
-						:disabled="!hotels.next_page_url">
-						{{ translations.next || 'Next' }}
+					<button class="page-link" @click="searchHotels(hasFilters, hotels.current_page + 1)" :disabled="!hotels.next_page_url">
+						Next
 					</button>
 				</li>
 			</ul>
@@ -20,19 +18,11 @@
 </template>
 
 <script setup>
-import useState from '../../../../store/useState';
-import { defineProps } from 'vue';
+	import useState from '../../../../store/useState';
 
-const props = defineProps({
-	translations: {
-		type: Object,
-		default: () => ({})
-	}
-});
-
-const {
-	hotels,
-	hasFilters,
-	searchHotels,
-} = useState();
+	const {
+		hotels,
+    hasFilters,
+		searchHotels,
+  } = useState();
 </script>

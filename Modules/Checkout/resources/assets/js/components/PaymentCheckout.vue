@@ -27,7 +27,6 @@ const props = defineProps({
   masayaPurchaseRatio: { required: true, default: 1.35 },
   membershipDiscount: { default: 0 },
   bookingType: { default: 'hotel', type: String }, // 'hotel', 'tour', 'dining', or 'all'
-  translations: { default: () => ({}), type: Object },
 });
 
 const coupon = ref();
@@ -42,7 +41,7 @@ const paymentGatewayOptions = ref();
 const activePaymentGateways = () => {
   let activePaymentMethods = props.paymentMethods;
   if (typeof activePaymentMethods === 'string') {
-    activePaymentMethods = activePaymentMethods.split(",");
+      activePaymentMethods = activePaymentMethods.split(",");
   }
 
   paymentGatewayOptions.value = activePaymentMethods.map((item) => {
@@ -50,7 +49,7 @@ const activePaymentGateways = () => {
       return { label: "Masaya Point", value: "masaya_point" };
     }
     if (item === "E-Payment" || item === "Airwallex") {
-      return { label: "E-Payment", value: "airwallex" };
+        return { label: "E-Payment", value: "airwallex" };
     }
     return {
       label: item,
@@ -104,12 +103,12 @@ const makePaymentIntent = async () => {
       "Error creating payment intent:",
       error.response?.data || error.message
     );
-    toast.add({
-      severity: "error",
-      summary: "Oops",
-      detail: error.response?.data?.message || "Something went wrong. Please check your internet connection.",
-      life: 3000,
-    });
+     toast.add({
+        severity: "error",
+        summary: "Oops",
+        detail: error.response?.data?.message || "Something went wrong. Please check your internet connection.",
+        life: 3000,
+      });
   }
 };
 const updatePaymentIntent = async (val) => {
@@ -175,16 +174,16 @@ const attachIntentIdToTransaction = async (trans_id, intent_id) => {
 const payWithMasaya = () => {
   loading.value = true;
   confirm.require({
-    message: props.translations.are_you_sure_pay_masaya || "Are you sure you want to pay this using masaya points?",
-    header: props.translations.confirmation || "Confirmation",
+    message: "Are you sure you want to pay this using masaya points?",
+    header: "Confirmation",
     icon: "pi pi-exclamation-triangle",
     rejectProps: {
-      label: props.translations.no || "No",
+      label: "No",
       severity: "secondary",
       outlined: true,
     },
     acceptProps: {
-      label: props.translations.yes || "Yes",
+      label: "Yes",
     },
     accept: () => {
       axios
@@ -194,8 +193,8 @@ const payWithMasaya = () => {
         .then((res) => {
           toast.add({
             severity: "success",
-            summary: props.translations.confirmed || "Confirmed",
-            detail: props.translations.you_have_been_confirmed || "You have been confirmed",
+            summary: "Confirmed",
+            detail: "You have been confirmed",
             life: 3000,
           });
           setTimeout(function () {
@@ -210,8 +209,8 @@ const payWithMasaya = () => {
         .catch((err) => {
           toast.add({
             severity: "error",
-            summary: props.translations.oops || "Oops",
-            detail: err.response?.data?.message || (props.translations.something_went_wrong || "Something went wrong. Please check if you have enough points."),
+            summary: "Oops",
+            detail: err.response?.data?.message || "Something went wrong. Please check if you have enough points.",
             life: 3000,
           });
         })
@@ -229,11 +228,11 @@ const loadDropInElement = async (data) => {
   try {
     console.log('[PaymentCheckout] Loading Airwallex drop-in with mode:', data.mode);
     const airwallex = await loadAirwallexSDK(data.mode ?? "demo");
-
+    
     if (!airwallex) {
       throw new Error('Airwallex SDK failed to load');
     }
-
+    
     console.log('[PaymentCheckout] SDK loaded, creating drop-in element');
     const dropInInstance = await airwallex.createElement("dropIn", {
       intent_id: data.intent_id,
@@ -260,13 +259,13 @@ const loadDropInElement = async (data) => {
 const discountedMasayaAmount = computed(() => {
   const discountDecimal = parseFloat(props.membershipDiscount) / 100;
   let discounted = parseFloat(props.masayaAmount);
-
+  
   // Apply membership discount
   if (discountDecimal > 0) {
     const discountPoints = discountDecimal * discounted;
     discounted = discounted - discountPoints;
   }
-
+  
   // Apply coupon discount
   if (coupon.value) {
     let val = coupon.value;
@@ -361,12 +360,16 @@ const accounting = (amount) => {
     <div>
       <Card>
         <template #title>
-          <p>{{ translations.payment_options || 'Payment Options' }}</p>
+          <p>Payment Options</p>
         </template>
         <template #content>
           <template v-for="option in paymentGatewayOptions" :key="option.value">
             <div class="flex items-center gap-2 py-2">
-              <RadioButton v-model="paymentOption" name="option" :value="option.value" />
+              <RadioButton
+                v-model="paymentOption"
+                name="option"
+                :value="option.value"
+              />
               <label>{{ option.label }}</label>
             </div>
           </template>
@@ -374,24 +377,34 @@ const accounting = (amount) => {
       </Card>
       <Card v-show="paymentOption !== 'masaya_point'" class="mt-4">
         <template #title>
-          <p>{{ translations.apply_coupon || 'Apply Coupon' }}</p>
+          <p>Apply Coupon</p>
         </template>
         <template #content>
-          <Select :placeholder="translations.select_coupon || 'Select coupon'" :options="coupons" v-model="coupon"
-            class="w-full z-5" option-label="name">
+          <Select
+            placeholder="Select coupon"
+            :options="coupons"
+            v-model="coupon"
+            class="w-full z-5"
+            option-label="name"
+          >
             <template #option="slotProps">
               <div class="flex items-center">
-                <img style="width: 150px; height: 80px; object-fit: cover" :src="slotProps.option.remote_image_url"
-                  alt="coupon" />
+                <img
+                  style="width: 150px; height: 80px; object-fit: cover"
+                  :src="slotProps.option.remote_image_url"
+                  alt="coupon"
+                />
                 <div class="ml-2">
                   <p>{{ slotProps.option.name }}</p>
-                  <p style="
+                  <p
+                    style="
                       font-size: 11pt;
                       white-space: nowrap;
                       overflow: hidden;
                       text-overflow: ellipsis;
                       max-width: 200px;
-                    ">
+                    "
+                  >
                     {{ slotProps.option.description }}
                   </p>
                 </div>
@@ -404,12 +417,12 @@ const accounting = (amount) => {
         <template #content>
           <div>
             <div class="flex justify-content-between">
-              <p>{{ translations.total || 'Total' }}</p>
+              <p>Total</p>
               <p>{{ accounting(parseFloat(amount).toFixed(2)) }}</p>
             </div>
             <div class="flex justify-content-between">
               <p>
-                {{ translations.discount || 'Discount' }}
+                Discount
                 {{
                   coupon?.type === "percentage"
                     ? "(" + parseFloat(coupon?.value).toFixed() + "%)"
@@ -421,23 +434,23 @@ const accounting = (amount) => {
               </p>
             </div>
             <div class="flex justify-content-between" v-if="paymentOption !== 'masaya_point'">
-              <p>
-                {{ translations.membership_discount || 'Membership Discount' }}
+            <p>
+                Membership Discount
                 {{ `(${props.membershipDiscount}%)` }}
-              </p>
-              <p>
+            </p>
+            <p>
                 {{ accounting(parseFloat(membershipDiscountAmount).toFixed(2)) }}
-              </p>
+            </p>
             </div>
             <hr />
             <div class="flex justify-content-between">
-              <p class="font-bold text-lg">{{ translations.grand_total || 'Grand Total' }}</p>
+              <p class="font-bold text-lg">Grand Total</p>
               <p class="font-bold text-lg" v-if="paymentOption !== 'masaya_point'">
                 {{
                   accounting(
                     Number(parseFloat(amount).toFixed(2)) -
-                    (Number(parseFloat(discount).toFixed(2)) +
-                      Number(parseFloat(membershipDiscountAmount).toFixed(2)))
+                      (Number(parseFloat(discount).toFixed(2)) +
+                        Number(parseFloat(membershipDiscountAmount).toFixed(2)))
                   )
                 }}
               </p>
@@ -466,10 +479,9 @@ const accounting = (amount) => {
               <!--                        </div>-->
               <div class="mt-4">
                 <p>
-                  {{ translations.by_proceeding_agreement || "By proceeding with this booking, I agree to Masaya's" }}
-                  <a href="" class="tw-text-primary-500">{{ translations.terms_of_use || 'Terms of Use' }}</a> {{
-                    translations.and || 'and' }}
-                  <a href="" class="tw-text-primary-500">{{ translations.privacy_policy || 'Privacy Policy' }}</a>.
+                  By proceeding with this booking, I agree to Masaya's
+                  <a href="" class="tw-text-primary-500">Terms of Use</a> and
+                  <a href="" class="tw-text-primary-500">Privacy Policy</a>.
                 </p>
               </div>
             </div>
@@ -478,22 +490,32 @@ const accounting = (amount) => {
       </div>
 
       <!-- Masaya Point Payment Section -->
-      <div v-if="
-        paymentOption === 'masaya_point' || paymentOption === 'masaya_points'
-      ">
+      <div
+        v-if="
+          paymentOption === 'masaya_point' || paymentOption === 'masaya_points'
+        "
+      >
         <Card class="mt-4">
           <template #content>
-            <Button :disabled="loading" class="w-full"
-              :label="(translations.pay || 'Pay') + ` ${discountedMasayaAmount} ` + (translations.masaya_points || 'Masaya Points')"
-              @click="payWithMasaya" />
+            <Button
+              :disabled="loading"
+              class="w-full"
+              :label="`Pay ${discountedMasayaAmount} Masaya Points`"
+              @click="payWithMasaya"
+            />
           </template>
         </Card>
       </div>
       <div v-if="paymentOption === 'stripe'">
         <Card class="mt-4">
           <template #content>
-            <StripeCheckout :payment-method="paymentOption" :transaction-id="transactionId" :amount="amount - discount"
-              :currency="currency" :user-coupons="userCoupons" />
+            <StripeCheckout
+              :payment-method="paymentOption"
+              :transaction-id="transactionId"
+              :amount="amount - discount"
+              :currency="currency"
+              :user-coupons="userCoupons"
+            />
           </template>
         </Card>
       </div>
@@ -501,4 +523,5 @@ const accounting = (amount) => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+</style>
