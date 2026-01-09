@@ -322,11 +322,11 @@ class RestaurantController extends Controller
         $restaurant->menu->transform(function ($menu) {
             return [
                 'id' => $menu->id,
-                'name' => $menu->name,
+                'name' => (new \App\Services\MasayaServices)->translate($menu->name, ''),
                 'price' => $menu->price,
                 'image' => $menu->image,
                 'capacity' => $menu->capacity,
-                'description' => $menu->description,
+                'description' => (new \App\Services\MasayaServices)->translate($menu->description, ''),
                 'categories' => $menu->categories->pluck('name')->toArray(),
             ];
         });
