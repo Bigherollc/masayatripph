@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('menu', function (Blueprint $table) {
+        Schema::table('restaurant_menu', function (Blueprint $table) {
             $table->integer('quantity')->default(1);
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('menu', function (Blueprint $table) {
+        Schema::table('restaurant_menu', function (Blueprint $table) {
             $table->dropColumn('quantity');
         });
     }
