@@ -151,11 +151,14 @@ class RestaurantController extends Controller
         // Transform vouchers for each restaurant
         $restaurants->getCollection()->transform(function ($restaurant) {
             $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                // Translate the name
+                $voucher->name = (new \App\Services\MasayaServices)->translate($voucher->name, '');
+
                 return [
                     "discount_type" => $voucher->discount_type,
                     "discount_value" => $voucher->discount_value,
+                    "name" => $voucher->name,
                 ];
-                $voucher->name = (new \App\Services\MasayaServices)->translate($voucher->name, '');
             }));
             return $restaurant;
         });
