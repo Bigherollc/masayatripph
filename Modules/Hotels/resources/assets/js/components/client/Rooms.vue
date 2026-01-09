@@ -1,16 +1,18 @@
 <template>
     <Toast />
     <div>
-        <div class="custom-font-h2 theme1 text-center">What we offer</div>
-        <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
+        <div class="custom-font-h2 theme1 text-center">{{ translations.what_we_offer || 'What we offer' }}</div>
+        <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} {{ translations.rooms || 'Rooms' }}</div>
         <div class="row mt-6">
             <div class="col">
-                <h4>Choose your room</h4>
+                <h4>{{ translations.choose_your_room || 'Choose your room' }}</h4>
             </div>
         </div>
         <div class="row mb-4">
             <div class="col-md-6 position-relative" v-click-away="hideDatePicker">
-                <button type="button" id="dates" class="btn custom-btn w-100 h-100 d-flex justify-content-around align-content-center flex-wrap" @click="toggleDatePicker" :disabled="loadingSearchHotels">
+                <button type="button" id="dates"
+                    class="btn custom-btn w-100 h-100 d-flex justify-content-around align-content-center flex-wrap"
+                    @click="toggleDatePicker" :disabled="loadingSearchHotels">
                     <div class="flex align-content-center flex-wrap gap-2">
                         <div class="flex align-items-center justify-content-center">
                             <i class="pi pi-calendar"></i>
@@ -30,180 +32,93 @@
                     </div>
                 </button>
 
-                <DatePicker
-                    v-if="showDatePicker"
-                    inline
-                    class="w-100"
-                    v-model="dates"
-                    :minDate="minDate"
-                    :numberOfMonths="2"
-                    selectionMode="range"
-                    dateFormat="dd M yy"
-                    @date-select="onDateSelect"
-                    :manualInput="false"
-                    style="position: absolute!important; z-index: 9999!important;"
-                />
+                <DatePicker v-if="showDatePicker" inline class="w-100" v-model="dates" :minDate="minDate"
+                    :numberOfMonths="2" selectionMode="range" dateFormat="dd M yy" @date-select="onDateSelect"
+                    :manualInput="false" style="position: absolute!important; z-index: 9999!important;" />
             </div>
             <div class="col-lg-5 col-sm-12">
-                <button
-                    @click="handleClickShowOccupancy"
-                    type="button"
-                    class="btn custom-btn w-100 h-100"
-                    :disabled="loadingSearchHotels"
-                >
-                    <span id="adults-value">{{ adults }} adults</span> ,
-                    <span id="children-value">{{ childrens }}</span> children
+                <button @click="handleClickShowOccupancy" type="button" class="btn custom-btn w-100 h-100"
+                    :disabled="loadingSearchHotels">
+                    <span id="adults-value">{{ adults }} {{ translations.adults || 'adults' }}</span> ,
+                    <span id="children-value">{{ childrens }}</span> {{ translations.children || 'children' }}
                 </button>
 
-                <div
-                    v-if="showOccupancy"
-                    style="min-width: 350px; z-index: 999999"
-                    class="position-absolute rounded bg-white shadow border animate__animated p-4 mt-1"
-                    tabindex="-1"
-                    @blur="handleOccupancyBlur"
-                    ref="occupancyRef"
-                >
+                <div v-if="showOccupancy" style="min-width: 350px; z-index: 999999"
+                    class="position-absolute rounded bg-white shadow border animate__animated p-4 mt-1" tabindex="-1"
+                    @blur="handleOccupancyBlur" ref="occupancyRef">
                     <div class="d-flex flex-column gap-3">
                         <!-- Rooms Input -->
-                        <div
-                            class="d-flex justify-content-between align-items-center"
-                            style="height: 40px"
-                        >
+                        <div class="d-flex justify-content-between align-items-center" style="height: 40px">
                             <div style="margin-right: 12px">
-                                <p class="text-black m-0 fw-medium">Rooms</p>
+                                <p class="text-black m-0 fw-medium">{{ translations.rooms || 'Rooms' }}</p>
                             </div>
-                            <div
-                                class="d-flex gap-3 justify-content-center align-items-center"
-                            >
-                                <Button
-                                    @click="handleRoomButtonClick('decrement')"
-                                    icon="fa-solid fa-minus"
-                                    :disabled="rooms === 1"
-                                    class="occupancy-button"
-                                    size="large"
-                                    raised
-                                />
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <Button @click="handleRoomButtonClick('decrement')" icon="fa-solid fa-minus"
+                                    :disabled="rooms === 1" class="occupancy-button" size="large" raised />
                                 <p class="occupancy-text">
                                     {{ rooms }}
                                 </p>
-                                <Button
-                                    @click="handleRoomButtonClick('increment')"
-                                    icon="fa-solid fa-plus"
-                                    class="occupancy-button"
-                                    size="large"
-                                    raised
-                                />
+                                <Button @click="handleRoomButtonClick('increment')" icon="fa-solid fa-plus"
+                                    class="occupancy-button" size="large" raised />
                             </div>
                         </div>
                         <!-- Adults Input -->
-                        <div
-                            class="d-flex justify-content-between align-items-center gap-2"
-                        >
+                        <div class="d-flex justify-content-between align-items-center gap-2">
                             <div style="margin-right: 12px">
-                                <p class="text-black m-0 fw-medium">Adults</p>
-                                <p style="font-size: 12px">Ages 18 or above</p>
+                                <p class="text-black m-0 fw-medium">{{ translations.adults || 'Adults' }}</p>
+                                <p style="font-size: 12px">{{ translations.ages_18_or_above || 'Ages 18 or above' }}</p>
                             </div>
-                            <div
-                                class="d-flex gap-3 justify-content-center align-items-center"
-                            >
-                                <Button
-                                    @click="handleAdultButtonClick('decrement')"
-                                    icon="fa-solid fa-minus"
-                                    :disabled="adults === 1"
-                                    class="occupancy-button"
-                                    size="large"
-                                    raised
-                                />
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <Button @click="handleAdultButtonClick('decrement')" icon="fa-solid fa-minus"
+                                    :disabled="adults === 1" class="occupancy-button" size="large" raised />
                                 <p class="occupancy-text">
                                     {{ adults }}
                                 </p>
-                                <Button
-                                    @click="handleAdultButtonClick('increment')"
-                                    icon="fa-solid fa-plus"
-                                    class="occupancy-button"
-                                    size="large"
-                                    raised
-                                />
+                                <Button @click="handleAdultButtonClick('increment')" icon="fa-solid fa-plus"
+                                    class="occupancy-button" size="large" raised />
                             </div>
                         </div>
                         <!-- Children Input -->
-                        <div
-                            class="d-flex justify-content-between align-items-center"
-                        >
+                        <div class="d-flex justify-content-between align-items-center">
                             <div class="me-2">
-                                <p class="text-black m-0 fw-medium">Children</p>
-                                <p style="font-size: 12px">Ages 0-17</p>
+                                <p class="text-black m-0 fw-medium">{{ translations.children || 'Children' }}</p>
+                                <p style="font-size: 12px">{{ translations.ages_0_17 || 'Ages 0-17' }}</p>
                             </div>
                             <div>
-                                <div
-                                    class="d-flex gap-3 justify-content-center align-items-center"
-                                >
-                                    <Button
-                                        @click="
+                                <div class="d-flex gap-3 justify-content-center align-items-center">
+                                    <Button @click="
                                         handleChildrenButtonClick('decrement')
-                                    "
-                                        icon="fa-solid fa-minus"
-                                        :disabled="childrens === 0"
-                                        class="occupancy-button"
-                                        size="large"
-                                        raised
-                                    />
+                                        " icon="fa-solid fa-minus" :disabled="childrens === 0" class="occupancy-button"
+                                        size="large" raised />
                                     <p class="occupancy-text">
                                         {{ childrens }}
                                     </p>
-                                    <Button
-                                        @click="
+                                    <Button @click="
                                         handleChildrenButtonClick('increment')
-                                    "
-                                        icon="fa-solid fa-plus"
-                                        class="occupancy-button"
-                                        size="large"
-                                        raised
-                                    />
+                                        " icon="fa-solid fa-plus" class="occupancy-button" size="large" raised />
                                 </div>
                             </div>
                         </div>
 
                         <!-- Exclusive Group Rates Checkbox -->
-                        <div
-                            v-if="rooms > 9"
-                            class="d-flex gap-2 justify-content-center"
-                        >
-                            <Checkbox
-                                v-model="groupRates"
-                                binary
-                                @change="toggleGroupRates"
-                            />
-                            <div>Exclusive Group Rates</div>
-                            <GroupRatesDialog
-                                ref="groupRatesRef"
-                                :destination="destination"
-                                :dates="formattedDateRange"
-                                :adults="adults"
-                                :childrens="childrens"
-                                :rooms="rooms"
-                                @close="groupRates = false"
-                            />
+                        <div v-if="rooms > 9" class="d-flex gap-2 justify-content-center">
+                            <Checkbox v-model="groupRates" binary @change="toggleGroupRates" />
+                            <div>{{ translations.exclusive_group_rates || 'Exclusive Group Rates' }}</div>
+                            <GroupRatesDialog ref="groupRatesRef" :destination="destination" :dates="formattedDateRange"
+                                :adults="adults" :childrens="childrens" :rooms="rooms" @close="groupRates = false" />
                         </div>
                     </div>
                 </div>
             </div>
             <div class="col-lg-1 col-sm-12">
-                <Button label="Search" @click="search"/>
+                <Button :label="translations.search || 'Search'" @click="search" />
             </div>
             <div class="col-12 mt-2">
-                <span
-                    class="bed-option"
-                    :class="!selectedRoomType ? 'selected' : ''"
-                    @click="toggleSelectedRoomType(null)"
-                >All rooms</span>
-                <span
-                    v-for="(type, key) in roomTypes"
-                    :key="key"
-                    class="bed-option"
+                <span class="bed-option" :class="!selectedRoomType ? 'selected' : ''"
+                    @click="toggleSelectedRoomType(null)">{{ translations.all_rooms || 'All rooms' }}</span>
+                <span v-for="(type, key) in roomTypes" :key="key" class="bed-option"
                     :class="selectedRoomType == type.value ? 'selected' : ''"
-                    @click="toggleSelectedRoomType(type.value)"
-                >{{ type.value }}</span>
+                    @click="toggleSelectedRoomType(type.value)">{{ type.value }}</span>
             </div>
         </div>
 
@@ -212,37 +127,27 @@
                 <div class="w-100 h-100 d-flex justify-content-center mt-5">
                     <div class="d-flex flex-column text-center align-items-center">
                         <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
-                        <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden">{{ translations.loading || 'Loading...' }}</span>
                         </div>
-                        <div class="fs-5 lh-1 theme my-3">Searching rooms, please wait ....</div>
+                        <div class="fs-5 lh-1 theme my-3">{{ translations.searching_rooms_wait || 'Searching rooms, please wait ....' }}</div>
                     </div>
                 </div>
             </div>
 
-            <Room v-else v-for="(room, key) in sortedRooms"
-                :key="key"
-                :hotel="hotel"
-                :room="room"
-                :translations="translations"
-                :startDate="formatDate(dates[0])"
-                :endDate="formatDate(dates[1])"
-                :adults="adults"
-                :childrens="childrens"
-                :rooms="rooms"
-                :currency="currency"
-                  v-model="processBooking"
-                :authenticated="authenticated"
-            />
+            <Room v-else v-for="(room, key) in sortedRooms" :key="key" :hotel="hotel" :room="room"
+                :translations="translations" :startDate="formatDate(dates[0])" :endDate="formatDate(dates[1])"
+                :adults="adults" :childrens="childrens" :rooms="rooms" :currency="currency" v-model="processBooking"
+                :authenticated="authenticated" />
         </div>
     </div>
 </template>
 
 
 <script setup>
-import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue"
 import GroupRatesDialog from "./dialogs/GroupRatesDialog.vue";
 import axios from "axios"
-import {debounce, isEmpty} from "lodash"
+import { debounce, isEmpty } from "lodash"
 import Room from './ui/Room.vue'
 
 const props = defineProps({
@@ -294,8 +199,8 @@ const mouseOveredDestination = ref({})
 const processBooking = ref(false)
 const destination = ref("")
 const dates = ref([
-  props.start_date ? new Date(props.start_date) : new Date(),
-  props.end_date ? new Date(props.end_date) : new Date(new Date().setDate(new Date().getDate() + 1)),
+    props.start_date ? new Date(props.start_date) : new Date(),
+    props.end_date ? new Date(props.end_date) : new Date(new Date().setDate(new Date().getDate() + 1)),
 ]);
 const minDate = ref(new Date())
 const adults = ref(props.total_adults ? Number(props.total_adults) : 2)
@@ -437,10 +342,10 @@ onBeforeUnmount(() => {
     window.removeEventListener('keydown', handleEscapeKey);
 });
 
-const fetchRooms = async () =>{
+const fetchRooms = async () => {
     try {
-        const response = await axios.get('/api/hotels/'+props.hotel.id+'/rooms');
-        console.log( response.data)
+        const response = await axios.get('/api/hotels/' + props.hotel.id + '/rooms');
+        console.log(response.data)
     } catch (error) {
         console.error('Error fetching hotels:', error);
     }
@@ -469,7 +374,7 @@ const formatDate = (date) => {
     if (!date) return null
     const newDate = new Date(date)
     newDate.setHours(0, 0, 0, 0) // Set time to 00:00:00 (midnight)
-    return newDate.toLocaleDateString("en-CA", {timeZone: "Asia/Manila"}) // Format as yyyy-mm-dd
+    return newDate.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }) // Format as yyyy-mm-dd
 }
 
 const formattedDateRange = computed(() => {
@@ -495,28 +400,28 @@ const hideDatePicker = () => {
 }
 
 const search = async () => {
-  if (!dates.value[0] || !dates.value[1]) return;
+    if (!dates.value[0] || !dates.value[1]) return;
 
-  loadingSearchHotels.value = true;
+    loadingSearchHotels.value = true;
 
-  try {
-    const response = await axios.get(`/api/hotels/details/${props.hotelId}`, {
-      params: {
-        destination: destination.value,
-        startDate: formatDate(dates.value[0]),
-        endDate: formatDate(dates.value[1]),
-        adults: adults.value,
-        children: childrens.value,
-        rooms: rooms.value,
-      },
-    });
+    try {
+        const response = await axios.get(`/api/hotels/details/${props.hotelId}`, {
+            params: {
+                destination: destination.value,
+                startDate: formatDate(dates.value[0]),
+                endDate: formatDate(dates.value[1]),
+                adults: adults.value,
+                children: childrens.value,
+                rooms: rooms.value,
+            },
+        });
 
-    hotelRooms.value = response.data.rooms;
-  } catch (error) {
-    console.error("Error fetching hotels:", error);
-  } finally {
-    loadingSearchHotels.value = false;
-  }
+        hotelRooms.value = response.data.rooms;
+    } catch (error) {
+        console.error("Error fetching hotels:", error);
+    } finally {
+        loadingSearchHotels.value = false;
+    }
 };
 
 const toggleGroupRates = (event) => {
@@ -560,33 +465,34 @@ const filteredHotels = computed(() => {
 </script>
 
 <style scoped>
-    .custom-btn {
-        font-size: 15px;
-        height: 48.5px !important;
-        font-weight: 300;
-        background-color: #fff;
-        border: 1px solid #f1f1f1;
-        border-radius: 10px;
-        padding: 12px 20px;
-        color: #777;
-    }
+.custom-btn {
+    font-size: 15px;
+    height: 48.5px !important;
+    font-weight: 300;
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #777;
+}
 
-    .bed-option {
-        align-items: center;
-        border: 2px solid;
-        border-radius: 50px;
-        display: inline-flex;
-        flex: 0 0 auto;
-        gap: 10px;
-        justify-content: center;
-        padding: 10px 16px;
-        position: relative;
-        margin: 5px 5px 0 0;
-        cursor: pointer;
-    }
+.bed-option {
+    align-items: center;
+    border: 2px solid;
+    border-radius: 50px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    justify-content: center;
+    padding: 10px 16px;
+    position: relative;
+    margin: 5px 5px 0 0;
+    cursor: pointer;
+}
 
-    .bed-option:hover, .selected {
-        border-color: #f614cd;
-        color: #f614cd;
-    }
+.bed-option:hover,
+.selected {
+    border-color: #f614cd;
+    color: #f614cd;
+}
 </style>

@@ -4,16 +4,14 @@
       <!-- Restaurant Image -->
       <a :href="`/dining/restaurant/${restaurant?.slug}`" class="text-decoration-none">
         <div class="position-relative" style="height: 200px;">
-          <div
-            class="w-100 h-100 bg-cover"
-            :style="{ 
-              backgroundImage: `url(${ encodeURI(restaurant?.restaurant_image || 'https://picsum.photos/id/42/300/200') })`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }"
-          ></div>
-          <div class="position-absolute top-0 start-0 w-100 h-100 bg-gradient-to-t" style="background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);"></div>
-          
+          <div class="w-100 h-100 bg-cover" :style="{
+            backgroundImage: `url(${encodeURI(restaurant?.restaurant_image || 'https://picsum.photos/id/42/300/200')})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }"></div>
+          <div class="position-absolute top-0 start-0 w-100 h-100 bg-gradient-to-t"
+            style="background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);"></div>
+
           <!-- Voucher Icon Overlay -->
           <div class="position-absolute top-0 end-0 m-2">
             <VoucherIcon v-for="(voucher, key) in sortedVouchers.slice(0, 1)" :key="key" :voucher="voucher" />
@@ -37,9 +35,11 @@
 
         <!-- Promo Text -->
         <div class="mt-auto">
-          <div v-if="maxDiscount > 0" class="d-flex align-items-center text-danger fw-semibold" style="font-size: 0.9rem; font-weight: 600 !important;">
-             <i class="pi pi-tag me-2" style="font-weight: 600 !important;"></i>
-             <span>Enjoy up to {{ maxDiscount }}% off</span>
+          <div v-if="maxDiscount > 0" class="d-flex align-items-center text-danger fw-semibold"
+            style="font-size: 0.9rem; font-weight: 600 !important;">
+            <i class="pi pi-tag me-2" style="font-weight: 600 !important;"></i>
+            <span>{{ (props.translations?.enjoy_up_to_off || 'Enjoy up to :discount% off').replace(':discount',
+              maxDiscount) }}</span>
           </div>
         </div>
       </div>
@@ -48,32 +48,32 @@
 </template>
 
 <script setup>
-  import { computed } from 'vue';
-  import VoucherIcon from './VoucherIcon.vue';
+import { computed } from 'vue';
+import VoucherIcon from './VoucherIcon.vue';
 
-  const props = defineProps({
-    restaurant: Object,
-    translations: Object,
-  });
+const props = defineProps({
+  restaurant: Object,
+  translations: Object,
+});
 
-  const sortedVouchers = computed(() => {
-    const vouchers = props.restaurant?.vouchers;
-    if (!vouchers) return [];
-    const list = Array.isArray(vouchers) ? [...vouchers] : Object.values(vouchers);
-    // Sort by discount_value descending
-    return list.sort((a, b) => (Number(b.discount_value) || 0) - (Number(a.discount_value) || 0));
-  });
+const sortedVouchers = computed(() => {
+  const vouchers = props.restaurant?.vouchers;
+  if (!vouchers) return [];
+  const list = Array.isArray(vouchers) ? [...vouchers] : Object.values(vouchers);
+  // Sort by discount_value descending
+  return list.sort((a, b) => (Number(b.discount_value) || 0) - (Number(a.discount_value) || 0));
+});
 
-  const maxDiscount = computed(() => {
-    const vouchers = props.restaurant?.vouchers;
-    if (!vouchers) return 0;
-    
-    const list = Array.isArray(vouchers) ? vouchers : Object.values(vouchers);
-    
-    const percentages = list
-      .filter(v => v.discount_type !== 'fixed' && v.discount_value)
-      .map(v => Number(v.discount_value));
-      
-    return percentages.length ? Math.max(...percentages) : 0;
-  });
+const maxDiscount = computed(() => {
+  const vouchers = props.restaurant?.vouchers;
+  if (!vouchers) return 0;
+
+  const list = Array.isArray(vouchers) ? vouchers : Object.values(vouchers);
+
+  const percentages = list
+    .filter(v => v.discount_type !== 'fixed' && v.discount_value)
+    .map(v => Number(v.discount_value));
+
+  return percentages.length ? Math.max(...percentages) : 0;
+});
 </script>

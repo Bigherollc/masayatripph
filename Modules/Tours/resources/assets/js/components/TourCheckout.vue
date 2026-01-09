@@ -1,90 +1,88 @@
 <template>
-  <div>
-    <Toast />
-      <Stepper v-model:value="activeStep" class="my-4">
-          <StepList>
-              <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
-                  <div class="flex flex-row flex-auto gap-2" v-bind="a11yAttrs.root">
-                      <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback" v-bind="a11yAttrs.header">
-                                    <span
-                                        :class="[
-                                            'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
-                                            { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
-                                        ]"
-                                    >
-                                        <i class="pi pi-user" />
-                                    </span>
-                      </button>
-                      <Divider />
-                  </div>
-              </Step>
-              <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="2">
-                  <div class="flex flex-row flex-auto gap-2 pl-2" v-bind="a11yAttrs.root">
-                      <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback" v-bind="a11yAttrs.header">
-                                    <span
-                                        :class="[
-                                            'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
-                                            { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
-                                        ]"
-                                    >
-                                        <i class="pi pi-money-bill" />
-                                    </span>
-                      </button>
-                      <Divider />
-                  </div>
-              </Step>
-          </StepList>
-          <StepPanels>
-              <StepPanel v-slot="{ activateCallback }" :value="1" class="bg-transparent">
-                  <div class="mt-4">
-                      <Card>
-                          <template #content>
-                              <div class="custom-font-h2 mb-1 theme  text-lg text-center">Guest Information </div>
-                              <p class="custom-font-h6 text-center">Guest names must match the valid ID which will be used at check-in.</p>
+    <div>
+        <Toast />
+        <Stepper v-model:value="activeStep" class="my-4">
+            <StepList>
+                <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
+                    <div class="flex flex-row flex-auto gap-2" v-bind="a11yAttrs.root">
+                        <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback"
+                            v-bind="a11yAttrs.header">
+                            <span :class="[
+                                'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
+                                { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
+                            ]">
+                                <i class="pi pi-user" />
+                            </span>
+                        </button>
+                        <Divider />
+                    </div>
+                </Step>
+                <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="2">
+                    <div class="flex flex-row flex-auto gap-2 pl-2" v-bind="a11yAttrs.root">
+                        <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback"
+                            v-bind="a11yAttrs.header">
+                            <span :class="[
+                                'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
+                                { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
+                            ]">
+                                <i class="pi pi-money-bill" />
+                            </span>
+                        </button>
+                        <Divider />
+                    </div>
+                </Step>
+            </StepList>
+            <StepPanels>
+                <StepPanel v-slot="{ activateCallback }" :value="1" class="bg-transparent">
+                    <div class="mt-4">
+                        <Card>
+                            <template #content>
+                                <div class="custom-font-h2 mb-1 theme  text-lg text-center">{{
+                                    translations.guest_information || 'Guest Information' }}</div> <p class="custom-font-h6 text-center">{{ translations.guest_names_match_id || 'Guest names must match the valid ID which will be used at check-in.' }}</p>
 
-                              <div v-for="(guest, guestIndex) in guestInfo" :key="guestIndex" class="mb-1">
-                                  <h6 class="mb-1">Guest {{ guestIndex + 1 }}</h6>
-                                  <div class="my-2 flex gap-2">
-                                      <div class="w-100">
-                                          <InputText v-model="guest.full_name"
-                                                     :id="'full_name' + guestIndex"
-                                                     placeholder="Full Name"
-                                                     :class="{ 'p-invalid': getValidationError(guestIndex, 'full_name') }"
-                                                     @blur="validateField(guestIndex, 'full_name')"
-                                          />
-                                          <Message  v-if="getValidationError(guestIndex, 'full_name')" size="small" severity="error" variant="simple"> {{ getValidationError(guestIndex, 'full_name') }}</Message>
-                                      </div>
-                                      <div class="w-100">
-                                          <InputText
-                                              v-model="guest.email"
-                                              :id="'email' + guestIndex"
-                                              placeholder="Email"
-                                              :class="{ 'p-invalid': getValidationError(guestIndex, 'email') }"
-                                              @blur="validateField(guestIndex, 'email')"
-                                          />
-                                          <Message  v-if="getValidationError(guestIndex, 'email')" size="small" severity="error" variant="simple"> {{ getValidationError(guestIndex, 'email') }}</Message>
-                                      </div>
-                                  </div>
-                              </div>
-                          </template>
-                      </Card>
-                  </div>
-                  <div class="flex justify-content-end flex-wrap mt-3">
-                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="saveCustomerInformation" />
-                  </div>
+                                <div v-for="(guest, guestIndex) in guestInfo" :key="guestIndex" class="mb-1">
+                                    <h6 class="mb-1">{{ translations.guest || 'Guest' }} {{ guestIndex + 1 }}</h6> <div class="my-2 flex gap-2">
+                                        <div class="w-100">
+                                            <InputText v-model="guest.full_name" :id="'full_name' + guestIndex"
+                                                :placeholder="translations.full_name || 'Full Name'"
+                                                :class="{ 'p-invalid': getValidationError(guestIndex, 'full_name') }"
+                                                @blur="validateField(guestIndex, 'full_name')" />
+                                            <Message v-if="getValidationError(guestIndex, 'full_name')" size="small"
+                                                severity="error" variant="simple"> {{ getValidationError(guestIndex,
+                                                    'full_name') }}</Message>
+                                        </div>
+                                        <div class="w-100">
+                                            <InputText v-model="guest.email" :id="'email' + guestIndex"
+                                                :placeholder="translations.email || 'Email'"
+                                                :class="{ 'p-invalid': getValidationError(guestIndex, 'email') }"
+                                                @blur="validateField(guestIndex, 'email')" />
+                                            <Message v-if="getValidationError(guestIndex, 'email')" size="small"
+                                                severity="error" variant="simple"> {{ getValidationError(guestIndex,
+                                                    'email') }}</Message>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </Card>
+                    </div>
+                    <div class="flex justify-content-end flex-wrap mt-3">
+                        <Button :label="translations.next || 'Next'" icon="pi pi-arrow-right" iconPos="right"
+                            @click="saveCustomerInformation" />
+                    </div>
 
-              </StepPanel>
-              <StepPanel v-slot="{ activateCallback }" :value="2" class="bg-transparent">
-                  <div class="mt-4">
-                      <slot name="payment-option"></slot>
-                      <div class="flex justify-content-between flex-wrap mt-3">
-                          <Button label="Back" severity="secondary" icon="pi pi-arrow-left" @click="activateCallback(1)" />
-                      </div>
-                  </div>
-              </StepPanel>
-          </StepPanels>
-      </Stepper>
-  </div>
+                </StepPanel>
+                <StepPanel v-slot="{ activateCallback }" :value="2" class="bg-transparent">
+                    <div class="mt-4">
+                        <slot name="payment-option"></slot>
+                        <div class="flex justify-content-between flex-wrap mt-3">
+                            <Button :label="translations.back || 'Back'" severity="secondary" icon="pi pi-arrow-left"
+                                @click="activateCallback(1)" />
+                        </div>
+                    </div>
+                </StepPanel>
+            </StepPanels>
+        </Stepper>
+    </div>
 </template>
 <script setup>
 import { ref, reactive, onMounted, defineProps } from 'vue';
@@ -153,7 +151,7 @@ const fetchMasayaPoints = async () => {
 
 const fetchTransactionDetails = async () => {
     try {
-        const response = await axios.get('/api/tours/transaction/'+props.id);
+        const response = await axios.get('/api/tours/transaction/' + props.id);
         transaction.value = response.data.transaction;
 
         const total_pax = transaction.value.tour.details.quantity * transaction.value.tour.details.pax;
@@ -187,7 +185,7 @@ const fetchPaymentGateways = async () => {
         const response = await axios.get('/api/payment-gateways');
         response.data.payment_gateways.forEach(payment_gateway => {
 
-            if(payment_gateway.gateway == 'stripe' && payment_gateway.active){
+            if (payment_gateway.gateway == 'stripe' && payment_gateway.active) {
                 stripePromise = loadStripe(payment_gateway.key);
             }
 
@@ -217,7 +215,7 @@ const processBooking = async () => {
 
     try {
 
-        if(agree.value == false){
+        if (agree.value == false) {
             toast.add({ severity: 'error', summary: 'Error', detail: 'Please agree to the Terms and Conditions!', life: 3000 });
             return;
         }
@@ -226,17 +224,17 @@ const processBooking = async () => {
 
         const response = await axios.post('/api/tours/process-booking', {
             transaction_id: props.id,
-            guest_info:  guestInfo.value,
-            payment_mode : payment_mode.value,
+            guest_info: guestInfo.value,
+            payment_mode: payment_mode.value,
             special_request: special_request.value
         });
 
-        if(payment_mode.value == 'masaya_points'){
+        if (payment_mode.value == 'masaya_points') {
 
             toast.add({ severity: 'success', summary: 'Success', detail: 'Book Successfully!', life: 3000 });
             window.location.href = '/membership/my-account#bookings';
 
-        } else if(payment_mode.value == 'stripe'){
+        } else if (payment_mode.value == 'stripe') {
 
             const sessionId = response.data.session_id;
 
@@ -258,7 +256,7 @@ const processBooking = async () => {
 
 const nextStep = (step) => {
 
-    if(step ==2){
+    if (step == 2) {
 
         let isValid = true;
         guestInfo.value.forEach((guest, guestIndex) => {
@@ -277,7 +275,7 @@ const nextStep = (step) => {
         }
     }
 
-    if(step == 3 && payment_mode.value == null){
+    if (step == 3 && payment_mode.value == null) {
         toast.add({ severity: 'error', summary: 'Error', detail: 'Please select payment method!', life: 3000 });
         return;
     }

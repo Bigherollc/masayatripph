@@ -98,12 +98,8 @@
                             <div class="d-flex flex-column gap-2">
                                 <div v-for="country in countries" :key="country"
                                     class="d-flex align-items-center gap-2">
-                                    <Checkbox
-                                        v-model="selectedCountries"
-                                        :value="country"
-                                        :disabled="loading"
-                                        @change="onCountryChange"
-                                    />
+                                    <Checkbox v-model="selectedCountries" :value="country" :disabled="loading"
+                                        @change="onCountryChange" />
 
                                     <small>{{ getLocalizedCountry(country) }}</small>
                                 </div>
@@ -116,12 +112,8 @@
                         <div class="mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div v-for="city in cities" :key="city" class="d-flex align-items-center gap-2">
-                                    <Checkbox
-                                        v-model="selectedCities"
-                                        :value="city"
-                                        :disabled="loading"
-                                        @change="onCityChange"
-                                    />
+                                    <Checkbox v-model="selectedCities" :value="city" :disabled="loading"
+                                        @change="onCityChange" />
 
                                     <small>{{ getLocalizedCity(city) }}</small>
                                 </div>
@@ -131,7 +123,7 @@
 
 
                     <div class="w-100 p-3 border-b">
-                        <div class="custom-font-h2 text-start">Tour Types</div>
+                        <div class="custom-font-h2 text-start">{{ props.translations.tour_types || 'Tour Types' }}</div>
                         <div class="mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div v-for="type in filterTourType" :key="type.value"
@@ -145,7 +137,7 @@
                     </div>
 
                     <div class="w-100 p-3 border-b">
-                        <div class="custom-font-h2 text-start">Tour Categories</div>
+                        <div class="custom-font-h2 text-start">{{ props.translations.tour_categories || 'Tour Categories' }}</div>
                         <div class="mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div v-for="category in filterTourCategory" :key="category.value"
@@ -251,7 +243,7 @@
                             </div>
                             <div class="d-flex flex-column">
                                 <div class="fs-6 lh-1 fw-bold theme">
-                                   {{ tour.currency }} {{ tour.price }} ({{ tour.masaya_points }} points)
+                                    {{ tour.currency }} {{ tour.price }} ({{ tour.masaya_points }} points)
                                 </div>
                                 <div class="fs-6 lh-1 fw-bold theme mt-0">
                                     <span v-if="tour.pax == 1">{{ props.translations.per_person || '/ Person' }}</span>
