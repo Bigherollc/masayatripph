@@ -151,7 +151,7 @@
                 </svg>
                 Back
             </a>
-            <h1 class="article-title">{{ $blog->title }}</h1>
+            <h1 class="article-title">{{ $masaya->translate($blog->title, 'community') }}</h1>
             <div class="article-meta">
                 <div class="meta-item">
                     {{-- <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=2788&auto=format&fit=crop"
@@ -165,18 +165,18 @@
                 <div class="meta-item">
                     <i class="fa fa-tags"></i>
                     <div class="article-tags">
-                        <span>{{ $blog->category->name }}</span>
+                        <span>{{ $masaya->translate($blog->category->name, 'community') }}</span>
                     </div>
                 </div>
             </div>
             <div class="article-meta mt-2">
                 <div class="meta-item">
                     <i class="fa fa-globe"></i>
-                    <span>Country: {{ $blog->country }}</span>
+                    <span>Country: {{ $masaya->translate($blog->country, 'community') }}</span>
                 </div>
                 <div class="meta-item">
                     <i class="fa fa-map-marker-alt"></i>
-                    <span>State: {{ $blog->country }}</span>
+                    <span>State: {{ $masaya->translate($blog->state, 'community') }}</span>
                 </div>
             </div>
         </div>
@@ -185,7 +185,7 @@
 
     <section class="article-content">
         <div class="container">
-            {!! $blog->description !!}
+            {!! $masaya->translateHtml($blog->description, 'community') !!}
         </div>
     </section>
 @endsection

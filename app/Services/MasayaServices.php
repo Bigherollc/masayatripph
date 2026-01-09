@@ -131,6 +131,55 @@ class MasayaServices
         return $string;
     }
 
+    public function translateHtml($html, $context = 'general')
+    {
+        if (empty($html)) {
+            return $html;
+        }
+
+        $locale = session('locale', app()->getLocale());
+        if ($locale === 'en') {
+            return $html;
+        }
+
+        try {
+            $dom = new \DOMDocument();
+            libxml_use_internal_errors(true);
+
+            // Handle UTF-8 encoding properly
+            // We wrap in a partial structure to ensure encoding is respected without full html/body tags
+            $html = mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8');
+
+            // Load HTML with options to minimize structural changes
+            $dom->loadHTML($html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+
+            $xpath = new \DOMXPath($dom);
+
+            // Select all text nodes that are not inside script or style tags
+            $nodes = $xpath->query('//text()[not(ancestor::script) and not(ancestor::style)]');
+
+            if ($nodes) {
+                foreach ($nodes as $node) {
+                    $text = trim($node->nodeValue);
+                    // Only translate substantial text
+                    if (!empty($text) && strlen($text) > 1) {
+                        // Translate the text content
+                        $translated = $this->translate($text, $context);
+                        $node->nodeValue = $translated;
+                    }
+                }
+            }
+
+            $result = $dom->saveHTML();
+            libxml_clear_errors();
+
+            return $result;
+        } catch (\Exception $e) {
+            Log::error('HTML Translation failed: ' . $e->getMessage());
+            return $html;
+        }
+    }
+
     public function translateVue($string)
     {
         // First try to find in messages translation file
