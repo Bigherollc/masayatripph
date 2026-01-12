@@ -94,6 +94,26 @@
             'step_service_location' => $masaya->translate('Service & Location'),
             'step_select_vehicle' => $masaya->translate('Select Vehicle'),
             'step_payment' => $masaya->translate('Payment'),
+
+            // New keys for CustomerInfo
+            'lets_get_you' => $masaya->translate("Let's get you"),
+            'moving' => $masaya->translate('moving'),
+            'enter_details_ride_experience' => $masaya->translate(
+                'Enter your details to start your premium ride experience.',
+            ),
+            'pickup_drop' => $masaya->translate('Pickup & Drop'),
+            'point_to_point_service' => $masaya->translate('Point-to-point transfer service'),
+            'hire_with_driver' => $masaya->translate('Hire with driver by the hour'),
+            'continue_to_destination' => $masaya->translate('Continue to Destination'),
+            'agree_to_terms_prefix' => $masaya->translate('By continuing, you agree to our'),
+            'terms' => $masaya->translate('Terms'),
+            'and' => $masaya->translate('and'),
+            'premium' => $masaya->translate('PREMIUM'),
+            'ride_experience' => $masaya->translate('RIDE EXPERIENCE'),
+            'premium_comfort' => $masaya->translate('Premium comfort, every mile.'),
+            'experience_difference' => $masaya->translate(
+                'Experience the difference with our top-rated drivers and luxury fleet.',
+            ),
         ];
     @endphp
     <div id="transport-wizard-root" class="transport-wizard-container" data-auth="{{ auth()->check() ? 'true' : 'false' }}"
