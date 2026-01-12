@@ -19,12 +19,7 @@ import VehicleSelection from './components/VehicleSelection';
 import PaymentStep from './components/PaymentStep';
 import BookingSuccess from './components/BookingSuccess';
 
-const STEPS = [
-    { id: 1, title: 'Your Details', component: CustomerInfo },
-    { id: 2, title: 'Service & Location', component: ServiceSelection },
-    { id: 3, title: 'Select Vehicle', component: VehicleSelection },
-    { id: 4, title: 'Payment', component: PaymentStep },
-];
+
 
 function TransportWizardApp({ isAuthenticated = false, user = null, translations = {} }) {
     const [currentStep, setCurrentStep] = useState(1);
@@ -34,6 +29,13 @@ function TransportWizardApp({ isAuthenticated = false, user = null, translations
 
     // Helper function to get translation
     const t = (key, fallback = '') => translations[key] || fallback || key;
+
+    const STEPS = [
+        { id: 1, title: t('step_your_details', 'Your Details'), component: CustomerInfo },
+        { id: 2, title: t('step_service_location', 'Service & Location'), component: ServiceSelection },
+        { id: 3, title: t('step_select_vehicle', 'Select Vehicle'), component: VehicleSelection },
+        { id: 4, title: t('step_payment', 'Payment'), component: PaymentStep },
+    ];
 
     // Wizard data state
     const [wizardData, setWizardData] = useState({
