@@ -16,6 +16,9 @@ use Modules\Contact\Http\Controllers\ContactController;
 
 Route::group(['middleware' => 'auth:admin'], function () {
     Route::group(['prefix' => 'admin'], function () {
-        Route::resource('contact', ContactController::class)->names('contact');
+        // Route::resource('contact', ContactController::class)->names('contact');
+        Route::get('contact', [ContactController::class, 'index'])->name('contact.index');
+        Route::get('contact/{id}/edit', [ContactController::class, 'edit'])->name('contact.edit');
+        Route::get('contact/export', [ContactController::class, 'exportData'])->name('contact.export');
     });
 });

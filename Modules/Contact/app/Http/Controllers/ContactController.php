@@ -16,7 +16,7 @@ class ContactController extends Controller
         $data = [
             'pageType' => 'withHeader',
         ];
-        return view('contact::index',$data);
+        return view('contact::index', $data);
     }
 
     /**
@@ -38,10 +38,10 @@ class ContactController extends Controller
     /**
      * Show the specified resource.
      */
-    public function show($id)
-    {
-        return view('contact::show');
-    }
+    // public function show($id)
+    // {
+    //     return view('contact::show');
+    // }
 
     /**
      * Show the form for editing the specified resource.
@@ -51,23 +51,67 @@ class ContactController extends Controller
         $data = [
             'pageType' => 'withHeader',
         ];
-        $contact= ContactUs::findOrFail($id);
-        return view('contact::edit',$data,compact('contact'));
+        $contact = ContactUs::findOrFail($id);
+        return view('contact::edit', $data, compact('contact'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
-    {
-        //
-    }
+    // public function update(Request $request, $id)
+    // {
+    //     //
+    // }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
+    // /**
+    //  * Remove the specified resource from storage.
+    //  */
+    // public function destroy($id)
+    // {
+    //     //
+    // }
+
+    public function exportData()
     {
-        //
+        $contactEnquiries = ContactUs::get();
+
+        if ($contactEnquiries->isEmpty()) {
+            return back()->with('error', 'No Contact Enquiries found to export.');
+        }
+
+        $fileName = 'contact_enquiry_' . now()->format('Ymd_His') . '.csv';
+
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0",
+        ];
+
+        $columns = ['SI', 'Name', 'Email', 'Phone', 'Subject', 'Message', 'Created At'];
+
+        $callback = function () use ($contactEnquiries, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            $i = 1;
+            foreach ($contactEnquiries as $row) {
+                fputcsv($file, [
+                    $i,
+                    $row->name ?? 'N/A',
+                    $row->email ?? 'N/A',
+                    $row->phone ?? 'N/A',
+                    $row->subject ?? 'N/A',
+                    $row->message ? trim(html_entity_decode(strip_tags($row->message))) : 'N/A',
+                    $row->created_at ? Date('Y-m-d', strtotime($row->created_at)) : 'N/A',
+                ]);
+                $i++;
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }
