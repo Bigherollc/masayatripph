@@ -2,7 +2,6 @@
 
 namespace Modules\Hotels\Transformers;
 
-use App\Services\MasayaServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,10 +24,10 @@ class BookingResource extends JsonResource
             'check_out' => Carbon::parse($this->checkOut)->format('F j, Y'),
             'hotel' => [
                 'id' => Crypt::encryptString($hotel->id),
-                'name' => app(MasayaServices::class)->translate($hotel->hotelName, 'hotels'),
-                'address' => app(MasayaServices::class)->translate($hotel->address, 'hotels'),
-                'city' => app(MasayaServices::class)->translate($hotel->city, 'hotels'),
-                'country' => app(MasayaServices::class)->translate($hotel->country, 'hotels'),
+                'name' => $hotel->hotelName,
+                'address' => $hotel->address,
+                'city' => $hotel->city,
+                'country' => $hotel->country,
                 'starRating' => $hotel->starRating,
                 'image' => $hotel->image,
                 'room' => new RoomResource($this->room),

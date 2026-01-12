@@ -351,7 +351,10 @@ class HotelsController extends Controller
             // Fetch facility categories related to the hotel
             $categories = FacilityCategory::whereHas('facility.hotelFacility', function ($query) use ($id) {
                 $query->where('hotelId', $id);
-            })->get();
+            })->get()->map(function ($category) {
+                $category->name = app(MasayaServices::class)->translate($category->name, 'hotels');
+                return $category;
+            });
 
             // Apply sorting if provided
             if ($request->filled('sortBy')) {
@@ -360,6 +363,22 @@ class HotelsController extends Controller
             }
 
             $rooms = $rooms->get();
+
+            $hotel->city = $this->masayaServices->translate($hotel->city, 'hotels');
+            $hotel->country = $this->masayaServices->translate($hotel->country, 'hotels');
+
+            if ($hotel->roomType) {
+                foreach ($hotel->roomType as $rt) {
+                    $rt->type = $this->masayaServices->translate($rt->type, 'hotels');
+                }
+            }
+
+            $rooms->transform(function ($room) {
+                if ($room->roomType) {
+                    $room->roomType->type = $this->masayaServices->translate($room->roomType->type, 'hotels');
+                }
+                return $room;
+            });
 
             return response()->json([
                 'message'    => 'success',
