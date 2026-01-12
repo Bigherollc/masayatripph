@@ -3,7 +3,7 @@ import { useWizard } from '../App';
 import transportApi from '../services/api';
 
 function ServiceSelection() {
-    const { wizardData, updateWizardData, nextStep, prevStep, mapConfig } = useWizard();
+    const { wizardData, updateWizardData, nextStep, prevStep, mapConfig, t } = useWizard();
     const [errors, setErrors] = useState({});
     const [tripEstimate, setTripEstimate] = useState(null);
     const [estimating, setEstimating] = useState(false);
@@ -204,23 +204,23 @@ function ServiceSelection() {
         const newErrors = {};
 
         if (!wizardData.pickupAddress) {
-            newErrors.pickupAddress = 'Pickup location is required';
+            newErrors.pickupAddress = t('error_pickup_location_required', 'Pickup location is required');
         }
 
         if (wizardData.serviceType === 'pickup_drop' && !wizardData.dropoffAddress) {
-            newErrors.dropoffAddress = 'Drop-off location is required';
+            newErrors.dropoffAddress = t('error_dropoff_location_required', 'Drop-off location is required');
         }
 
         if (!wizardData.pickupDate) {
-            newErrors.pickupDate = 'Date is required';
+            newErrors.pickupDate = t('error_date_required', 'Date is required');
         }
 
         if (!wizardData.pickupTime) {
-            newErrors.pickupTime = 'Time is required';
+            newErrors.pickupTime = t('error_time_required', 'Time is required');
         }
 
         if (wizardData.serviceType === 'car_hire' && !wizardData.hireDurationValue) {
-            newErrors.hireDurationValue = 'Duration is required';
+            newErrors.hireDurationValue = t('error_duration_required', 'Duration is required');
         }
 
         setErrors(newErrors);
@@ -262,13 +262,13 @@ function ServiceSelection() {
                 {/* Form Section */}
                 <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-8">
                     <h1 className="tw-text-3xl tw-font-bold tw-text-gray-800 tw-mb-2">
-                        Where do you{' '}
-                        <span className="tw-text-purple-600">want to go?</span>
+                        {t('where_do_you', 'Where do you')}{' '}
+                        <span className="tw-text-purple-600">{t('want_to_go', 'want to go?')}</span>
                     </h1>
                     <p className="tw-text-gray-500 tw-mb-8">
                         {wizardData.serviceType === 'pickup_drop'
-                            ? 'Enter your route and pickup time to get the best ride options.'
-                            : 'Enter your pickup location and rental duration.'}
+                            ? t('enter_route_details', 'Enter your route and pickup time to get the best ride options.')
+                            : t('enter_pickup_rental', 'Enter your pickup location and rental duration.')}
                     </p>
 
                     {errors.general && (
@@ -286,7 +286,7 @@ function ServiceSelection() {
                             <div className="tw-relative tw-mb-4">
                                 <div className="tw-absolute tw-left-2 tw-top-1/2 tw-transform tw--translate-y-1/2 tw-w-4 tw-h-4 tw-rounded-full tw-bg-purple-600 tw-border-2 tw-border-white tw-shadow"></div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2 tw-ml-8">
-                                    Pickup Location
+                                    {t('pickup_location', 'Pickup Location')}
                                 </label>
                                 <div className="tw-ml-8">
                                     <input
@@ -294,7 +294,7 @@ function ServiceSelection() {
                                         type="text"
                                         value={wizardData.pickupAddress}
                                         onChange={(e) => updateWizardData({ pickupAddress: e.target.value })}
-                                        placeholder="Enter pickup address"
+                                        placeholder={t('enter_pickup_address', "Enter pickup address")}
                                         className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.pickupAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
                                             }`}
                                     />
@@ -309,7 +309,7 @@ function ServiceSelection() {
                                 <div className="tw-relative">
                                     <div className="tw-absolute tw-left-2 tw-top-1/2 tw-transform tw--translate-y-1/2 tw-w-4 tw-h-4 tw-rounded-full tw-bg-pink-500 tw-border-2 tw-border-white tw-shadow"></div>
                                     <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2 tw-ml-8">
-                                        Drop-off Destination
+                                        {t('dropoff_destination', 'Drop-off Destination')}
                                     </label>
                                     <div className="tw-ml-8">
                                         <input
@@ -317,7 +317,7 @@ function ServiceSelection() {
                                             type="text"
                                             value={wizardData.dropoffAddress}
                                             onChange={(e) => updateWizardData({ dropoffAddress: e.target.value })}
-                                            placeholder="Enter destination"
+                                            placeholder={t('enter_destination', "Enter destination")}
                                             className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl ${errors.dropoffAddress ? 'tw-border-red-500' : 'tw-border-gray-300'
                                                 }`}
                                         />
@@ -339,7 +339,7 @@ function ServiceSelection() {
                                     : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                     }`}
                             >
-                                Schedule
+                                {t('schedule', 'Schedule')}
                             </button>
                             {/* <button
                                 type="button"
@@ -365,7 +365,7 @@ function ServiceSelection() {
                         <div className="tw-grid tw-grid-cols-2 tw-gap-4 tw-mb-6">
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Date
+                                    {t('date', 'Date')}
                                 </label>
                                 <input
                                     type="date"
@@ -382,7 +382,7 @@ function ServiceSelection() {
                             </div>
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Time
+                                    {t('time', 'Time')}
                                 </label>
                                 <input
                                     type="time"
@@ -402,7 +402,7 @@ function ServiceSelection() {
                         {wizardData.serviceType === 'car_hire' && (
                             <div className="tw-mb-6">
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-3">
-                                    Duration
+                                    {t('duration', 'Duration')}
                                 </label>
                                 <div className="tw-grid tw-grid-cols-3 tw-gap-2 tw-mb-4">
                                     {['half_day', 'daily'].map((type) => (
@@ -415,7 +415,7 @@ function ServiceSelection() {
                                                 : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                                 }`}
                                         >
-                                            {type === 'half_day' ? 'Half Day' : 'Daily'}
+                                            {type === 'half_day' ? t('half_day', 'Half Day') : t('daily', 'Daily')}
                                         </button>
                                     ))}
                                 </div>
@@ -443,8 +443,8 @@ function ServiceSelection() {
                                     </button>
                                     <span className="tw-text-gray-500">
                                         {wizardData.hireDurationType === 'half_day'
-                                            ? `half-day${wizardData.hireDurationValue > 1 ? 's' : ''}`
-                                            : `day${wizardData.hireDurationValue > 1 ? 's' : ''}`}
+                                            ? `${t('half_day_unit', 'half-day')}${wizardData.hireDurationValue > 1 ? 's' : ''}`
+                                            : `${t('day_unit', 'day')}${wizardData.hireDurationValue > 1 ? 's' : ''}`}
                                     </span>
                                 </div>
                             </div>
@@ -460,13 +460,13 @@ function ServiceSelection() {
                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                                 </svg>
-                                Back
+                                {t('back', 'Back')}
                             </button>
                             <button
                                 type="submit"
                                 className="tw-px-8 tw-py-3 tw-bg-purple-600 tw-text-white tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-gap-2 hover:tw-bg-purple-700 tw-transition-colors"
                             >
-                                Select Vehicle
+                                {t('select_vehicle', 'Select Vehicle')}
                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                 </svg>
@@ -487,8 +487,8 @@ function ServiceSelection() {
                                     <svg className="tw-w-16 tw-h-16 tw-mx-auto tw-mb-4 tw-text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                                     </svg>
-                                    <p>Map preview not available</p>
-                                    <p className="tw-text-sm">Please enter addresses above</p>
+                                    <p>{t('map_preview_unavailable', "Map preview not available")}</p>
+                                    <p className="tw-text-sm">{t('enter_addresses_above', "Please enter addresses above")}</p>
                                 </div>
                             </div>
                         )}
