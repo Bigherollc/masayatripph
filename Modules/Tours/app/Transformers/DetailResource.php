@@ -43,17 +43,16 @@ class DetailResource extends JsonResource
         return [
             'id' => Crypt::encryptString($this->id),
             'details' => $voucherModel ? new VoucherResource($voucherModel) : null,
-            'itinerary' => $this->itinerary,
-            'accommodation' => $this->accommodation,
-            'transportation' => $this->transportation,
+            'itinerary' => (new \App\Services\MasayaServices)->translateHtml($this->itinerary, 'tours'),
+            'accommodation' => (new \App\Services\MasayaServices)->translateHtml($this->accommodation, 'tours'),
+            'transportation' => (new \App\Services\MasayaServices)->translateHtml($this->transportation, 'tours'),
             'terms_and_conditions' => $this->when(
                 $this->relationLoaded('merchant') &&
                     $this->merchant->relationLoaded('merchantTermsAndConditions'),
                 function () {
-                    return $this->merchant->merchantTermsAndConditions->termsAndConditions ?? null;
+                    return (new \App\Services\MasayaServices)->translateHtml($this->merchant->merchantTermsAndConditions->termsAndConditions, 'tours') ?? null;
                 }
             )
         ];
     }
-
 }
