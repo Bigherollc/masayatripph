@@ -75,8 +75,8 @@ class TourResource extends JsonResource
             'raw_price' => $price, // Optional: for frontend calculations
             'masaya_points' => $points,
             'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
-            'city' => $voucher->city,
-            'country' => $voucher->country,
+            'city' => (new \App\Services\MasayaServices)->translate($voucher->city, ''),
+            'country' => (new \App\Services\MasayaServices)->translate($voucher->country, ''),
             'pax' => $voucher->noOfPax,
             'has_dynamic_rate' => !is_null($rate),
             'currency' => $currency,
