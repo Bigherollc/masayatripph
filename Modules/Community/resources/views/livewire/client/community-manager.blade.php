@@ -78,7 +78,7 @@
                         @foreach ($filterGroups as $key => $items)
                             @if ($items->isNotEmpty())
                                 <div class="filter-card">
-                                    <h5>Filter by {{ ucfirst($key) }}</h5>
+                                    <h5> {{ $masaya->translate('Filter by ' . ucfirst($key), 'community') }}</h5>
                                     @foreach ($items as $item)
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
