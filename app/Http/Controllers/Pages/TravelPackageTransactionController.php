@@ -218,8 +218,8 @@ class TravelPackageTransactionController extends Controller
                 'user_id' => $transaction['transaction']['userId'] ?? null,
             ]);
 
-            $profile = '';
-            if ($transaction['transaction']['userId'] != null) {
+            $profile = null;
+            if (isset($transaction['transaction']['userId']) && $transaction['transaction']['userId'] != null) {
                 $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
             }
 
@@ -230,7 +230,7 @@ class TravelPackageTransactionController extends Controller
                 'currencies' => $currencies,
                 'transactionStatuses' => $transactionStatuses,
                 // 'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
-                'userPoints' => $profile->masayaPoints->available_points ?? 0,
+                'userPoints' => $profile != null ? $profile->masayaPoints->available_points : 0,
                 'cancelled' => TransactionStatus::cancelled(),
                 'cancelledByMasaya' => TransactionStatus::cancelledByMasaya(),
                 'likes' => TransactionStatus::liked(),
