@@ -189,12 +189,14 @@ class TravelPackageTransactionController extends Controller
 
             $response = $this->getTransactionDetails($id);
             $data = $response->getData(true);
-
-            if (!isset($data['transaction'])) {
-                return redirect()
-                    ->route('transaction.travelPackage.index')
-                    ->with('error', 'Transaction not found.');
+            if (isset($data['error'])) {
+                return redirect()->back()->with('error', $data['error']);
             }
+            // if (!isset($data['transaction'])) {
+            //     return redirect()
+            //         ->route('transaction.travelPackage.index')
+            //         ->with('error', 'Transaction not found.');
+            // }
 
             $transaction = $data['transaction'];
             $masayaPoints = $data['masayaPoints'] ?? 0;
