@@ -203,10 +203,10 @@ class TravelPackageTransactionController extends Controller
             $bookingStatuses = $this->getBookingStatus()->getData(true);
 
             // SAFE extraction
-            $deal = $transaction['transaction_deal'][0] ?? null;
-            $detail = $deal['transaction_travel_package_detail'][0] ?? null;
-            $travelPackage = $detail['travel_package'] ?? null;
-            $voucher = $travelPackage['voucher'] ?? null;
+            $deal = data_get($transaction, 'transaction_deal.0');
+            $detail = data_get($deal, 'transaction_travel_package_detail.0');
+            $travelPackage = data_get($detail, 'travel_package');
+            $voucher = data_get($travelPackage, 'voucher');
 
             $profile = null;
             if (!empty($transaction['userId'])) {

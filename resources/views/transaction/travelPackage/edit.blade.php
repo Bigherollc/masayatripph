@@ -2,12 +2,12 @@
 @section('title', 'Edit Transaction')
 @section('content')
     @php
-        $deal = $transaction['transaction_deal'][0] ?? null;
-        $detail = $deal['transaction_travel_package_detail'][0] ?? null;
-        $travelPackage = $detail['travel_package'] ?? null;
-        $voucher = $travelPackage['voucher'] ?? null;
-        $user = $transaction['user'] ?? null;
-        $guest = $transaction['guest_information'][0] ?? null;
+        $deal = data_get($transaction, 'transaction_deal.0', []);
+        $detail = data_get($deal, 'transaction_travel_package_detail.0', []);
+        $travelPackage = data_get($detail, 'travel_package', []);
+        $voucher = data_get($travelPackage, 'voucher', []);
+        $user = data_get($transaction, 'user', []);
+        $guest = data_get($transaction, 'guest_information.0', []);
     @endphp
 
     <div class="page-wrapper">
