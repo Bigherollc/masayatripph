@@ -123,6 +123,9 @@ class TravelPackageTransactionController extends Controller
                 ->find($id);
 
             if (!$transaction) {
+                \Log::info('Transaction travel edit', [
+                    'raw' => $transaction,
+                ]);
                 return response()->json(['error' => 'Transaction not found or invalid ID.'], 404);
             }
 
