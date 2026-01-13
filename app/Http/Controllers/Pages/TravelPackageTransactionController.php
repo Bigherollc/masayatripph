@@ -218,10 +218,9 @@ class TravelPackageTransactionController extends Controller
                 'user_id' => $transaction['transaction']['userId'] ?? null,
             ]);
 
-            $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
-
-            if (!$profile) {
-                return redirect()->back()->with('error', 'Use profile not found.');
+            $profile = '';
+            if ($transaction['transaction']['userId'] != null) {
+                $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
             }
 
             return view('transaction.travelPackage.edit', [
