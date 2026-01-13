@@ -321,6 +321,7 @@ class TransactionController extends Controller
             if ($request->get('type') == 'room') {
                 $transaction = $transaction
                     ->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')
+                    ->with('transactionDeal.transactionHotelDetail.hotel.cancellation')
                     ->with('transactionDeal.transactionHotelDetail.room.ratePlan')
                     ->first();
 

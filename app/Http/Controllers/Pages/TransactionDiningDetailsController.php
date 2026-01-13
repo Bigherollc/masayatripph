@@ -65,7 +65,7 @@ class TransactionDiningDetailsController extends Controller
             'transactionDeals.transaction.transactionStatus',
         ])->whereHas('transactionDeals.transaction.user');
 
-            // dd($request->all());
+        // dd($request->all());
         if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
             if ($request->get('filterBy') === 'bookingDate') {
                 // $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
@@ -410,7 +410,7 @@ class TransactionDiningDetailsController extends Controller
             'transactionDeals.transaction.transactionStatus',
         ])->whereHas('transactionDeals.transaction.user');
 
-            // dd($request->all());
+        // dd($request->all());
         if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
             if ($request->get('filterBy') === 'bookingDate') {
                 $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
@@ -444,7 +444,7 @@ class TransactionDiningDetailsController extends Controller
         ];
 
 
-        $columns = ['SI', 'Transaction ID','Amount','Payment Method','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+        $columns = ['SI', 'Transaction ID', 'Amount', 'Payment Method', 'Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
 
         $callback = function () use ($transactionDiningDetails, $columns) {
             $file = fopen('php://output', 'w');

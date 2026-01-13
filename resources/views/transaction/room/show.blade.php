@@ -130,9 +130,18 @@
                                                                 value="{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'] }}">
                                                         </div>
                                                     </td>
-                                                    </td>
+
                                                 </tr>
                                             </table>
+                                            @if ($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['hotel']['cancellation'][0]['policy'] != null)
+                                                <div class="mb-3 cancellation-div">
+                                                    <label for="reasonForCancellation"
+                                                        class="form-label cancellation-label required">Cancellation
+                                                        Policy</label>
+                                                    <textarea disabled name="reasonForCancellation" id="reasonForCancellation" cols="30" rows="6"
+                                                        class="form-control cancellation-details">{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['hotel']['cancellation'][0]['policy'] }}</textarea>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                     <h6 class="pt-4 text-primary">Payment Details</h6>
