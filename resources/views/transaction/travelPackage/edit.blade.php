@@ -1,15 +1,6 @@
 @extends('layout')
 @section('title', 'Edit Transaction')
 @section('content')
-    @php
-        $deal = data_get($transaction, 'transaction_deal.0', []);
-        $detail = data_get($deal, 'transaction_travel_package_detail.0', []);
-        $travelPackage = data_get($detail, 'travel_package', []);
-        $voucher = data_get($travelPackage, 'voucher', []);
-        $user = data_get($transaction, 'user', []);
-        $guest = data_get($transaction, 'guest_information.0', []);
-    @endphp
-
     <div class="page-wrapper">
         <!-- Page Content-->
         <div class="page-content-tab">
@@ -71,12 +62,15 @@
                                                 </tr>
                                                 <tr>
                                                     <td>
-                                                        <p><i class="fa fa-user mr-2"></i>{{ $user['firstName'] ?? '' }}
-                                                            {{ $user['lastName'] ?? '' }}</p>
-                                                        <p><i class="fa fa-phone mr-2"></i>{{ $user['mobileNumber'] ?? '' }}
+                                                        <p><i
+                                                                class="fa fa-user mr-2"></i>{{ optional($transaction['user'])['firstName'] }}
+                                                            {{ optional($transaction['user'])['lastName'] }}</p>
+                                                        <p><i
+                                                                class="fa fa-phone mr-2"></i>{{ optional($transaction['user'])['mobileNumber'] }}
                                                         </p>
                                                     <td>
-                                                        <p><i class="fa fa-envelope mr-2"></i>{{ $user['email'] ?? '' }}
+                                                        <p><i
+                                                                class="fa fa-envelope mr-2"></i>{{ optional($transaction['user'])['email'] }}
                                                         </p>
                                                         <p>Masaya Points Balance: {{ $userPoints }}</p>
                                                     </td>
@@ -87,32 +81,23 @@
                                                 <tr>
                                                     <td>
                                                         <p><i class="fa fa-building mr-2"></i>
-                                                            {{ $travelPackage['merchant']['merchantName'] ?? '' }}</p>
+                                                            {{ optional($travelPackage['merchant'])['merchantName'] }}</p>
                                                         <p><i
-                                                                class="fa fa-bell mr-2"></i>{{ isset($travelPackage['tourCategory']) ? ucfirst($travelPackage['tourCategory']) : '' }}
-                                                            {{ isset($travelPackage['tourSubCategory']) ? ucfirst($travelPackage['tourSubCategory']) : '' }}
-                                                            -
-                                                            {{ isset($travelPackage['touristCategory']) ? strtoupper($travelPackage['touristCategory']) : '' }}
-                                                        </p>
+                                                                class="fa fa-bell mr-2"></i>{{ ucfirst($travelPackage['tourCategory']) }}
+                                                            {{ ucfirst($travelPackage['tourSubCategory']) }} -
+                                                            {{ strtoupper($travelPackage['touristCategory']) }}</p>
                                                         <p><i
-                                                                class="fa fa-camera-retro mr-2"></i>{{ $voucher['voucherName'] ?? '' }}
-                                                            @if ($travelPackage)
-                                                                <small>See details <a target="_blank"
-                                                                        href="/travelPackage/{{ $travelPackage['tourCategory'] }}/{{ $travelPackage['tourSubCategory'] }}/{{ $travelPackage['touristCategory'] }}/edit/{{ Crypt::encryptString($travelPackage['id']) }}">here.</a></small>
-                                                            @endif
+                                                                class="fa fa-camera-retro mr-2"></i>{{ $voucher['voucherName'] }}
+                                                            <small>See details <a target="_blank"
+                                                                    href="/travelPackage/{{ $travelPackage['tourCategory'] }}/{{ $travelPackage['tourSubCategory'] }}/{{ $travelPackage['touristCategory'] }}/edit/{{ Crypt::encryptString($travelPackage['id']) }}">here.</a></small>
                                                         </p>
                                                     <td>
                                                         <p><i class="fa fa-bullseye mr-2"></i>
-                                                            {{ isset($detail['desiredDate']) && $detail['desiredDate']
-                                                                ? date('M d, Y', strtotime($detail['desiredDate']))
-                                                                : '--' }}
-
+                                                            {{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'] != null ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'])) : '--' }}
                                                         </p>
                                                         <p><i
-                                                                class="fa fa-calendar mr-2"></i>{{ isset($voucher['validFrom']) ? date('M d', strtotime($voucher['validFrom'])) : '--' }}
-                                                            to
-                                                            {{ isset($voucher['validUntil']) ? date('M d, Y', strtotime($voucher['validUntil'])) : '--' }}
-                                                        </p>
+                                                                class="fa fa-calendar mr-2"></i>{{ date('M d', strtotime($voucher['validFrom'])) }}
+                                                            to {{ date('M d, Y', strtotime($voucher['validUntil'])) }}</p>
                                                     </td>
                                                     </td>
                                                 </tr>
@@ -256,7 +241,7 @@
 
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
                                     @php
-                                        $fullName = $guest['fullName'] ?? '';
+                                        $fullName = $transaction['guest_information'][0]['fullName'] ?? '';
 
                                         // Split full name into parts
                                         $nameParts = explode(' ', trim($fullName));
@@ -282,13 +267,17 @@
                                     <div class="mb-3">
                                         <label for="mobileNo" class="form-label guest-label required">Mobile No</label>
                                         <input type="text" name="mobileNo" class="form-control guest-information"
-                                            id="mobileNo" value="{{ $guest['mobileNo'] ?? '' }}" required>
+                                            id="mobileNo"
+                                            value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['mobileNo'] }}"
+                                            required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="email" class="form-label guest-label required">Email</label>
                                         <input type="email" name="email" class="form-control guest-information"
-                                            id="email" value="{{ $guest['email'] ?? '' }}" required>
+                                            id="email"
+                                            value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['email'] }}"
+                                            required>
                                     </div>
 
                                     <div class="mb-3">
@@ -301,10 +290,7 @@
                                         <label for="quantity" class="form-label quantity-label required">Quantity</label>
                                         <input type="number" name="quantity" class="form-control transaction-details"
                                             id="quantity"
-                                            value="{{ isset($voucher['quantity'], $detail['count']) && $voucher['quantity'] >= $detail['count']
-                                                ? $detail['count']
-                                                : $voucher['quantity'] ?? 1 }}
-"
+                                            value="{{ $voucher['quantity'] >= $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] ? $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] : $voucher['quantity'] }}"
                                             max="{{ $voucher['quantity'] }}" min="1"
                                             title="Maximum availability is: {{ $voucher['quantity'] }}" required>
                                     </div>
@@ -365,7 +351,7 @@
         const paid = "<?php echo $paid; ?>";
         const transactionStatus = "<?php echo $transaction['transactionStatusId']; ?>";
         const userPoints = parseFloat("<?php echo $userPoints; ?>")
-        const amountPaid = "<?php echo $transaction['amountPaid'] ?? ''; ?>"
+        const amountPaid = "<?php echo $transaction['amountPaid']; ?>"
 
         $(document).ready(function() {
             changeStatus()
@@ -514,7 +500,7 @@
             var count = $('#quantity').val()
             var currency = $('#currency').val()
             var paymentMethod = $('#paymentMethod').val()
-            var unitPrice = "<?php echo $transaction['unitPrice'] ?? 0; ?>"
+            var unitPrice = "<?php echo $transaction['unitPrice']; ?>"
             var masayaPoints = 0
             var amountToPay = 0;
 

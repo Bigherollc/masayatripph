@@ -113,49 +113,32 @@ class TravelPackageTransactionController extends Controller
     public function getTransactionDetails($id)
     {
         try {
-            $transaction = Transaction::with([
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage',
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy',
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions',
-                'guestInformation',
-                'user',
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion',
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion',
-            ])->find($id);
+            $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
+                ->with('guestInformation')
+                ->with('user')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
+                ->find($id);
 
             if (!$transaction) {
-                return response()->json([
-                    'error' => 'Transaction not found'
-                ], 404);
+                \Log::info('Transaction travel edit', [
+                    'raw' => $transaction,
+                ]);
+                return response()->json(['error' => 'Transaction not found or invalid ID.'], 404);
             }
 
             $masayaPoints = 0;
-
-            if (
-                $transaction->transactionDeal &&
-                $transaction->transactionDeal->count() &&
-                $transaction->transactionDeal[0]->transactionTravelPackageDetail
-            ) {
-                foreach ($transaction->transactionDeal[0]->transactionTravelPackageDetail as $detail) {
-                    $masayaPoints +=
-                        ($detail->travelPackage->voucher->masayaPoints ?? 0)
-                        * ($detail->count ?? 0);
+            if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
+                foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
+                    $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
                 }
             }
 
-            return response()->json([
-                'transaction' => $transaction,
-                'masayaPoints' => $masayaPoints
-            ], 200);
-        } catch (\Throwable $e) {
-            \Log::error('Transaction details error', [
-                'id' => $id,
-                'message' => $e->getMessage()
-            ]);
-
-            return response()->json([
-                'error' => 'Something went wrong'
-            ], 500);
+            return response()->json(['transaction' => $transaction, 'masayaPoints' => $masayaPoints], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -185,46 +168,74 @@ class TravelPackageTransactionController extends Controller
     public function show(Request $request, $id)
     {
         try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
+            // $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'.$id, [
+            //     'headers' => [
+            //         'Accept' => 'application/json',
+            //         'Authorization' => 'Bearer '.$token,
+            //     ],
+            // ]);
+            // $transaction = json_decode($response->getBody()->getContents(), true);
+            // $transaction = $this->getTransactionDetails($id);
 
-            $response = $this->getTransactionDetails($id);
-            $data = $response->getData(true);
-            if (isset($data['error'])) {
-                return redirect()->back()->with('error', $data['error']);
+            // $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
+            //     'headers' => [
+            //         'Accept' => 'application/json',
+            //         'Authorization' => 'Bearer '.$token,
+            //     ],
+            // ]);
+            // $transactionStatuses = json_decode($response->getBody()->getContents(), true);
+            // $transactionStatuses = $this->getTransactionStatus();
+
+            $currencies = [
+                'PHP', // Philippine Peso
+                'USD', // US Dollar
+                'CNY', // Chinese Yuan (RMB)
+                'JPY', // Japanese Yen
+                'IDR', // Indonesian Rupiah
+                'KRW', // South Korean Won
+            ];
+
+            // $response = $client->request('GET', config('app.url').'/api/customer/profile/'.$transaction['transaction']['userId'], [
+            //     'headers' => [
+            //         'Accept' => 'application/json',
+            //         'Authorization' => 'Bearer '.$token,
+            //     ],
+            // ]);
+
+            // $profile = json_decode($response->getBody()->getContents(), true);
+            // $bookingStatuses = $this->getTransactionStatus();
+
+            $transaction = $this->getTransactionDetails($id)->getData(true);
+
+            if (isset($transaction['error'])) {
+                return redirect()->back()->with('error', $transaction['error']);
             }
-            // if (!isset($data['transaction'])) {
-            //     return redirect()
-            //         ->route('transaction.travelPackage.index')
-            //         ->with('error', 'Transaction not found.');
-            // }
-
-            $transaction = $data['transaction'];
-            $masayaPoints = $data['masayaPoints'] ?? 0;
 
             $transactionStatuses = $this->getTransactionStatus()->getData(true);
             $bookingStatuses = $this->getBookingStatus()->getData(true);
 
-            // SAFE extraction
-            $deal = data_get($transaction, 'transaction_deal.0');
-            $detail = data_get($deal, 'transaction_travel_package_detail.0');
-            $travelPackage = data_get($detail, 'travel_package');
-            $voucher = data_get($travelPackage, 'voucher');
+            \Log::info('Transaction travel edit', [
+                'raw' => $transaction,
+                'user_id' => $transaction['transaction']['userId'] ?? null,
+            ]);
 
-            $profile = null;
-            if (!empty($transaction['userId'])) {
-                $profile = User::with('masayaPoints')->find($transaction['userId']);
+            $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
+
+            if (!$profile) {
+                return redirect()->back()->with('error', 'Use profile not found.');
             }
 
             return view('transaction.travelPackage.edit', [
                 'pageType' => 'withHeader',
-                'transaction' => $transaction,
-                'masayaPoints' => $masayaPoints,
-                'currencies' => ['PHP', 'USD', 'CNY', 'JPY', 'IDR', 'KRW'],
+                'transaction' => $transaction['transaction'],
+                'masayaPoints' => $transaction['masayaPoints'],
+                'currencies' => $currencies,
                 'transactionStatuses' => $transactionStatuses,
-                'bookingStatus' => $bookingStatuses,
-                'userPoints' => $profile?->masayaPoints?->available_points ?? 0,
-
-                // statuses
+                // 'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
+                'userPoints' => $profile->masayaPoints->available_points ?? 0,
                 'cancelled' => TransactionStatus::cancelled(),
                 'cancelledByMasaya' => TransactionStatus::cancelledByMasaya(),
                 'likes' => TransactionStatus::liked(),
@@ -234,20 +245,12 @@ class TravelPackageTransactionController extends Controller
                 'used' => TransactionStatus::used(),
                 'earn' => TransactionStatus::earn(),
                 'forfeited' => TransactionStatus::forfeited(),
-
-                // SAFE objects
-                'travelPackage' => $travelPackage,
-                'voucher' => $voucher,
+                'voucher' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher'],
+                'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
+                'bookingStatus' => $bookingStatuses,
             ]);
-        } catch (\Throwable $e) {
-            \Log::error('Transaction edit error', [
-                'id' => $id,
-                'message' => $e->getMessage()
-            ]);
-
-            return redirect()
-                ->route('transaction.travelPackage.index')
-                ->with('error', 'Unable to load transaction.');
+        } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
