@@ -122,12 +122,9 @@ class TravelPackageTransactionController extends Controller
                 ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
                 ->find($id);
 
-            if (!$transaction) {
-                \Log::info('Transaction travel edit', [
-                    'raw' => $transaction,
-                ]);
-                return response()->json(['error' => 'Transaction not found or invalid ID.'], 404);
-            }
+            // if (!$transaction) {
+            //     return response()->json(['error' => 'Transaction not found or invalid ID.'], 404);
+            // }
 
             $masayaPoints = 0;
             if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
@@ -209,9 +206,9 @@ class TravelPackageTransactionController extends Controller
 
             $transaction = $this->getTransactionDetails($id)->getData(true);
 
-            if (isset($transaction['error'])) {
-                return redirect()->back()->with('error', $transaction['error']);
-            }
+            // if (isset($transaction['error'])) {
+            //     return redirect()->back()->with('error', $transaction['error']);
+            // }
 
             $transactionStatuses = $this->getTransactionStatus()->getData(true);
             $bookingStatuses = $this->getBookingStatus()->getData(true);
