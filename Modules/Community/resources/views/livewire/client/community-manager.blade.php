@@ -1,3 +1,4 @@
+@inject('masaya', 'App\Services\MasayaServices')
 <div>
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @if (session()->has('success'))
@@ -40,11 +41,13 @@
                             @endphp
                             <div class="featured-card">
                                 <a href="{{ route('blog-detail', ['id' => $featured->id]) }}">
-                                    <img src="{{ $image }}" alt="{{ $featured->title }}"
+                                    <img src="{{ $image }}"
+                                        alt="{{ $masaya->translate($featured->title, 'community') }}"
                                         class="featured-card-image">
                                     <div class="featured-card-content">
-                                        <h5>{{ $featured->title }}</h5>
-                                        <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
+                                        <h5>{{ $masaya->translate($featured->title, 'community') }}</h5>
+                                        <span>By
+                                            {{ $masaya->translate($featured->user->name ?? 'Unknown', 'community') }}</span>
                                     </div>
                                 </a>
                             </div>
@@ -75,7 +78,7 @@
                         @foreach ($filterGroups as $key => $items)
                             @if ($items->isNotEmpty())
                                 <div class="filter-card">
-                                    <h5>Filter by {{ ucfirst($key) }}</h5>
+                                    <h5> {{ $masaya->translate('Filter by ' . ucfirst($key), 'community') }}</h5>
                                     @foreach ($items as $item)
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
@@ -84,7 +87,7 @@
                                                 id="filter-{{ Str::singular($key) }}-{{ $item->id ?? Str::slug($item) }}">
                                             <label class="form-check-label"
                                                 for="filter-{{ Str::singular($key) }}-{{ $item->id ?? Str::slug($item) }}">
-                                                {{ $item->name ?? $item }}
+                                                {{ $masaya->translate($item->name ?? $item, 'community') }}
                                             </label>
                                         </div>
                                     @endforeach
@@ -132,11 +135,13 @@
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
-                                                <img src="{{ $image }}" alt="{{ $blog->title }}"
+                                                <img src="{{ $image }}"
+                                                    alt="{{ $masaya->translate($blog->title, 'community') }}"
                                                     class="blog-card-image">
                                                 <div class="blog-card-content">
-                                                    <span class="category">{{ $blog->country }}</span>
-                                                    <h4>{{ $blog->title }}</h4>
+                                                    <span
+                                                        class="category">{{ $masaya->translate($blog->country, 'community') }}</span>
+                                                    <h4>{{ $masaya->translate($blog->title, 'community') }}</h4>
                                                     {{-- <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p> --}}
                                                 </div>
                                             </a>
@@ -255,19 +260,22 @@
                                                         <button class="btn btn-sm btn-outline-success ms-2"
                                                             wire:click="openGivePointsModal({{ $blog->id }})"
                                                             title="Give points to this post">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            <i class="fa fa-gift me-1"></i>
+                                                            {{ $masaya->translate('Give Points', 'community') }}
                                                         </button>
                                                     @else
                                                         <button class="btn btn-sm btn-outline-secondary ms-2"
                                                             data-bs-toggle="modal" data-bs-target="#loginModal"
                                                             title="Login to give points">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            <i class="fa fa-gift me-1"></i>
+                                                            {{ $masaya->translate('Give Points', 'community') }}
                                                         </button>
                                                     @endif
                                                 </div>
 
                                                 <div class="author-info mt-2">
-                                                    <span>By {{ $blog->user->name ?? 'User' }}</span>
+                                                    <span>By
+                                                        {{ $masaya->translate($blog->user->name ?? 'User', 'community') }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -315,11 +323,12 @@
                                     <select class="form-control" wire:model="country">
                                         <option value="">Select country</option>
                                         @foreach ($countries as $country)
-                                            <option value="{{ $country->name }}">{{ $country->name }}</option>
+                                            <option value="{{ $masaya->translate($country->name, 'community') }}">
+                                                {{ $masaya->translate($country->name, 'community') }}</option>
                                         @endforeach
                                     </select>
                                     @error('country')
-                                        <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                     @enderror
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -327,7 +336,7 @@
 
                                     <input type="text" class="form-control" id="blogCity" placeholder="City">
                                     @error('city')
-                                        <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                     @enderror
                                 </div>
                             </div>
@@ -337,11 +346,12 @@
                                 <select class="form-select" wire:model="category_id">
                                     <option value="">-- Select Category --</option>
                                     @foreach ($filterGroups['categories'] as $cat)
-                                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                        <option value="{{ $cat->id }}">
+                                            {{ $masaya->translate($cat->name, 'community') }}</option>
                                     @endforeach
                                 </select>
                                 @error('category_id')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 
@@ -366,16 +376,18 @@
                                 <input type="file" class="form-control" wire:model="featured_image">
                                 <div wire:loading wire:target="featured_image" class="mt-2">Uploading...</div>
                                 @error('featured_image')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Cover Image</label>
                                 <input type="file" class="form-control" wire:model="cover_image">
-                                <div wire:loading wire:target="cover_image" class="mt-2">Uploading...</div>
+                                <div wire:loading wire:target="cover_image" class="mt-2">
+                                    {{ $masaya->translate('Uploading...', 'community') }}
+                                </div>
                                 @error('cover_image')
-                                    <span class="text-danger">{{ $message }}</span>
+                                    <span class="text-danger">{{ $masaya->translate($message, 'community') }}</span>
                                 @enderror
                             </div>
 

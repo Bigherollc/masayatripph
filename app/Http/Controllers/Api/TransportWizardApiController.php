@@ -217,7 +217,7 @@ class TransportWizardApiController extends Controller
                 }
 
                 if ($pointsCredited > 0) {
-                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Transport Booking');
+                    MasayaPointService::setPoints(auth()->user(), $pointsCredited, 'Points Credited for Transportation Booking');
                 }
 
                 try {
@@ -721,7 +721,7 @@ class TransportWizardApiController extends Controller
                 ));
             }
 
-            $totalAmount = max($baseFare, $distanceFare) + $durationFare;
+            $totalAmount = $baseFare + $distanceFare + $durationFare;
 
             // Create booking
             $booking = TransportBooking::create([
@@ -1006,13 +1006,13 @@ class TransportWizardApiController extends Controller
 
         return [
             'id' => $vehicle->id,
-            'name' => $vehicle->name,
-            'vehicle_type' => $vehicle->vehicle_type,
-            'brand' => $vehicle->brand,
-            'model' => $vehicle->model,
+            'name' => (new \App\Services\MasayaServices)->translate($vehicle->name),
+            'vehicle_type' => (new \App\Services\MasayaServices)->translate($vehicle->vehicle_type),
+            'brand' => (new \App\Services\MasayaServices)->translate($vehicle->brand),
+            'model' => (new \App\Services\MasayaServices)->translate($vehicle->model),
             'passenger_capacity' => $vehicle->passenger_capacity,
             'luggage_capacity' => $vehicle->luggage_capacity,
-            'description' => $vehicle->description,
+            'description' => (new \App\Services\MasayaServices)->translate($vehicle->description),
             'image' => $primaryImage ? getImageResource($primaryImage->image_path) : null,
             'parked_address' => $vehicle->parked_address,
             'service_radius_km' => $vehicle->service_radius_km,

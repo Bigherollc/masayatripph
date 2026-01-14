@@ -30,10 +30,10 @@ function CustomerInfo() {
                 <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2">
                     <div className="tw-p-8">
                         <h1 className="tw-text-3xl tw-font-bold tw-text-gray-800 tw-mb-2">
-                            Let's get you <span className="tw-text-purple-600">moving</span>
+                            {t('lets_get_you', "Let's get you")} <span className="tw-text-purple-600">{t('moving', 'moving')}</span>
                         </h1>
                         <p className="tw-text-gray-500 tw-mb-8">
-                            Enter your details to start your premium ride experience.
+                            {t('enter_details_ride_experience', 'Enter your details to start your premium ride experience.')}
                         </p>
 
                         <form onSubmit={handleSubmit} className="tw-space-y-5">
@@ -63,8 +63,8 @@ function CustomerInfo() {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                                             </svg>
                                         </div>
-                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">Pickup & Drop</h3>
-                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">Point-to-point transfer service</p>
+                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">{t('pickup_drop', 'Pickup & Drop')}</h3>
+                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">{t('point_to_point_service', 'Point-to-point transfer service')}</p>
                                     </button>
 
                                     {/* Car Hire Option */}
@@ -89,7 +89,7 @@ function CustomerInfo() {
                                             </svg>
                                         </div>
                                         <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">{t('car_hire', 'Car Hire')}</h3>
-                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">Hire with driver by the hour</p>
+                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">{t('hire_with_driver', 'Hire with driver by the hour')}</p>
                                     </button>
                                 </div>
                             </div>
@@ -100,17 +100,17 @@ function CustomerInfo() {
                                 type="submit"
                                 className="tw-w-full tw-bg-purple-600 tw-text-white tw-py-3.5 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 hover:tw-bg-purple-700 tw-transition-colors tw-shadow-lg tw-shadow-purple-200"
                             >
-                                Continue to Destination
+                                {t('continue_to_destination', 'Continue to Destination')}
                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                 </svg>
                             </button>
 
                             <p className="tw-text-center tw-text-xs tw-text-gray-500 tw-mt-4">
-                                By continuing, you agree to our{' '}
-                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms</a>
-                                {' '}and{' '}
-                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>
+                                {t('agree_to_terms_prefix', 'By continuing, you agree to our')} {' '}
+                                <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('terms', 'Terms')}</a>
+                                {' '}{t('and', 'and')}{' '}
+                                <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('privacy_policy', 'Privacy Policy')}</a>
                             </p>
                         </form>
                     </div>
@@ -127,8 +127,8 @@ function CustomerInfo() {
                         ></div>
 
                         <div className="tw-absolute tw-top-6 tw-text-white tw-text-opacity-80 tw-z-10">
-                            <span className="tw-text-sm tw-font-medium tw-tracking-wider">PREMIUM</span>
-                            <h2 className="tw-text-3xl tw-font-bold">RIDE EXPERIENCE</h2>
+                            <span className="tw-text-sm tw-font-medium tw-tracking-wider">{t('premium', 'PREMIUM')}</span>
+                            <h2 className="tw-text-3xl tw-font-bold">{t('ride_experience', 'RIDE EXPERIENCE')}</h2>
                         </div>
 
                         <div className="tw-absolute tw-bottom-8 tw-left-8 tw-right-8 tw-text-white tw-z-10">
@@ -136,11 +136,11 @@ function CustomerInfo() {
                                 <svg className="tw-w-5 tw-h-5 tw-text-blue-300" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                                 </svg>
-                                <span className="tw-text-sm">Secure Booking</span>
+                                <span className="tw-text-sm">{t('secure_booking', 'Secure Booking')}</span>
                             </div>
-                            <h3 className="tw-text-2xl tw-font-bold tw-mb-2">Premium comfort, every mile.</h3>
+                            <h3 className="tw-text-2xl tw-font-bold tw-mb-2">{t('premium_comfort', 'Premium comfort, every mile.')}</h3>
                             <p className="tw-text-sm tw-text-white tw-text-opacity-80">
-                                Experience the difference with our top-rated drivers and luxury fleet.
+                                {t('experience_difference', 'Experience the difference with our top-rated drivers and luxury fleet.')}
                             </p>
                             <div className="tw-flex tw-items-center tw-gap-3 tw-mt-4">
                                 <div className="tw-flex -tw-space-x-2">

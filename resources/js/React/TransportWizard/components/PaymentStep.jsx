@@ -71,17 +71,17 @@ function PaymentStep() {
         const newErrors = {};
 
         if (!wizardData.customerName.trim()) {
-            newErrors.customerName = 'Full name is required';
+            newErrors.customerName = t('error_full_name_required', 'Full name is required');
         }
 
         if (!wizardData.customerEmail.trim()) {
-            newErrors.customerEmail = 'Email is required';
+            newErrors.customerEmail = t('error_email_required', 'Email is required');
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(wizardData.customerEmail)) {
-            newErrors.customerEmail = 'Please enter a valid email';
+            newErrors.customerEmail = t('error_invalid_email', 'Please enter a valid email');
         }
 
         if (!wizardData.customerPhone.trim()) {
-            newErrors.customerPhone = 'Phone number is required';
+            newErrors.customerPhone = t('error_phone_required', 'Phone number is required');
         }
 
         setErrors(newErrors);
@@ -182,11 +182,11 @@ function PaymentStep() {
                 setBookingCreated(bookingResult.booking);
                 await loadAirwallexDropIn(bookingResult.booking);
             } else {
-                setError(bookingResult.message || 'Failed to create booking');
+                setError(bookingResult.message || t('error_booking_creation_failed', 'Failed to create booking'));
             }
         } catch (err) {
             console.error('Booking creation failed:', err);
-            setError('Failed to create booking. Please try again.');
+            setError(t('error_booking_failed_retry', 'Failed to create booking. Please try again.'));
         } finally {
             setCreatingBooking(false);
         }
@@ -277,7 +277,7 @@ function PaymentStep() {
                     const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
                     verifyResult?.success
                         ? completeBooking(verifyResult.booking)
-                        : setError('Payment verification failed');
+                        : setError(t('error_payment_verification_failed', 'Payment verification failed'));
                 } catch (err) {
                     console.error(err);
                     completeBooking(booking);
@@ -286,13 +286,13 @@ function PaymentStep() {
 
             dropInInstance.on('error', (event) => {
                 console.error('Airwallex error:', event.detail);
-                setError(event.detail?.message || 'Payment failed');
+                setError(event.detail?.message || t('error_payment_failed', 'Payment failed'));
                 setAirwallexLoading(false);
             });
 
         } catch (err) {
             console.error('Failed to load Airwallex:', err.message, err.stack);
-            setError(err.message || 'Failed to load payment form. Please refresh and try again.');
+            setError(err.message || t('error_load_payment_form', 'Failed to load payment form. Please refresh and try again.'));
             setAirwallexLoading(false);
         } finally {
             loadingAirwallexRef.current = false;
@@ -322,7 +322,7 @@ function PaymentStep() {
         }
 
         if (!wizardData.paymentMethod) {
-            setError('Please select a payment method');
+            setError(t('error_select_payment_method', 'Please select a payment method'));
             return;
         }
 
@@ -370,14 +370,14 @@ function PaymentStep() {
                 if (confirmResult.success) {
                     completeBooking(confirmResult.booking);
                 } else {
-                    setError(confirmResult.message || 'Failed to confirm payment');
+                    setError(confirmResult.message || t('error_payment_confirmation_failed', 'Failed to confirm payment'));
                 }
             } else {
-                setError(bookingResult.message || 'Failed to create booking');
+                setError(bookingResult.message || t('error_booking_creation_failed', 'Failed to create booking'));
             }
         } catch (err) {
             console.error('Booking failed:', err);
-            setError('Failed to process booking. Please try again.');
+            setError(t('error_booking_process_failed', 'Failed to process booking. Please try again.'));
         } finally {
             setLoading(false);
         }
@@ -390,10 +390,10 @@ function PaymentStep() {
                 <div className="lg:tw-col-span-2">
                     <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-8">
                         <h1 className="tw-text-3xl tw-font-bold tw-text-gray-800 tw-mb-2">
-                            Secure Payment
+                            {t('secure_payment', 'Secure Payment')}
                         </h1>
                         <p className="tw-text-gray-500 tw-mb-8">
-                            Choose your payment method to complete the booking.
+                            {t('choose_payment_method', 'Choose your payment method to complete the booking.')}
                         </p>
 
                         {error && (
@@ -485,7 +485,7 @@ function PaymentStep() {
                             {/* Payment Methods */}
                             <div className="tw-mb-8">
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-4">
-                                    Payment Method
+                                    {t('payment_method', 'Payment Method')}
                                 </label>
                                 <div className="tw-space-y-3">
                                     {paymentMethods.length > 0 ? (
@@ -530,7 +530,7 @@ function PaymentStep() {
                                     ) : (
                                         <div className="tw-text-center tw-py-4 tw-text-gray-500">
                                             <div className="tw-animate-spin tw-rounded-full tw-h-6 tw-w-6 tw-border-b-2 tw-border-purple-600 tw-mx-auto tw-mb-2"></div>
-                                            Loading payment methods...
+                                            {t('loading_payment_methods', 'Loading payment methods...')}
                                         </div>
                                     )}
                                 </div>
@@ -544,7 +544,7 @@ function PaymentStep() {
                                             <div className="tw-flex tw-items-center tw-justify-center tw-py-8">
                                                 <div className="tw-animate-spin tw-rounded-full tw-h-8 tw-w-8 tw-border-b-2 tw-border-purple-600 tw-mr-3"></div>
                                                 <span className="tw-text-gray-600">
-                                                    {creatingBooking ? 'Creating booking...' : 'Loading payment form...'}
+                                                    {creatingBooking ? t('creating_booking', 'Creating booking...') : t('loading_payment_form', 'Loading payment form...')}
                                                 </span>
                                             </div>
                                         )}
@@ -558,12 +558,12 @@ function PaymentStep() {
 
                             <div className="tw-mb-8">
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Special Requests (Optional)
+                                    {t('special_requests_optional', 'Special Requests (Optional)')}
                                 </label>
                                 <textarea
                                     value={specialRequest}
                                     onChange={(e) => setSpecialRequest(e.target.value)}
-                                    placeholder="Any special requirements for your trip..."
+                                    placeholder={t('any_special_requirements', 'Any special requirements for your trip...')}
                                     rows={3}
                                     className="tw-w-full tw-px-4 tw-py-3 tw-border tw-border-gray-300 tw-rounded-xl tw-focus:ring-2 tw-focus:ring-purple-500"
                                 />
@@ -574,7 +574,7 @@ function PaymentStep() {
                                 <svg className="tw-w-5 tw-h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
                                 </svg>
-                                <span className="tw-text-sm tw-font-medium">SSL ENCRYPTED</span>
+                                <span className="tw-text-sm tw-font-medium">{t('ssl_encrypted', 'SSL ENCRYPTED')}</span>
                             </div>
 
                             {/* Submit Button - Only show for non-Airwallex methods */}
@@ -591,11 +591,11 @@ function PaymentStep() {
                                         {loading ? (
                                             <>
                                                 <div className="tw-animate-spin tw-rounded-full tw-h-5 tw-w-5 tw-border-b-2 tw-border-white"></div>
-                                                Processing...
+                                                {t('processing', 'Processing...')}
                                             </>
                                         ) : (
                                             <>
-                                                Confirm and Pay {priceDisplay}
+                                                {t('confirm_and_pay', 'Confirm and Pay')} {priceDisplay}
                                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                                 </svg>
@@ -604,10 +604,10 @@ function PaymentStep() {
                                     </button>
 
                                     <p className="tw-text-center tw-text-sm tw-text-gray-500 tw-mt-4">
-                                        By clicking the button above, you agree to our{' '}
-                                        <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms of Service</a>
-                                        {' '}and{' '}
-                                        <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>.
+                                        {t('agree_to_terms_prefix_button', 'By clicking the button above, you agree to our')}{' '}
+                                        <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('terms_of_service', 'Terms of Service')}</a>
+                                        {' '}{t('and', 'and')}{' '}
+                                        <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('privacy_policy', 'Privacy Policy')}</a>.
                                     </p>
                                 </>
                             )}
@@ -615,10 +615,10 @@ function PaymentStep() {
                             {/* Terms for Airwallex */}
                             {isAirwallex && (
                                 <p className="tw-text-center tw-text-sm tw-text-gray-500 tw-mt-4">
-                                    By completing payment, you agree to our{' '}
-                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms of Service</a>
-                                    {' '}and{' '}
-                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>.
+                                    {t('agree_to_terms_prefix_payment', 'By completing payment, you agree to our')}{' '}
+                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('terms_of_service', 'Terms of Service')}</a>
+                                    {' '}{t('and', 'and')}{' '}
+                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">{t('privacy_policy', 'Privacy Policy')}</a>.
                                 </p>
                             )}
                         </form>
@@ -643,7 +643,7 @@ function PaymentStep() {
                                 <div className="tw-flex tw-items-start tw-gap-3">
                                     <div className="tw-w-3 tw-h-3 tw-rounded-full tw-bg-purple-600 tw-mt-1.5"></div>
                                     <div>
-                                        <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Pickup</p>
+                                        <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('pickup', 'Pickup')}</p>
                                         <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.pickupAddress}</p>
                                     </div>
                                 </div>
@@ -652,7 +652,7 @@ function PaymentStep() {
                                     <div className="tw-flex tw-items-start tw-gap-3">
                                         <div className="tw-w-3 tw-h-3 tw-rounded-full tw-bg-pink-500 tw-mt-1.5"></div>
                                         <div>
-                                            <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Drop-off</p>
+                                            <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('dropoff', 'Drop-off')}</p>
                                             <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.dropoffAddress}</p>
                                         </div>
                                     </div>
@@ -695,11 +695,11 @@ function PaymentStep() {
                             {/* Pricing Breakdown */}
                             <div className="tw-py-4 tw-space-y-2">
                                 <div className="tw-flex tw-justify-between tw-text-sm">
-                                    <span className="tw-text-gray-600">Base Fare</span>
+                                    <span className="tw-text-gray-600">{t('base_fare', 'Base Fare')}</span>
                                     <span className="tw-text-gray-800">{priceDisplay}</span>
                                 </div>
                                 <div className="tw-flex tw-justify-between tw-text-sm">
-                                    <span className="tw-text-gray-600">Taxes & Fees</span>
+                                    <span className="tw-text-gray-600">{t('taxes_and_fees', 'Taxes & Fees')}</span>
                                     <span className="tw-text-gray-800">{currency} 0.00</span>
                                 </div>
                             </div>
@@ -707,7 +707,7 @@ function PaymentStep() {
                             {/* Total */}
                             <div className="tw-pt-4 tw-border-t">
                                 <div className="tw-flex tw-justify-between tw-items-center">
-                                    <span className="tw-font-semibold tw-text-gray-800">Total</span>
+                                    <span className="tw-font-semibold tw-text-gray-800">{t('total', 'Total')}</span>
                                     <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
                                         {priceDisplay}
                                     </span>
@@ -723,12 +723,12 @@ function PaymentStep() {
                                         </svg>
                                     </div>
                                     <div>
-                                        <p className="tw-font-medium tw-text-gray-800 tw-text-sm">Need help?</p>
-                                        <p className="tw-text-xs tw-text-gray-500">Contact our 24/7 support team</p>
+                                        <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{t('need_help', 'Need help?')}</p>
+                                        <p className="tw-text-xs tw-text-gray-500">{t('contact_support_team', 'Contact our 24/7 support team')}</p>
                                     </div>
                                 </div>
                                 <button className="tw-mt-3 tw-text-pink-600 tw-text-sm tw-font-medium hover:tw-underline">
-                                    Chat with Support
+                                    {t('chat_with_support', 'Chat with Support')}
                                 </button>
                             </div>
                         </div>
@@ -738,7 +738,7 @@ function PaymentStep() {
                         onClick={prevStep}
                         className="tw-w-full tw-py-3 tw-text-gray-600 tw-font-medium hover:tw-text-gray-800 tw-mt-4"
                     >
-                        Back to Vehicle Selection
+                        {t('back_to_vehicle_selection', 'Back to Vehicle Selection')}
                     </button>
                 </div>
             </div>

@@ -114,6 +114,7 @@ class RestaurantController extends Controller
                     "discount_type" => $voucher->discount_type,
                     "discount_value" => $voucher->discount_value,
                 ];
+                $voucher->name = (new \App\Services\MasayaServices)->translate($voucher->name, '');
             }));
             return $restaurant;
         });
@@ -149,14 +150,22 @@ class RestaurantController extends Controller
 
         // Transform vouchers for each restaurant
         $restaurants->getCollection()->transform(function ($restaurant) {
+            $restaurant->name = (new \App\Services\MasayaServices)->translate($restaurant->name, '');
+
             $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                $translatedName = (new \App\Services\MasayaServices)
+                    ->translate($voucher->name, '');
+
                 return [
+                    "name" => $translatedName,
                     "discount_type" => $voucher->discount_type,
                     "discount_value" => $voucher->discount_value,
                 ];
             }));
+
             return $restaurant;
         });
+
 
         return response()->json($restaurants);
     }
@@ -282,66 +291,75 @@ class RestaurantController extends Controller
      */
     public function show($id)
     {
+        $masayaServices = app(\App\Services\MasayaServices::class);
 
-        $restaurant = Restaurant::where('slug', $id)->first();
-        if ($restaurant) $id = $restaurant->id;
-
-
-        $restaurant = Restaurant::with(['vouchers' => function ($query) {
-            $query->where('status', 1);
-            // ->where('discount_value', '>', 0);
-        }])->with([
+        $restaurant = Restaurant::with([
+            'vouchers' => fn($q) => $q->where('status', 1),
             'menu.categories',
             'images',
             'schedules',
             'country',
-        ])->find($id);
+        ])->where('slug', $id)->orWhere('id', $id)->first();
 
         if (!$restaurant) {
-            return redirect()->route('restaurant.index')->with('error', 'Restaurant not found.');
+            return redirect()->route('restaurant.index')
+                ->with('error', 'Restaurant not found.');
         }
 
-        $restaurantImages = $restaurant->images->map(function ($image) {
-            return [
+        // Images
+        $restaurantImages = $restaurant->images
+            ->map(fn($image) => [
                 'id' => $image->id,
                 'path' => getImageResource($image->path),
                 'is_featured' => $image->is_featured,
-            ];
-        })->sortByDesc('is_featured')->values();
+            ])
+            ->sortByDesc('is_featured')
+            ->values();
 
-        // Add restaurantImages as restaurant_image inside $restaurant
         $restaurant->setRelation('restaurant_images', $restaurantImages);
 
-        $restaurant->menu->transform(function ($menu) {
+        // Translate restaurant
+        $restaurant->name = $masayaServices->translate($restaurant->name, '');
+        $restaurant->description = $masayaServices->translate($restaurant->description, '');
+        $restaurant->terms_and_conditions =
+            $masayaServices->translate($restaurant->terms_and_conditions, '');
+
+        // Translate vouchers
+        foreach ($restaurant->vouchers as $voucher) {
+            $voucher->name = $masayaServices->translate($voucher->name, '');
+        }
+
+        // Transform menu
+        $restaurant->menu = $restaurant->menu->transform(function ($menu) use ($masayaServices) {
             return [
                 'id' => $menu->id,
-                'name' => $menu->name,
+                'name' => $masayaServices->translate($menu->name, ''),
                 'price' => $menu->price,
                 'image' => $menu->image,
                 'capacity' => $menu->capacity,
-                'description' => $menu->description,
+                'description' => $masayaServices->translate($menu->description, ''),
                 'categories' => $menu->categories->pluck('name')->toArray(),
             ];
         });
-        $currency =  session('currency', 'PHP');
 
+        // Currency conversion
+        $currency = session('currency', 'PHP');
 
-        if ($currency != 'PHP') {
-            $masayaServices = new MasayaServices;
-
+        if ($currency !== 'PHP') {
             foreach ($restaurant->vouchers as $voucher) {
-                $rate = $masayaServices->convertValue($voucher->selling_price, $currency);
-                $voucher->selling_price = $rate;
+                $voucher->selling_price =
+                    $masayaServices->convertValue($voucher->selling_price, $currency);
             }
 
-            foreach ($restaurant->menu as $menu) {
-                $rate = $masayaServices->convertValue($voucher->selling_price, $currency);
-                $menu['price'] = $rate;
+            foreach ($restaurant->menu as &$menu) {
+                $menu['price'] =
+                    $masayaServices->convertValue($menu['price'], $currency);
             }
         }
 
         return view('dining::client.restaurant', compact('restaurant'));
     }
+
 
     /**
      * Show the form for editing the specified resource.

@@ -291,7 +291,8 @@
                         aria-controls="aboutManilaOffCanvas"
                         class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/location.svg') }}" class="tour-icon" alt="location">
-                        <div class="one-truncated"> {{ $masaya->translate('About') }} {{ Request::get('destination') }}
+                        <div class="one-truncated"> {{ $masaya->translate('About') }}
+                            {{ $masaya->translate(Request::get('destination')) }}
                         </div>
                     </button>
                 </div>
@@ -331,7 +332,7 @@
         <div class="offcanvas-body">
             <div class="text-dark custom-font-h5 mb-2">General
                 {{ $masaya->translate('Info') }}</div>
-            <p class="custom-font-h6">{{ $destination['description'] }}</p>
+            <p class="custom-font-h6">{{ $masaya->translate($destination['description']) }}</p>
             <div class="row g-4 mt-4">
                 <div class="col-md-6 col-lg-4">
                     <div class="custom-font-h6 theme mb-1">
@@ -361,8 +362,7 @@
 
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="custom-font-h6 theme mb-1">Best
-                        {{ $masaya->translate('Time To Visit') }}
+                    <div class="custom-font-h6 theme mb-1">{{ $masaya->translate('Best Time To Visit') }}
                     </div>
                     @foreach ($destination['bestTimeVisit'] as $visit)
                         <div class="mb-1">
@@ -370,7 +370,7 @@
                                 {{ $visit['date'] }}
                             </div>
                             <div class="custom-font-h6">
-                                {{ $visit['title'] }}
+                                {{ $masaya->translate($visit['title']) }}
                             </div>
                         </div>
                     @endforeach
@@ -403,12 +403,12 @@
                         <div class="section-title text-center text-lg-start">
                             <div class="fs-2 text-dark">
                                 {{ $masaya->translate('Best Places to Stay in') }}
-                                <b class="theme"> {{ Request::get('destination') }}</b>
+                                <b class="theme"> {{ $masaya->translate(Request::get('destination')) }}</b>
                             </div>
                             <p>
                                 {{ $masaya->translate('Book the best hotel rooms for
-                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
-                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
                             </p>
                         </div>
                     </div>
@@ -437,7 +437,7 @@
                                                 @autotransCountry($hotel->country)</small>
                                             <a class="text-truncate w-100 fs-5" style="font-weight:550;"
                                                 href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $hotel->slug }}">
-                                                {{ $hotel->hotelName }} </a>
+                                                {{ $masaya->translate($hotel->hotelName) }} </a>
                                         </div>
 
                                         <div class="tooltip-main d-flex align-items-center mb-1">
@@ -460,7 +460,8 @@
 
                                         @if (count($hotel->room) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-3" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <small class="mt-3"
+                                                    style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class="fs-6 lh-1 fw-bold theme">
                                                         {{ $masaya->convert($hotel->room[0]['price']) }} /
@@ -468,14 +469,17 @@
                                                     <div class="tooltip-content border">
                                                         {{ __('messages.use_masaya_points', ['points' => number_format($hotel->room[0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                            <a href="/masayaPoints"
+                                                                class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
                                                             <a href="#" data-bs-toggle="modal"
-                                                                data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                                data-bs-target="#loginModal"
+                                                                class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
-                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                                <small class=""
+                                                    style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -512,14 +516,14 @@
                     <div class="col-lg-7">
                         <div class="section-title text-center text-lg-start">
                             <div class="fs-2 text-dark">
-                                Best
+                                {{ $masaya->translate('Best') }}
                                 <b class="theme">{{ $masaya->translate('Tours') }}</b>
-                                in {{ Request::get('destination') }}
+                                in {{ $masaya->translate(Request::get('destination')) }}
                             </div>
                             <p>
                                 {{ $masaya->translate('Book the best hotel rooms for
-                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
-                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
                             </p>
                         </div>
                     </div>
@@ -557,7 +561,8 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
                                         <div class="custom-sm-card">
-                                            {{ __('messages.valid_until') }} {{ date('F j, Y', strtotime($voucher->validUntil)) }}
+                                            {{ __('messages.valid_until') }}
+                                            {{ date('F j, Y', strtotime($voucher->validUntil)) }}
                                         </div>
                                     </div>
 
@@ -570,7 +575,8 @@
                                             <div class="tooltip-content border">
                                                 {{ __('messages.use_masaya_points', ['points' => number_format($voucher->masayaPoints)]) }}
                                                 @if (Auth::user())
-                                                    <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                    <a href="/masayaPoints"
+                                                        class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                 @else
                                                     <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
                                                         class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
@@ -611,14 +617,14 @@
                     <div class="col-lg-7">
                         <div class="section-title text-center text-lg-start">
                             <div class="fs-2 text-dark">
-                                Best
+                                {{ $masaya->translate('Best') }}
                                 <b class="theme">{{ $masaya->translate('Dinings') }}</b>
-                                in {{ Request::get('destination') }}
+                                in {{ $masaya->translate(Request::get('destination')) }}
                             </div>
                             <p>
-                                Book the best restaurants in {{ $masaya->translate('Dinings') }}
-                                for every taste. Great food is
-                                waiting for you!
+                                {{ $masaya->translate('Book the best restaurants in') }}
+                                {{ $masaya->translate(Request::get('destination')) }}
+                                {{ $masaya->translate('for every taste. Great food is waiting for you!') }}
                             </p>
                         </div>
                     </div>
@@ -665,14 +671,17 @@
                                             <div class="tooltip-main">
                                                 <div class="fs-6 lh-1 fw-bold theme">
                                                     {{ $masaya->convert($dining->vouchers->first()->selling_price) }} /
-                                                    {{ number_format($dining->vouchers->first()->masaya_points) }} pts</div>
+                                                    {{ number_format($dining->vouchers->first()->masaya_points) }} pts
+                                                </div>
                                                 <div class="tooltip-content border">
                                                     {{ __('messages.use_masaya_points', ['points' => number_format($dining->vouchers->first()->masaya_points)]) }}
                                                     @if (Auth::user())
-                                                        <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                        <a href="/masayaPoints"
+                                                            class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                     @else
                                                         <a href="#" data-bs-toggle="modal"
-                                                            data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                            data-bs-target="#loginModal"
+                                                            class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                     @endif
                                                 </div>
                                             </div>

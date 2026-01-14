@@ -31,72 +31,71 @@ class TravelPackageTransactionController extends Controller
             $start = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
             $end = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
 
-            $dateRange = $startDate.' - '.$endDate;
-//
-//            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'Bearer '.$token,
-//                ],
-//            ]);
-//            $transactions = json_decode($response->getBody()->getContents(), true);
-//
-//            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'Bearer '.$token,
-//                ],
-//            ]);
-//            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
+            $dateRange = $startDate . ' - ' . $endDate;
+            //
+            //            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
+            //                'headers' => [
+            //                    'Accept' => 'application/json',
+            //                    'Authorization' => 'Bearer '.$token,
+            //                ],
+            //            ]);
+            //            $transactions = json_decode($response->getBody()->getContents(), true);
+            //
+            //            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
+            //                'headers' => [
+            //                    'Accept' => 'application/json',
+            //                    'Authorization' => 'Bearer '.$token,
+            //                ],
+            //            ]);
+            //            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
-//            $transactions = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
-//                ->with('user')
-//                ->with('guestInformation')
-//                ->with('transactionStatus')
-//                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')
-//                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant')
-//                ->paginate(10);
+            //            $transactions = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
+            //                ->with('user')
+            //                ->with('guestInformation')
+            //                ->with('transactionStatus')
+            //                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')
+            //                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant')
+            //                ->paginate(10);
 
             $query = Transaction::query()
                 ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
                 ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
-                ->join('transactionDeals','transactionDeals.transactionId','=','transactions.id')
-                ->join('transactionTravelPackageDetails','transactionTravelPackageDetails.transactionDealsId','=','transactionDeals.id')
-                ->join('travelPackages','transactionTravelPackageDetails.travelPackageId','=','travelPackages.id')
-                ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
-                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id');
+                ->join('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+                ->join('transactionTravelPackageDetails', 'transactionTravelPackageDetails.transactionDealsId', '=', 'transactionDeals.id')
+                ->join('travelPackages', 'transactionTravelPackageDetails.travelPackageId', '=', 'travelPackages.id')
+                ->leftJoin('merchants', 'travelPackages.merchantId', '=', 'merchants.id')
+                ->leftJoin('vouchers', 'travelPackages.voucherId', '=', 'vouchers.id');
 
-                if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
-                    if ($request->get('filterBy') === 'bookingDate') {
-                        $query->whereBetween('transactions.orderDate', [$start, $end]);
-                    } elseif ($request->get('filterBy') === 'tour') {
-                        $query->whereBetween('transactionTravelPackageDetails.desiredDate', [$start, $end]);
-                    }
-                } else {
-                    if (!empty($request->input('dates'))) {
-                        $query->whereBetween('transactions.orderDate', [$start, $end]);
-                    }
-
+            if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
+                if ($request->get('filterBy') === 'bookingDate') {
+                    $query->whereBetween('transactions.orderDate', [$start, $end]);
+                } elseif ($request->get('filterBy') === 'tour') {
+                    $query->whereBetween('transactionTravelPackageDetails.desiredDate', [$start, $end]);
                 }
-
-                if ($request->has('paymentStatus') && $request->get('paymentStatus')) {
-                    $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
+            } else {
+                if (!empty($request->input('dates'))) {
+                    $query->whereBetween('transactions.orderDate', [$start, $end]);
                 }
+            }
 
-               $transactions = $query->select([
-                    'transactions.id',
-                    'transactions.orderDate as order_date',
-                    'transactions.amountPaid as amount_paid',
-                    'transactions.paymentMethod as payment_method',
-                    'guestInformation.fullname as guest_name',
-                    'merchants.merchantName as merchant_name',
-                    'transactions.transactionNumber',
-                    'vouchers.voucherName as voucher_name',
-                    'transactionTravelPackageDetails.count as quantity',
-                    'transactionTravelPackageDetails.desiredDate as desired_date',
-                    'transactionStatus.transactionStatus as status',
-                    'transactions.currency'
-                ])
+            if ($request->has('paymentStatus') && $request->get('paymentStatus')) {
+                $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
+            }
+
+            $transactions = $query->select([
+                'transactions.id',
+                'transactions.orderDate as order_date',
+                'transactions.amountPaid as amount_paid',
+                'transactions.paymentMethod as payment_method',
+                'guestInformation.fullname as guest_name',
+                'merchants.merchantName as merchant_name',
+                'transactions.transactionNumber',
+                'vouchers.voucherName as voucher_name',
+                'transactionTravelPackageDetails.count as quantity',
+                'transactionTravelPackageDetails.desiredDate as desired_date',
+                'transactionStatus.transactionStatus as status',
+                'transactions.currency'
+            ])
                 ->orderBy('order_date', 'desc')
                 ->paginate($request->get('perPage', 10));
 
@@ -106,7 +105,6 @@ class TravelPackageTransactionController extends Controller
                 'transactions' => $transactions,
                 'dateRange' => $dateRange,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -124,9 +122,18 @@ class TravelPackageTransactionController extends Controller
                 ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
                 ->find($id);
 
+            if (!$transaction) {
+                \Log::info('Transaction travel edit', [
+                    'raw' => $transaction,
+                ]);
+                return response()->json(['error' => 'Transaction not found or invalid ID.'], 404);
+            }
+
             $masayaPoints = 0;
-            foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
-                $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+            if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
+                foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
+                    $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                }
             }
 
             return response()->json(['transaction' => $transaction, 'masayaPoints' => $masayaPoints], 200);
@@ -134,6 +141,7 @@ class TravelPackageTransactionController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
 
     public function getTransactionStatus()
     {
@@ -157,7 +165,7 @@ class TravelPackageTransactionController extends Controller
         }
     }
 
-    public function show(Request $request,$id)
+    public function show(Request $request, $id)
     {
         try {
             $client = new \GuzzleHttp\Client;
@@ -201,6 +209,11 @@ class TravelPackageTransactionController extends Controller
             // $bookingStatuses = $this->getTransactionStatus();
 
             $transaction = $this->getTransactionDetails($id)->getData(true);
+
+            if (isset($transaction['error'])) {
+                return redirect()->back()->with('error', $transaction['error']);
+            }
+
             $transactionStatuses = $this->getTransactionStatus()->getData(true);
             $bookingStatuses = $this->getBookingStatus()->getData(true);
 
@@ -211,6 +224,10 @@ class TravelPackageTransactionController extends Controller
 
             $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
 
+            if (!$profile) {
+                return redirect()->back()->with('error', 'Use profile not found.');
+            }
+
             return view('transaction.travelPackage.edit', [
                 'pageType' => 'withHeader',
                 'transaction' => $transaction['transaction'],
@@ -218,7 +235,7 @@ class TravelPackageTransactionController extends Controller
                 'currencies' => $currencies,
                 'transactionStatuses' => $transactionStatuses,
                 // 'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
-                'userPoints' =>$profile->masayaPoints->available_points ?? 0,
+                'userPoints' => $profile->masayaPoints->available_points ?? 0,
                 'cancelled' => TransactionStatus::cancelled(),
                 'cancelledByMasaya' => TransactionStatus::cancelledByMasaya(),
                 'likes' => TransactionStatus::liked(),
@@ -232,37 +249,37 @@ class TravelPackageTransactionController extends Controller
                 'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
                 'bookingStatus' => $bookingStatuses,
             ]);
-
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
+
     public function exportData(Request $request)
     {
         $transactionTravelDetails = Transaction::query()
-                ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
-                ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
-                ->join('transactionDeals','transactionDeals.transactionId','=','transactions.id')
-                ->join('transactionTravelPackageDetails','transactionTravelPackageDetails.transactionDealsId','=','transactionDeals.id')
-                ->join('travelPackages','transactionTravelPackageDetails.travelPackageId','=','travelPackages.id')
-                ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
-                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id')
-                ->select([
-                    'transactions.id',
-                    'transactions.orderDate as order_date',
-                    'transactions.amountPaid as amount_paid',
-                    'transactions.paymentMethod as payment_method',
-                    'guestInformation.fullname as guest_name',
-                    'merchants.merchantName as merchant_name',
-                    'transactions.transactionNumber',
-                    'vouchers.voucherName as voucher_name',
-                    'transactionTravelPackageDetails.count as quantity',
-                    'transactionTravelPackageDetails.desiredDate as desired_date',
-                    'transactionStatus.transactionStatus as status',
-                ])
-                ->orderBy('order_date', 'desc')
-                ->get();
+            ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
+            ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
+            ->join('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+            ->join('transactionTravelPackageDetails', 'transactionTravelPackageDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->join('travelPackages', 'transactionTravelPackageDetails.travelPackageId', '=', 'travelPackages.id')
+            ->leftJoin('merchants', 'travelPackages.merchantId', '=', 'merchants.id')
+            ->leftJoin('vouchers', 'travelPackages.voucherId', '=', 'vouchers.id')
+            ->select([
+                'transactions.id',
+                'transactions.orderDate as order_date',
+                'transactions.amountPaid as amount_paid',
+                'transactions.paymentMethod as payment_method',
+                'guestInformation.fullname as guest_name',
+                'merchants.merchantName as merchant_name',
+                'transactions.transactionNumber',
+                'vouchers.voucherName as voucher_name',
+                'transactionTravelPackageDetails.count as quantity',
+                'transactionTravelPackageDetails.desiredDate as desired_date',
+                'transactionStatus.transactionStatus as status',
+            ])
+            ->orderBy('order_date', 'desc')
+            ->get();
 
         if ($transactionTravelDetails->count() === 0) {
             return back()->with('errors', 'No travel transactions found to export.');
@@ -280,18 +297,18 @@ class TravelPackageTransactionController extends Controller
 
 
         $columns = [
-                'ID',
-                'Transaction No.',
-                'Travel Package',
-                'Quantity',
-                'Merchant',
-                'User',
-                'Order Date',
-                'Desired Date',
-                'Payment Method',
-                'Amount Paid',
-                'Status'
-            ];
+            'ID',
+            'Transaction No.',
+            'Travel Package',
+            'Quantity',
+            'Merchant',
+            'User',
+            'Order Date',
+            'Desired Date',
+            'Payment Method',
+            'Amount Paid',
+            'Status'
+        ];
         $callback = function () use ($transactionTravelDetails, $columns) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);

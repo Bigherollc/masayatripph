@@ -714,13 +714,13 @@
                         <div class="col-md-8 p-0">
                             @if (!empty($hotel['cancellation']) && isset($hotel['cancellation'][0]))
                                 <p class="custom-font-h6">
-                                    {{ $hotel['cancellation'][0]['cancellationFee'] == 0 ? 'Free Cancellation' : $hotel['cancellation'][0]['cancellationFee'] . '% Cancellation Fee' }}
+                                    {{ $hotel['cancellation'][0]['cancellationFee'] == 0 ? $masaya->translate('Free Cancellation') : $hotel['cancellation'][0]['cancellationFee'] . '% ' . $masaya->translate('Cancellation Fee') }}
                                 </p>
                                 <p class="custom-font-h6">
-                                    {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
+                                    {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? $masaya->translate('Cancellation is allowed') . ' ' . $hotel['cancellation'][0]['daysToCancel'] . ' ' . $masaya->translate('days prior to your booked date.') : '' }}
                                 </p>
                                 <div class="custom-font-h6 text-dark cancellation-policy" id="cancellation-policy">
-                                    {!! $hotel['cancellation'][0]['policy'] !!}
+                                    {!! $masaya->translateHtml($hotel['cancellation'][0]['policy']) !!}
                                 </div>
                             @endif
                             {{--                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button> --}}

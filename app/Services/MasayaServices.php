@@ -8,6 +8,7 @@ use App\Helpers\TranslateTextHelper;
 use App\Models\Country;
 use App\Models\Hotel;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
@@ -46,11 +47,9 @@ class MasayaServices
                 ->select(['id', 'hotelName', 'address'])
                 ->orderBy('hotelName')
                 ->get();
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
-
     }
 
     public function travelAgencies()
@@ -67,7 +66,6 @@ class MasayaServices
             $travelAgencies['travelAgencies'] = [];
 
             return $travelAgencies['travelAgencies'];
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -87,7 +85,6 @@ class MasayaServices
             // return $response['countries'];
 
             return Country::all();
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -109,31 +106,77 @@ class MasayaServices
             ];
 
             return $destinations;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function translate($string)
+    public function translate($string, $context = 'general')
     {
         // First try to find in messages translation file
         $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
         $translation = __($translationKey);
-        
+
         // If found in translation file, use it
         if ($translation !== $translationKey) {
-            echo $translation;
-            return;
+            return $translation;
         }
-        
+
         // Otherwise, use auto-translation for dynamic content
         $locale = session('locale', app()->getLocale());
         if ($locale !== 'en' && !empty($string)) {
-            $translated = \App\Helpers\AutoTranslationHelper::translate($string, $locale);
-            echo $translated;
-        } else {
-            echo $string;
+            return \App\Helpers\AutoTranslationHelper::translate($string, $locale, $context);
+        }
+
+        return $string;
+    }
+
+    public function translateHtml($html, $context = 'general')
+    {
+        if (empty($html)) {
+            return $html;
+        }
+
+        $locale = session('locale', app()->getLocale());
+        if ($locale === 'en') {
+            return $html;
+        }
+
+        try {
+            $dom = new \DOMDocument();
+            libxml_use_internal_errors(true);
+
+            // Handle UTF-8 encoding properly
+            // We wrap in a partial structure to ensure encoding is respected without full html/body tags
+            $html = mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8');
+
+            // Load HTML with options to minimize structural changes
+            $dom->loadHTML($html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+
+            $xpath = new \DOMXPath($dom);
+
+            // Select all text nodes that are not inside script or style tags
+            $nodes = $xpath->query('//text()[not(ancestor::script) and not(ancestor::style)]');
+
+            if ($nodes) {
+                foreach ($nodes as $node) {
+                    $text = trim($node->nodeValue);
+                    // Only translate substantial text
+                    if (!empty($text) && strlen($text) > 1) {
+                        // Translate the text content
+                        $translated = $this->translate($text, $context);
+                        $node->nodeValue = $translated;
+                    }
+                }
+            }
+
+            $result = $dom->saveHTML();
+            libxml_clear_errors();
+
+            return $result;
+        } catch (\Exception $e) {
+            Log::error('HTML Translation failed: ' . $e->getMessage());
+            return $html;
         }
     }
 
@@ -142,12 +185,12 @@ class MasayaServices
         // First try to find in messages translation file
         $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
         $translation = __($translationKey);
-        
+
         // If found in translation file, use it
         if ($translation !== $translationKey) {
             return $translation;
         }
-        
+
         // Otherwise, use auto-translation for dynamic content
         $locale = session('locale', app()->getLocale());
         if ($locale !== 'en' && !empty($string)) {
@@ -161,12 +204,12 @@ class MasayaServices
         // First try to find in messages translation file
         $translationKey = 'messages.' . strtolower(str_replace([' ', '-'], '_', $string));
         $translation = __($translationKey);
-        
+
         // If found in translation file, use it
         if ($translation !== $translationKey) {
             return $translation;
         }
-        
+
         // Otherwise, use auto-translation for dynamic content
         $locale = session('locale', app()->getLocale());
         if ($locale !== 'en' && !empty($string)) {
@@ -179,23 +222,23 @@ class MasayaServices
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
-        
+
         // Check if we have a cached rate for this session
         $cacheKey = 'currency_rate_' . $toCurrency;
         $cachedRate = Session::get($cacheKey);
-        
+
         if ($toCurrency != 'PHP') {
             if ($cachedRate) {
                 $rate = $cachedRate;
             } else {
-                $response = $this->client->get($this->baseUrl.'latest?base=PHP');
+                $response = $this->client->get($this->baseUrl . 'latest?base=PHP');
                 $data = json_decode($response->getBody(), true);
                 $rate = $data['rates'][$toCurrency] ?? 0;
                 // dd($rate, $data, $response);
                 if ($rate === 0) {
                     throw new \Exception('Currency conversion rate not found.');
                 }
-                
+
                 // Cache the rate for this session (valid for 1 hour)
                 Session::put($cacheKey, $rate);
             }
@@ -205,7 +248,7 @@ class MasayaServices
 
         $money =  new Money($amount * $rate, new Currency(Session::get('currency')), true);
         $symbol = $money->getCurrency()->getSymbol();
-        
+
         Session::put('currency_sign', $symbol);
 
         return $money;
@@ -215,23 +258,23 @@ class MasayaServices
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
-        
+
         // Check if we have a cached rate for this session
         $cacheKey = 'currency_rate_' . $toCurrency;
         $cachedRate = Session::get($cacheKey);
-        
+
         if ($toCurrency != 'PHP') {
             if ($cachedRate) {
                 $rate = $cachedRate;
             } else {
-                $response = $this->client->get($this->baseUrl.'latest?base=PHP');
+                $response = $this->client->get($this->baseUrl . 'latest?base=PHP');
                 $data = json_decode($response->getBody(), true);
                 $rate = $data['rates'][$toCurrency] ?? 0;
 
                 if ($rate === 0) {
                     throw new \Exception('Currency conversion rate not found.');
                 }
-                
+
                 // Cache the rate for this session
                 Session::put($cacheKey, $rate);
             }
@@ -242,31 +285,32 @@ class MasayaServices
         return ceil($amount * $rate);
     }
 
-    public function convertToPHPValue($amount){
+    public function convertToPHPValue($amount)
+    {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
-        
+
         // If the session currency is PHP, no conversion needed
         if ($toCurrency == 'PHP') {
             return ceil($amount);
         }
-        
+
         $rate = 1;
-        
+
         // Check if we have a cached rate for this session
         $cacheKey = 'currency_rate_to_php_' . $toCurrency;
         $cachedRate = Session::get($cacheKey);
-        
+
         if ($cachedRate) {
             $rate = $cachedRate;
         } else {
-            $response = $this->client->get($this->baseUrl.'latest?base='.$toCurrency);
+            $response = $this->client->get($this->baseUrl . 'latest?base=' . $toCurrency);
             $data = json_decode($response->getBody(), true);
             $rate = $data['rates']['PHP'] ?? 0;
 
             if ($rate === 0) {
                 throw new \Exception('Currency conversion rate not found.');
             }
-            
+
             // Cache the rate for this session
             Session::put($cacheKey, $rate);
         }
@@ -279,7 +323,7 @@ class MasayaServices
         try {
             $rate = 1;
             if ($currency != 'USD') {
-                $response = $this->client->get($this->baseUrl.'latest?base='.$currency, [
+                $response = $this->client->get($this->baseUrl . 'latest?base=' . $currency, [
                     'timeout' => 10, // 10 second timeout
                     'connect_timeout' => 5, // 5 second connection timeout
                 ]);
@@ -297,7 +341,7 @@ class MasayaServices
         } catch (\Exception $e) {
             // Log the error but don't fail the entire operation
             \Log::warning('Currency conversion failed: ' . $e->getMessage() . ' for currency: ' . $currency);
-            
+
             // Return a default conversion rate or the original amount
             // You can adjust this logic based on your business requirements
             if ($currency == 'PHP') {
@@ -313,24 +357,23 @@ class MasayaServices
         }
     }
 
-    public function convertToUsdValue($amount,$currency)
+    public function convertToUsdValue($amount, $currency)
     {
         $currency_rate = 1;
         if ($currency === 'PHP') {
-            return $amount*$currency_rate;
+            return $amount * $currency_rate;
         }
 
         $currencyRate = PreferenceCurrency::where('code', $currency)->first();
 
         if (!$currencyRate) {
-            return $amount*$currency_rate;
+            return $amount * $currency_rate;
         }
 
         $usdRate = $this->convertToUsd($currency, $amount);
         $rate = $usdRate * $$currencyRate->convert_rate;
-       
+
 
         return $rate;
     }
-
 }

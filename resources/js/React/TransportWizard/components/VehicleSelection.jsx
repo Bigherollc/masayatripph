@@ -18,7 +18,7 @@ const getVehicleImage = (vehicle) => {
 };
 
 function VehicleSelection() {
-    const { wizardData, updateWizardData, nextStep, prevStep } = useWizard();
+    const { wizardData, updateWizardData, nextStep, prevStep, t } = useWizard();
     const [vehicles, setVehicles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -47,7 +47,7 @@ function VehicleSelection() {
             setVehicles(result.vehicles || []);
         } catch (err) {
             console.error('Failed to fetch vehicles:', err);
-            setError('Failed to load available vehicles. Please try again.');
+            setError(t('error_loading_vehicles_retry', 'Failed to load available vehicles. Please try again.'));
         } finally {
             setLoading(false);
         }
@@ -79,7 +79,7 @@ function VehicleSelection() {
                     <div className="tw-flex tw-items-center tw-justify-center tw-h-64">
                         <div className="tw-text-center">
                             <div className="tw-animate-spin tw-rounded-full tw-h-12 tw-w-12 tw-border-b-2 tw-border-purple-600 tw-mx-auto tw-mb-4"></div>
-                            <p className="tw-text-gray-500">Finding available vehicles...</p>
+                            <p className="tw-text-gray-500">{t('finding_available_vehicles', 'Finding available vehicles...')}</p>
                         </div>
                     </div>
                 </div>
@@ -95,13 +95,13 @@ function VehicleSelection() {
                         <svg className="tw-w-16 tw-h-16 tw-mx-auto tw-text-red-400 tw-mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <h3 className="tw-text-xl tw-font-semibold tw-text-gray-800 tw-mb-2">Error Loading Vehicles</h3>
+                        <h3 className="tw-text-xl tw-font-semibold tw-text-gray-800 tw-mb-2">{t('error_loading_vehicles', 'Error Loading Vehicles')}</h3>
                         <p className="tw-text-gray-500 tw-mb-4">{error}</p>
                         <button
                             onClick={fetchAvailableVehicles}
                             className="tw-px-6 tw-py-2 tw-bg-purple-600 tw-text-white tw-rounded-xl hover:tw-bg-purple-700"
                         >
-                            Try Again
+                            {t('try_again', 'Try Again')}
                         </button>
                     </div>
                 </div>
@@ -116,10 +116,10 @@ function VehicleSelection() {
                 <div className="lg:tw-col-span-2">
                     <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-8">
                         <h1 className="tw-text-3xl tw-font-bold tw-text-gray-800 tw-mb-2">
-                            Choose your <span className="tw-text-purple-600">ride</span>
+                            {t('choose_your', 'Choose your')} <span className="tw-text-purple-600">{t('ride', 'ride')}</span>
                         </h1>
                         <p className="tw-text-gray-500 tw-mb-6">
-                            Select from our premium fleet of vehicles
+                            {t('select_premium_fleet', 'Select from our premium fleet of vehicles')}
                         </p>
 
                         {/* Filter Tabs */}
@@ -131,7 +131,7 @@ function VehicleSelection() {
                                     : 'tw-bg-gray-100 tw-text-gray-600 hover:tw-bg-gray-200'
                                     }`}
                             >
-                                All Vehicles
+                                {t('all_vehicles', 'All Vehicles')}
                             </button>
                             {vehicleTypes.map(type => (
                                 <button
@@ -153,7 +153,7 @@ function VehicleSelection() {
                                 <svg className="tw-w-16 tw-h-16 tw-mx-auto tw-text-gray-300 tw-mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
-                                <p className="tw-text-gray-500">No vehicles available for this service</p>
+                                <p className="tw-text-gray-500">{t('no_vehicles_available', 'No vehicles available for this service')}</p>
                             </div>
                         ) : (
                             <div className="tw-space-y-4">
@@ -203,13 +203,13 @@ function VehicleSelection() {
                                                         <svg className="tw-w-4 tw-h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                                         </svg>
-                                                        {vehicle.passenger_capacity} passengers
+                                                        {vehicle.passenger_capacity} {t('passengers', 'passengers')}
                                                     </div>
                                                     <div className="tw-flex tw-items-center tw-gap-1 tw-text-sm tw-text-gray-500">
                                                         <svg className="tw-w-4 tw-h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                                         </svg>
-                                                        {vehicle.luggage_capacity} bags
+                                                        {vehicle.luggage_capacity} {t('bags', 'bags')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -223,7 +223,7 @@ function VehicleSelection() {
                                                         </p>
                                                         {vehicle.estimate.total_points && (
                                                             <p className="tw-text-sm tw-font-medium tw-text-pink-600">
-                                                                or {vehicle.estimate.total_points?.toLocaleString()} Points
+                                                                {t('or', 'or')} {vehicle.estimate.total_points?.toLocaleString()} {t('points', 'Points')}
                                                             </p>
                                                         )}
                                                         {wizardData.serviceType === 'pickup_drop' && vehicle.estimate.distance_km && (
@@ -243,7 +243,7 @@ function VehicleSelection() {
                                                     <svg className="tw-w-5 tw-h-5" fill="currentColor" viewBox="0 0 24 24">
                                                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                                                     </svg>
-                                                    <span className="tw-text-sm tw-font-medium">Selected</span>
+                                                    <span className="tw-text-sm tw-font-medium">{t('selected', 'Selected')}</span>
                                                 </div>
                                             </div>
                                         )}
@@ -258,7 +258,7 @@ function VehicleSelection() {
                 <div className="lg:tw-col-span-1">
                     <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-6 tw-sticky tw-top-4">
                         <div className="tw-flex tw-items-center tw-justify-between tw-mb-6">
-                            <h2 className="tw-text-lg tw-font-semibold tw-text-gray-800">Booking Summary</h2>
+                            <h2 className="tw-text-lg tw-font-semibold tw-text-gray-800">{t('booking_summary', 'Booking Summary')}</h2>
                             <svg className="tw-w-5 tw-h-5 tw-text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
@@ -272,9 +272,9 @@ function VehicleSelection() {
                                 </svg>
                             </div>
                             <div>
-                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Service</p>
+                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('service', 'Service')}</p>
                                 <p className="tw-font-medium tw-text-gray-800">
-                                    {wizardData.serviceType === 'pickup_drop' ? 'Pickup & Drop' : 'Car Hire'}
+                                    {wizardData.serviceType === 'pickup_drop' ? t('pickup_drop', 'Pickup & Drop') : t('car_hire', 'Car Hire')}
                                 </p>
                             </div>
                         </div>
@@ -288,8 +288,8 @@ function VehicleSelection() {
                                 </svg>
                             </div>
                             <div>
-                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Pickup</p>
-                                <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.pickupAddress || 'Not set'}</p>
+                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('pickup', 'Pickup')}</p>
+                                <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.pickupAddress || t('not_set', 'Not set')}</p>
                             </div>
                         </div>
 
@@ -303,8 +303,8 @@ function VehicleSelection() {
                                     </svg>
                                 </div>
                                 <div>
-                                    <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Drop-off</p>
-                                    <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.dropoffAddress || 'Not set'}</p>
+                                    <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('dropoff', 'Drop-off')}</p>
+                                    <p className="tw-font-medium tw-text-gray-800 tw-text-sm">{wizardData.dropoffAddress || t('not_set', 'Not set')}</p>
                                 </div>
                             </div>
                         )}
@@ -317,16 +317,16 @@ function VehicleSelection() {
                                 </svg>
                             </div>
                             <div>
-                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">Schedule</p>
+                                <p className="tw-text-xs tw-text-gray-500 tw-uppercase">{t('schedule', 'Schedule')}</p>
                                 <p className="tw-font-medium tw-text-gray-800">
-                                    {wizardData.pickupDate ? new Date(wizardData.pickupDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not set'}
+                                    {wizardData.pickupDate ? new Date(wizardData.pickupDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : t('not_set', 'Not set')}
                                     {wizardData.pickupTime && `, ${wizardData.pickupTime}`}
                                 </p>
                                 {wizardData.serviceType === 'car_hire' && (
                                     <p className="tw-text-xs tw-text-gray-500">
-                                        Duration: {wizardData.hireDurationValue} {
-                                            wizardData.hireDurationType === 'hourly' ? 'hour(s)' :
-                                                wizardData.hireDurationType === 'half_day' ? 'half-day(s)' : 'day(s)'
+                                        {t('duration_label', 'Duration:')} {wizardData.hireDurationValue} {
+                                            wizardData.hireDurationType === 'hourly' ? t('hour_unit', 'hour(s)') :
+                                                wizardData.hireDurationType === 'half_day' ? t('half_day_unit', 'half-day(s)') : t('day_unit', 'day(s)')
                                         }
                                     </p>
                                 )}
@@ -337,7 +337,7 @@ function VehicleSelection() {
                         {wizardData.selectedVehicle && wizardData.estimate && (
                             <div className="tw-bg-purple-50 tw-rounded-xl tw-p-4 tw-mb-6">
                                 <div className="tw-flex tw-justify-between tw-items-center">
-                                    <span className="tw-text-gray-600">Estimated Total</span>
+                                    <span className="tw-text-gray-600">{t('estimated_total', 'Estimated Total')}</span>
                                     <span className="tw-text-2xl tw-font-bold tw-text-purple-600">
                                         {wizardData.estimate?.currency || wizardData.selectedVehicle.pricing?.currency || 'PHP'} {wizardData.estimate.total_fare?.toLocaleString()}
                                     </span>
@@ -354,7 +354,7 @@ function VehicleSelection() {
                                 : 'tw-bg-gray-200 tw-text-gray-500 tw-cursor-not-allowed'
                                 }`}
                         >
-                            Continue to Payment
+                            {t('continue_to_payment', 'Continue to Payment')}
                             <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
@@ -364,7 +364,7 @@ function VehicleSelection() {
                             onClick={prevStep}
                             className="tw-w-full tw-py-3 tw-text-gray-600 tw-font-medium hover:tw-text-gray-800 tw-mt-3"
                         >
-                            Back
+                            {t('back', 'Back')}
                         </button>
                     </div>
                 </div>

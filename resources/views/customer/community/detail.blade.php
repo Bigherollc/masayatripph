@@ -149,34 +149,37 @@
                     stroke="currentColor" width="20">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
                 </svg>
-                Back
+                {{ $masaya->translate('Back', 'community') }}
             </a>
-            <h1 class="article-title">{{ $blog->title }}</h1>
+            <h1 class="article-title">{{ $masaya->translate($blog->title, 'community') }}</h1>
             <div class="article-meta">
                 <div class="meta-item">
                     {{-- <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=2788&auto=format&fit=crop"
                         alt="Author" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;"> --}}
-                    <span>By {{ $blog->user->firstName ?? 'Jane Doe' }}</span>
+                    <span>{{ $masaya->translate('By', 'community') }} {{ $blog->user->firstName ?? 'Jane Doe' }}</span>
                 </div>
                 <div class="meta-item">
                     <i class="fa fa-calendar-alt"></i>
-                    <span>Published: {{ date('F d, Y', strtotime($blog->created_at)) }}</span>
+                    <span>{{ $masaya->translate('Published', 'community') }}:
+                        {{ date('F d, Y', strtotime($blog->created_at)) }}</span>
                 </div>
                 <div class="meta-item">
                     <i class="fa fa-tags"></i>
                     <div class="article-tags">
-                        <span>{{ $blog->category->name }}</span>
+                        <span>{{ $masaya->translate($blog->category->name, 'community') }}</span>
                     </div>
                 </div>
             </div>
             <div class="article-meta mt-2">
                 <div class="meta-item">
                     <i class="fa fa-globe"></i>
-                    <span>Country: {{ $blog->country }}</span>
+                    <span>{{ $masaya->translate('Country', 'community') }}:
+                        {{ $masaya->translate($blog->country, 'community') }}</span>
                 </div>
                 <div class="meta-item">
                     <i class="fa fa-map-marker-alt"></i>
-                    <span>State: {{ $blog->country }}</span>
+                    <span>{{ $masaya->translate('State', 'community') }}:
+                        {{ $masaya->translate($blog->state, 'community') }}</span>
                 </div>
             </div>
         </div>
@@ -185,7 +188,7 @@
 
     <section class="article-content">
         <div class="container">
-            {!! $blog->description !!}
+            {!! $masaya->translateHtml($blog->description, 'community') !!}
         </div>
     </section>
 @endsection

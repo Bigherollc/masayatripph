@@ -197,7 +197,8 @@
                                                     <td>{{ $transactionDiningDetail['voucher']['name'] ?? '' }}</td>
                                                     <td>{{ $transactionDiningDetail['voucherNo'] ?? '' }}</td>
                                                     <td>{{ $transactionDiningDetail['count'] ?? '' }}</td>
-                                                    <td>{{ $transactionDiningDetail['consumedAt'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['consumedAt'] == '0000-00-00' ? 'Not Consumed' : $transactionDiningDetail['consumedAt'] }}
+                                                    </td>
 
                                                     <td>
                                                         @if (!empty($transactionDiningDetail['created_at']))

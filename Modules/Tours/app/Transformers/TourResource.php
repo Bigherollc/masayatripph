@@ -69,14 +69,14 @@ class TourResource extends JsonResource
         return [
             // 'id' => Crypt::encryptString($this->id),
             'id' => $this->slug,
-            'name' => $voucher->voucherName,
+            'name' => (new \App\Services\MasayaServices)->translate($voucher->voucherName, ''),
             // 'price' => (new MasayaServices)->convert($price)->format(),
             'price' => $convertedPrice,
             'raw_price' => $price, // Optional: for frontend calculations
             'masaya_points' => $points,
             'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
-            'city' => $voucher->city,
-            'country' => $voucher->country,
+            'city' => (new \App\Services\MasayaServices)->translate($voucher->city, ''),
+            'country' => (new \App\Services\MasayaServices)->translate($voucher->country, ''),
             'pax' => $voucher->noOfPax,
             'has_dynamic_rate' => !is_null($rate),
             'currency' => $currency,
