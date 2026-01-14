@@ -45,12 +45,12 @@ export async function loadAirwallexSDK(env = 'demo') {
 
       // Initialize the SDK only once globally
       if (!window.__AIRWALLEX_INITIALIZED__) {
-        console.log('[Airwallex] Initializing SDK globally with env:', env === 'live' ? 'prod' : 'demo');
+        console.log('[Airwallex] Initializing SDK globally with env:', env);
         
         // Guard against multiple concurrent init calls globally
         if (!globalState.initPromise) {
           globalState.initPromise = module.init({
-            env: env === 'live' ? 'prod' : 'demo',
+            env: env,
             enabledElements: ['payments'],
           });
         }
