@@ -50,7 +50,7 @@ export async function loadAirwallexSDK(env = 'demo') {
         // Guard against multiple concurrent init calls globally
         if (!globalState.initPromise) {
           globalState.initPromise = module.init({
-            env: env === 'prod' ? 'prod' : 'demo',
+            env: env,
             enabledElements: ['payments'],
           });
         }
