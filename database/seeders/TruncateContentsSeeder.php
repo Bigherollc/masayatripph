@@ -17,11 +17,11 @@ class TruncateContentsSeeder extends Seeder
      */
     public function run()
     {
-        Schema::disableForeignKeyConstraints();
+        // Schema::disableForeignKeyConstraints();
 
-        DB::table('contents_translations')->truncate();
-        DB::table('contents')->truncate();
+        // DB::table('contents_translations')->truncate();
+        // DB::table('contents')->truncate();
 
-        Schema::enableForeignKeyConstraints();
+        // Schema::enableForeignKeyConstraints();
     }
 }
