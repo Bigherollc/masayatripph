@@ -144,6 +144,13 @@
                                             @endif
                                         </div>
                                     </div>
+                                    <h6 class="pt-4 text-primary">Hotel Confirmation Number</h6>
+                                    <div class="mb-3">
+                                        <input disabled type="text" name="hotelConfirmationNo"
+                                            placeholder="Enter Hotel Confirmation Number"
+                                            class="form-control payment-details" id="hotelConfirmationNo"
+                                            value="{{ $transaction['hotelConfirmationNo'] ?? '' }}">
+                                    </div>
                                     <h6 class="pt-4 text-primary">Payment Details</h6>
                                     <div class="mb-3">
                                         <label for="paymentReferenceNo" class="form-label payment-label">Payment Reference

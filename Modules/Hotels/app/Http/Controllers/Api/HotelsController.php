@@ -366,6 +366,16 @@ class HotelsController extends Controller
 
             $hotel->city = $this->masayaServices->translate($hotel->city, 'hotels');
             $hotel->country = $this->masayaServices->translate($hotel->country, 'hotels');
+            $hotel->hotelName = $this->masayaServices->translateContent('hotel', $hotel->id, 'title', $hotel->hotelName);
+            $hotel->description = $this->masayaServices->translateContent('hotel', $hotel->id, 'description', $hotel->description);
+
+            if ($hotel->cancellation && isset($hotel->cancellation[0])) {
+                $hotel->cancellation[0]->policy = $this->masayaServices->translateContent('hotel', $hotel->id, 'cancellation_policy', $hotel->cancellation[0]->policy);
+            }
+
+            if ($hotel->termsAndConditions && isset($hotel->termsAndConditions[0])) {
+                $hotel->termsAndConditions[0]->termsAndConditions = $this->masayaServices->translateContent('hotel', $hotel->id, 'terms_and_conditions', $hotel->termsAndConditions[0]->termsAndConditions);
+            }
 
             if ($hotel->roomType) {
                 foreach ($hotel->roomType as $rt) {

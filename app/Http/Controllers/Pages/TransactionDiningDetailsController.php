@@ -98,6 +98,7 @@ class TransactionDiningDetailsController extends Controller
             'pageType' => 'withHeader',
             'transactionDiningDetails' => $transactionDiningDetails,
             'dateRange' => $dateRange,
+            'today' => \Carbon\Carbon::today()->format('Y-m-d'),
         ]);
     }
 
@@ -444,38 +445,90 @@ class TransactionDiningDetailsController extends Controller
         ];
 
 
-        $columns = ['SI', 'Transaction ID', 'Amount', 'Payment Method', 'Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+        $columns = [
+            'ID',
+            'Booking Date',
+            'Booking Number',
+            'Customer Name',
+            'Merchant Name',
+            'Voucher Name',
+            'Validity Date',
+            'Quantity',
+            'Unit Price',
+            'Currency / PTS',
+            'Total Price',
+            'Redemption Date',
+            'Status',
+        ];
 
-        $callback = function () use ($transactionDiningDetails, $columns) {
+
+        $callback = function () use ($transactionDiningDetails) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
 
+            fputcsv($file, [
+                'ID',
+                'Booking Date',
+                'Booking Number',
+                'Customer Name',
+                'Merchant Name',
+                'Voucher Name',
+                'Validity Date',
+                'Quantity',
+                'Unit Price',
+                'Currency / PTS',
+                'Total Price',
+                'Redemption Date',
+                'Status',
+            ]);
+
+            $today = \Carbon\Carbon::today()->format('Y-m-d');
             $i = 0;
             foreach ($transactionDiningDetails as $detail) {
 
-                $i++;
-                $merchantName = $detail->voucher->restaurant->name ?? '';
+                // --- Safe values ---
+                $transaction = $detail->transactionDeals->transaction ?? null;
+                $voucher = $detail->voucher ?? null;
+                $restaurant = $voucher->restaurant ?? null;
 
-                $guestName = '';
-                if (isset($detail->transactionDeals->transaction->user)) {
-                    $guestName = ($detail->transactionDeals->transaction->user->firstName ?? '') . ' ' . ($detail->transactionDeals->transaction->user->lastName ?? '');
+                $consumedAt = $detail->consumedAt ?? null;
+                $validityTo = $voucher->validity_to ?? null;
+
+                // --- Status logic (same as Blade) ---
+                if ($consumedAt && $consumedAt !== '0000-00-00') {
+                    $status = 'Redeemed';
+                } elseif ($consumedAt === '0000-00-00' && $validityTo && $validityTo >= $today) {
+                    $status = 'Active';
+                } else {
+                    $status = 'Cancelled';
                 }
 
-                $voucherName = $detail->voucher->name ?? '';
+                // --- Payment method ---
+                $paymentMethod = $transaction->paymentMethod ?? '-';
+                $currencyOrPts = $paymentMethod === 'Masaya Points' ? 'PTS' : $transaction->currency;
 
+                // --- Customer name ---
+                $user = $transaction->user ?? null;
+                $customerName = $user
+                    ? trim(($user->firstName ?? '') . ' ' . ($user->lastName ?? ''))
+                    : 'N/A';
+
+                $i++;
                 $row = [
-                    'SI'             => $i,
-                    'Transaction ID' => $detail->id,
-                    'Amount' =>  $detail->transactionDeals->transaction->totalPrice,
-                    'Payment Method' => $detail->transactionDeals->transaction->paymentMethod,
-                    'Reference Number' => $detail->transactionDeals->transaction->transactionNumber,
-                    'Merchant'       => $merchantName,
-                    'Guest Name'     => $guestName,
-                    'Voucher Name'   => $voucherName,
-                    'Voucher No'     => $detail->voucherNo,
-                    'Count'          => $detail->count,
-                    'Consumed At'    => $detail->consumedAt ? date('F j, Y', strtotime($detail->consumedAt)) : 'N/A',
-                    'Created At'     => date('F j, Y', strtotime($detail->created_at)),
+                    $i,
+                    $detail->created_at ? $detail->created_at->format('M d, Y') : 'N/A',
+                    $transaction->transactionNumber ?? 'N/A',
+                    $customerName,
+                    $restaurant->name ?? 'N/A',
+                    $voucher->name ?? 'N/A',
+                    $validityTo ?? 'N/A',
+                    $detail->count ?? 'N/A',
+                    $voucher->selling_price ?? 'N/A',
+                    $currencyOrPts,
+                    $transaction->amountPaid ?? 'N/A',
+                    ($consumedAt && $consumedAt !== '0000-00-00')
+                        ? date('M d, Y', strtotime($consumedAt))
+                        : 'Not Consumed',
+                    $status,
                 ];
 
                 fputcsv($file, $row);
@@ -483,6 +536,7 @@ class TransactionDiningDetailsController extends Controller
 
             fclose($file);
         };
+
 
         return response()->stream($callback, 200, $headers);
     }

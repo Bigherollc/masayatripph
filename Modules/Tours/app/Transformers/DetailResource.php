@@ -40,6 +40,10 @@ class DetailResource extends JsonResource
             $voucherModel->setRelation('rate_for_date', $rate);
         }
 
+        if ($voucherModel) {
+            $voucherModel->travel_package_id_for_translation = $this->id;
+        }
+
         return [
             'id' => Crypt::encryptString($this->id),
             'details' => $voucherModel ? new VoucherResource($voucherModel) : null,
@@ -50,7 +54,9 @@ class DetailResource extends JsonResource
                 $this->relationLoaded('merchant') &&
                     $this->merchant->relationLoaded('merchantTermsAndConditions'),
                 function () {
-                    return (new \App\Services\MasayaServices)->translateHtml($this->merchant->merchantTermsAndConditions->termsAndConditions, 'tours') ?? null;
+                    $defaultTerms = $this->merchant->merchantTermsAndConditions->termsAndConditions ?? null;
+                    if (!$defaultTerms) return null;
+                    return (new \App\Services\MasayaServices)->translateContent('tour', $this->id, 'terms_and_conditions', $defaultTerms);
                 }
             )
         ];

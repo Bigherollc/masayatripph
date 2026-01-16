@@ -3,7 +3,10 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Content;
+use App\Models\ContentTranslation;
 use App\Models\Country;
+use App\Services\GeminiTranslator;
 use App\Services\MasayaServices;
 use App\Services\StorageService;
 use Illuminate\Http\Request;
@@ -14,6 +17,7 @@ use Modules\Dining\Models\RestaurantImage;
 use Modules\Dining\Models\RestaurantSchedule;
 use Intervention\Image\Laravel\Facades\Image;
 use Modules\Preference\Models\Currency;
+use Modules\Preference\Models\Language;
 
 class RestaurantController extends Controller
 {
@@ -275,6 +279,46 @@ class RestaurantController extends Controller
             }
         }
 
+        $content = Content::create([
+            'request_id' => $restaurant->id,
+            'request_type' => 'restaurant',
+            'title' => $restaurant->name,
+            'description' => $restaurant->description,
+            'terms_and_conditions' => $restaurant->termsAndConditions,
+            'language' => 'en',
+        ]);
+
+        $languages = Language::where('is_active', 1)
+            ->where('locale', '!=', 'en')
+            ->get();
+
+        foreach ($languages as $lang) {
+
+            // Check translation cache
+            $exists = ContentTranslation::where('content_id', $content->id)
+                ->where('language', $lang->locale)
+                ->first();
+
+            if ($exists) {
+                continue;
+            }
+
+            $translation = (new GeminiTranslator)->translateFields([
+                'title' => $content->title,
+                'description' => $content->description,
+                'terms_and_conditions' => $content->terms_and_conditions,
+            ], $lang->name);
+
+            ContentTranslation::create([
+                'content_id' => $content->id,
+                'language' => $lang->locale,
+                'title' => $translation['title'],
+                'description' => $translation['description'],
+                'terms_and_conditions' => $translation['terms_and_conditions'],
+            ]);
+        }
+
+
         // Redirect based on authenticated guard
         if (Auth::guard('partner')->check()) {
             return redirect()->route('partner.restaurant.index');
@@ -319,10 +363,10 @@ class RestaurantController extends Controller
         $restaurant->setRelation('restaurant_images', $restaurantImages);
 
         // Translate restaurant
-        $restaurant->name = $masayaServices->translate($restaurant->name, '');
-        $restaurant->description = $masayaServices->translate($restaurant->description, '');
+        $restaurant->name = $masayaServices->translateContent('restaurant', $restaurant->id, 'title', $restaurant->name);
+        $restaurant->description = $masayaServices->translateContent('restaurant', $restaurant->id, 'description', $restaurant->description);
         $restaurant->terms_and_conditions =
-            $masayaServices->translate($restaurant->terms_and_conditions, '');
+            $masayaServices->translateContent('restaurant', $restaurant->id, 'terms_and_conditions', $restaurant->terms_and_conditions);
 
         // Translate vouchers
         foreach ($restaurant->vouchers as $voucher) {
@@ -486,6 +530,79 @@ class RestaurantController extends Controller
                     'opening_times' => $data['opening_times'][$day] ?? null,
                     'closing_times' => $data['closing_times'][$day] ?? null,
                     'is_24_7' => $request->is_24_7 ? true : false,
+                ]);
+            }
+        }
+
+        $content = Content::where('request_id', $restaurant->id)
+            ->where('request_type', 'restaurant')
+            ->first();
+
+        if ($content) {
+            $hasChanges = $content->title !== $restaurant->name ||
+                $content->description !== $restaurant->description ||
+                $content->terms_and_conditions !== $restaurant->termsAndConditions;
+
+            if ($hasChanges) {
+                $content->update([
+                    'title' => $restaurant->name,
+                    'description' => $restaurant->description,
+                    'terms_and_conditions' => $restaurant->termsAndConditions,
+                ]);
+
+                $languages = Language::where('is_active', 1)
+                    ->where('locale', '!=', 'en')
+                    ->get();
+
+                foreach ($languages as $lang) {
+                    $translation = (new GeminiTranslator)->translateFields([
+                        'title' => $content->title,
+                        'description' => $content->description,
+                        'terms_and_conditions' => $content->terms_and_conditions,
+                    ], $lang->name);
+
+                    ContentTranslation::updateOrCreate(
+                        [
+                            'content_id' => $content->id,
+                            'language' => $lang->locale,
+                        ],
+                        [
+                            'title' => $translation['title'],
+                            'description' => $translation['description'],
+                            'terms_and_conditions' => $translation['terms_and_conditions'],
+                        ]
+                    );
+                }
+            }
+        } else {
+            $content = Content::create([
+                'request_id' => $restaurant->id,
+                'request_type' => 'restaurant',
+                'title' => $restaurant->name,
+                'description' => $restaurant->description,
+                'terms_and_conditions' => $restaurant->termsAndConditions,
+                'language' => 'en',
+            ]);
+
+            $languages = Language::where('is_active', 1)
+                ->where('locale', '!=', 'en')
+                ->get();
+
+            foreach ($languages as $lang) {
+                // Check translation cache - though create implies new usually, 
+                // but following pattern
+                $translation = (new GeminiTranslator)->translateFields([
+                    'title' => $content->title,
+                    'description' => $content->description,
+                    'terms_and_conditions' => $content->terms_and_conditions,
+                ], $lang->name);
+
+                ContentTranslation::create([
+                    'content_id' => $content->id,
+                    'language' => $lang->locale,
+                    'title' => $translation['title'],
+                    'description' => $translation['description'],
+                    'terms_and_conditions' => $translation['terms_and_conditions'],
                 ]);
             }
         }

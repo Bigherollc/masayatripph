@@ -29,10 +29,11 @@ class Transaction extends Model
         'hasReview',
         'additional_request',
         'intentId',
+        'is_modified',
     ];
 
     protected $casts = [
-        'additional_request'=> 'array'
+        'additional_request' => 'array'
     ];
 
     public function user()
@@ -61,6 +62,6 @@ class Transaction extends Model
 
     public function userVouchers()
     {
-        return $this->hasMany(UserVoucher::class,'transaction_id', 'id');
+        return $this->hasMany(UserVoucher::class, 'transaction_id', 'id');
     }
 }

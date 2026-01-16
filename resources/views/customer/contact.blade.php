@@ -567,7 +567,7 @@
                         <h3>{{ __('messages.contact_email_us') }}</h3>
                     </div>
                     <p>{{ __('messages.contact_email_desc') }}</p>
-                    <p><a href="mailto:booking@masayatrip.com">booking@masayatrip.com</a></p>
+                    <p><a href="mailto:customerservice@masayatrip.com">customerservice@masayatrip.com</a></p>
                 </div>
 
                 {{-- <div class="info-card">
@@ -582,14 +582,27 @@
                 <div class="info-card">
                     <div class="info-card-header">
                         <div class="info-icon">🏢</div>
-                        <h3>{{ __('messages.contact_visit_office') }}</h3>
+                        <h3>Visit our Local Office </h3>
                     </div>
-                    <p><strong>{{ __('messages.contact_hk_office') }}</strong></p>
-                    <p>Unit 1603, The L.Plaza,
+                    <p><strong>Masaya Tour Indonesia </strong></p>
+                    <p>Jl. Bypass Ngurah Rai No.66x,
                         <br>
-                        367-375 Queen's Road Central
-                        <br>Sheung Wan<br>Hong Kong
+                        Kuta, Kec. Kuta, Kabupaten Badung, Bali 80361, Indonesia
                     </p>
+                    <p>Tel. Number : +62 3 61-9599576</p>
+                    {{-- </div>
+
+                <div class="info-card"> --}}
+                    {{-- <div class="info-card-header">
+                        <div class="info-icon">🏢</div>
+                        <h3>Masaya Trip Ph </h3>
+                    </div> --}}
+                    <p><strong>Masaya Trip Ph </strong></p>
+                    <p>Alabang Business Tower Acacia Ave,
+                        <br>
+                        Muntinlupa, Metro Manila, Philippines
+                    </p>
+                    <p>Tel. Number : +63 288019702</p>
                 </div>
 
             </div>
@@ -619,13 +632,15 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="name">{{ __('messages.contact_full_name') }} <span>*</span></label>
-                            <input type="text" id="name" name="name" class="form-control" required placeholder="{{ __('messages.enter_name') }}">
+                            <input type="text" id="name" name="name" class="form-control" required
+                                placeholder="{{ __('messages.enter_name') }}">
                             <span class="field-error" id="error-name"></span>
                         </div>
 
                         <div class="form-group">
                             <label for="email">{{ __('messages.contact_email_address') }} <span>*</span></label>
-                            <input type="email" id="email" name="email" class="form-control" required placeholder="{{ __('messages.enter_email') }}">
+                            <input type="email" id="email" name="email" class="form-control" required
+                                placeholder="{{ __('messages.enter_email') }}">
                             <span class="field-error" id="error-email"></span>
                         </div>
                     </div>
@@ -633,24 +648,28 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="phone">{{ __('messages.contact_phone_number') }}</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="{{ __('messages.enter_phone') }}">
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                placeholder="{{ __('messages.enter_phone') }}">
                             <span class="field-error" id="error-phone"></span>
                         </div>
 
                         <div class="form-group">
                             <label for="subject">{{ __('messages.contact_subject') }}</label>
-                            <input type="text" id="subject" name="subject" class="form-control" placeholder="{{ __('messages.enter_subject') }}">
+                            <input type="text" id="subject" name="subject" class="form-control"
+                                placeholder="{{ __('messages.enter_subject') }}">
                             <span class="field-error" id="error-subject"></span>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label for="message">{{ __('messages.contact_message') }} <span>*</span></label>
-                        <textarea id="message" name="message" class="form-control" required placeholder="{{ __('messages.contact_message_placeholder') }}"></textarea>
+                        <textarea id="message" name="message" class="form-control" required
+                            placeholder="{{ __('messages.contact_message_placeholder') }}"></textarea>
                         <span class="field-error" id="error-message"></span>
                     </div>
 
-                    <button type="submit" id="contactus-submit-btn" class="submit-btn">{{ __('messages.contact_send_button') }}</button>
+                    <button type="submit" id="contactus-submit-btn"
+                        class="submit-btn">{{ __('messages.contact_send_button') }}</button>
                 </form>
             </div>
         </div>
@@ -659,12 +678,12 @@
 
 
 @section('customPageJS')
- <script>
-        document.addEventListener('DOMContentLoaded', function () {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('contactUsForm');
             const submitBtn = document.getElementById('contactus-submit-btn');
 
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', function(e) {
                 e.preventDefault();
 
                 // Clear old errors
@@ -677,68 +696,68 @@
                 const formData = new FormData(form);
 
                 fetch("{{ route('contact.submit') }}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                        'Accept': 'application/json'
-                    },
-                    body: formData
-                })
-                .then(async response => {
-                    const data = await response.json();
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    })
+                    .then(async response => {
+                        const data = await response.json();
 
-                    if (response.ok) {
-                        // ✅ Success Message
-                        form.reset();
-                        Swal.fire({
-                            icon: 'success',
-                            title: '{{ __('messages.contact_success_title') }}',
-                            text: data.message || "{{ __('messages.contact_success_message') }}",
-                            confirmButtonColor: '#667eea'
-                        });
-                    } else if (response.status === 422) {
-                        // ⚠️ Validation errors
-                        const errors = data.errors;
-                        for (const [field, messages] of Object.entries(errors)) {
-                            const errorEl = document.getElementById(`error-${field}`);
-                            const inputEl = document.getElementById(field);
-                            if (errorEl) errorEl.textContent = messages[0];
-                            if (inputEl) inputEl.classList.add('is-invalid');
+                        if (response.ok) {
+                            // ✅ Success Message
+                            form.reset();
+                            Swal.fire({
+                                icon: 'success',
+                                title: '{{ __('messages.contact_success_title') }}',
+                                text: data.message ||
+                                    "{{ __('messages.contact_success_message') }}",
+                                confirmButtonColor: '#667eea'
+                            });
+                        } else if (response.status === 422) {
+                            // ⚠️ Validation errors
+                            const errors = data.errors;
+                            for (const [field, messages] of Object.entries(errors)) {
+                                const errorEl = document.getElementById(`error-${field}`);
+                                const inputEl = document.getElementById(field);
+                                if (errorEl) errorEl.textContent = messages[0];
+                                if (inputEl) inputEl.classList.add('is-invalid');
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: '{{ __('messages.contact_validation_error') }}',
+                                text: '{{ __('messages.contact_validation_error_desc') }}',
+                                confirmButtonColor: '#667eea'
+                            });
+                        } else {
+                            // ❌ Unexpected Error
+                            Swal.fire({
+                                icon: 'error',
+                                title: '{{ __('messages.contact_error_title') }}',
+                                text: '{{ __('messages.contact_error_desc') }}',
+                                confirmButtonColor: '#667eea'
+                            });
                         }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
                         Swal.fire({
                             icon: 'error',
-                            title: '{{ __('messages.contact_validation_error') }}',
-                            text: '{{ __('messages.contact_validation_error_desc') }}',
+                            title: '{{ __('messages.contact_network_error') }}',
+                            text: '{{ __('messages.contact_network_error_desc') }}',
                             confirmButtonColor: '#667eea'
                         });
-                    } else {
-                        // ❌ Unexpected Error
-                        Swal.fire({
-                            icon: 'error',
-                            title: '{{ __('messages.contact_error_title') }}',
-                            text: '{{ __('messages.contact_error_desc') }}',
-                            confirmButtonColor: '#667eea'
-                        });
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: '{{ __('messages.contact_network_error') }}',
-                        text: '{{ __('messages.contact_network_error_desc') }}',
-                        confirmButtonColor: '#667eea'
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '{{ __('messages.contact_send_button') }}';
                     });
-                })
-                .finally(() => {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = '{{ __('messages.contact_send_button') }}';
-                });
             });
         });
     </script>
 
     <!-- SweetAlert2 for beautiful notifications -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 @endsection

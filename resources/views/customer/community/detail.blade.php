@@ -151,7 +151,7 @@
                 </svg>
                 {{ $masaya->translate('Back', 'community') }}
             </a>
-            <h1 class="article-title">{{ $masaya->translate($blog->title, 'community') }}</h1>
+            <h1 class="article-title">{{ $masaya->translateContent('post', $blog->id, 'title', $blog->title) }}</h1>
             <div class="article-meta">
                 <div class="meta-item">
                     {{-- <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=2788&auto=format&fit=crop"
@@ -188,7 +188,7 @@
 
     <section class="article-content">
         <div class="container">
-            {!! $masaya->translateHtml($blog->description, 'community') !!}
+            {!! $masaya->translateContent('post', $blog->id, 'description', $blog->description) !!}
         </div>
     </section>
 @endsection

@@ -260,6 +260,12 @@
                                             }}</p>
                                         </div>
                                         <div class="d-flex flex-column"
+                                            v-if="details?.transaction.details?.validity_to">
+                                            <h6 class="text-sm mb-1">Valid Till</h6>
+                                            <p class="text-md text-gray-6">{{ details?.transaction.details.validity_to
+                                            }}</p>
+                                        </div>
+                                        <div class="d-flex flex-column"
                                             v-if="details?.transaction.customer_details?.vouchers">
                                             <h6 class="text-sm mb-1">Total Vouchers</h6>
                                             <p class="text-md text-gray-6">{{

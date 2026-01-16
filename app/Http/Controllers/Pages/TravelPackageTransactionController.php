@@ -87,6 +87,7 @@ class TravelPackageTransactionController extends Controller
                 'transactions.orderDate as order_date',
                 'transactions.amountPaid as amount_paid',
                 'transactions.paymentMethod as payment_method',
+                'transactions.currency',
                 'guestInformation.fullname as guest_name',
                 'merchants.merchantName as merchant_name',
                 'transactions.transactionNumber',
@@ -94,7 +95,9 @@ class TravelPackageTransactionController extends Controller
                 'transactionTravelPackageDetails.count as quantity',
                 'transactionTravelPackageDetails.desiredDate as desired_date',
                 'transactionStatus.transactionStatus as status',
-                'transactions.currency'
+                'transactions.currency',
+                'transactions.totalPrice',
+                'transactions.unitPrice',
             ])
                 ->orderBy('order_date', 'desc')
                 ->paginate($request->get('perPage', 10));
@@ -132,7 +135,9 @@ class TravelPackageTransactionController extends Controller
             $masayaPoints = 0;
             if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
                 foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
-                    $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                    if (isset($detail['travelPackage']['voucher']['masayaPoints'])) {
+                        $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                    }
                 }
             }
 
@@ -245,8 +250,8 @@ class TravelPackageTransactionController extends Controller
                 'used' => TransactionStatus::used(),
                 'earn' => TransactionStatus::earn(),
                 'forfeited' => TransactionStatus::forfeited(),
-                'voucher' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher'],
-                'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
+                'voucher' => data_get($transaction, 'transaction.transactionDeal.0.transactionTravelPackageDetail.0.travelPackage.voucher'),
+                'travelPackage' => data_get($transaction, 'transaction.transactionDeal.0.transactionTravelPackageDetail.0.travelPackage'),
                 'bookingStatus' => $bookingStatuses,
             ]);
         } catch (\Exception $e) {
@@ -277,6 +282,9 @@ class TravelPackageTransactionController extends Controller
                 'transactionTravelPackageDetails.count as quantity',
                 'transactionTravelPackageDetails.desiredDate as desired_date',
                 'transactionStatus.transactionStatus as status',
+                'transactions.currency',
+                'transactions.totalPrice',
+                'transactions.unitPrice',
             ])
             ->orderBy('order_date', 'desc')
             ->get();
@@ -298,15 +306,16 @@ class TravelPackageTransactionController extends Controller
 
         $columns = [
             'ID',
-            'Transaction No.',
-            'Travel Package',
-            'Quantity',
-            'Merchant',
-            'User',
-            'Order Date',
-            'Desired Date',
-            'Payment Method',
-            'Amount Paid',
+            'BOOKING DATE',
+            'BOOKING NUMBER',
+            'CUSTOMER NAME ',
+            'MERCHANT NAME',
+            'PRODUCT DESCRIPTION',
+            'DESIRED DATE',
+            'QUANTITY',
+            'UNIT PRICE ',
+            'CURRENCY OR PTS ',
+            'TOTAL PRICE',
             'Status'
         ];
         $callback = function () use ($transactionTravelDetails, $columns) {
@@ -316,15 +325,16 @@ class TravelPackageTransactionController extends Controller
             foreach ($transactionTravelDetails as $detail) {
                 fputcsv($file, [
                     $detail->id,
-                    $detail->transactionNumber,
-                    $detail->travel_package_name,
-                    $detail->quantity,
-                    $detail->merchant_name ?? '-',
-                    $detail->guest_name ?? '-',
                     $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
+                    $detail->transactionNumber,
+                    $detail->guest_name ?? '-',
+                    $detail->merchant_name ?? '-',
+                    $detail->voucher_name ?? '-',
                     $detail->desired_date ? date('M j, Y', strtotime($detail->desired_date)) : '--',
-                    $detail->payment_method,
-                    ($detail->currency ?? '') . ' ' . number_format($detail->amount_paid, 2),
+                    $detail->quantity,
+                    $detail->unitPrice,
+                    $detail->payment_method === 'Masaya Points' ? 'PTS' : $detail->currency ?? 'N/A',
+                    number_format($detail->amount_paid, 2),
                     $detail->status
                 ]);
             }

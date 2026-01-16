@@ -63,8 +63,8 @@ class VoucherResource extends JsonResource
         $masayaServices = new MasayaServices;
         $convertedPrice = $masayaServices->convertValue($basePrice, $currency);
         return [
-            'name' => (new \App\Services\MasayaServices)->translate($this->voucherName, ''),
-            'description' => (new \App\Services\MasayaServices)->translate($this->description, ''),
+            'name' => (new \App\Services\MasayaServices)->translateContent('tour', $this->travel_package_id_for_translation ?? $this->travelPackage->id, 'title', $this->voucherName),
+            'description' => (new \App\Services\MasayaServices)->translateContent('tour', $this->travel_package_id_for_translation ?? $this->travelPackage->id, 'description', $this->description),
             'quantity'    => $this->quantity,
             'pax'         => $this->noOfPax,
 
@@ -87,8 +87,8 @@ class VoucherResource extends JsonResource
             'images' => ImageResource::collection(
                 $this->whenLoaded('voucherImage') ? $this->voucherImage : []
             ),
-            'package_inclusions' => $this->custom_inclusions !== "" ? (new \App\Services\MasayaServices)->translateHtml($this->custom_inclusions, 'tours') : 'N/A',
-            'package_exclusions' => $this->custom_exclusions !== "" ? (new \App\Services\MasayaServices)->translateHtml($this->custom_exclusions, 'tours') : 'N/A',
+            'package_inclusions' => $this->custom_inclusions !== "" ? (new \App\Services\MasayaServices)->translateContent('tour', $this->travel_package_id_for_translation ?? $this->travelPackage->id, 'inclusions', $this->custom_inclusions) : 'N/A',
+            'package_exclusions' => $this->custom_exclusions !== "" ? (new \App\Services\MasayaServices)->translateContent('tour', $this->travel_package_id_for_translation ?? $this->travelPackage->id, 'exclusions', $this->custom_exclusions) : 'N/A',
 
             'has_dynamic_rate' => !is_null($rate),
             'expired'          => \Carbon\Carbon::parse($this->validUntil)->isPast(),

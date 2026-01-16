@@ -11,7 +11,7 @@ class FacilityController extends Controller
     public function fetchAllFacilities()
     {
         try {
-            $facilities = Facility::with('category')->get();
+            $facilities = Facility::with('category')->where('status', 'active')->get();
 
             return response()->json(['message' => 'success', 'facilities' => $facilities], 200);
         } catch (\Exception $e) {

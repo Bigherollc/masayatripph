@@ -194,6 +194,7 @@ class CheckoutController extends Controller
 
     public function payWithMasaya($id, Request $request, HotelBookingService $hotelBookingService)
     {
+
         try {
             $transaction = Transaction::with(['userVouchers', 'userVouchers.voucherRestaurant', 'transactionDeal'])->where('id', $id)->first();
 
@@ -232,7 +233,7 @@ class CheckoutController extends Controller
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
                 $transaction->transactionStatusId = $status->id;
-                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->transactionNumber = $this->generateTransactionNo($transaction->transactionDeal->first()->transactionTypeId);
                 $transaction->paymentMethod = \App\Enums\TransactionPaymentMethods::MASAYA_POINTS->value;
                 $transaction->amountPaid = $request['amount'];
                 $transaction->save();
@@ -384,7 +385,7 @@ class CheckoutController extends Controller
                 $alreadyPaid = $transaction->transactionStatusId === $status->id;
 
                 $transaction->transactionStatusId = $status->id;
-                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->transactionNumber = $this->generateTransactionNo($deal->transactionTypeId);
                 $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
                 $transaction->currency = $intent['currency'];
                 $transaction->amountPaid = $intent['amount'];
@@ -538,13 +539,22 @@ class CheckoutController extends Controller
             throw $exception;
         }
     }
-    public function generateTransactionNo()
+    public function generateTransactionNo($transactionTypeId)
     {
         try {
             $paid = TransactionStatus::paid();
             $currentYear = date('Y');
             $count = Transaction::where('transactionNumber', '!=', null)->count();
             $transactionNo = 'MASAYA-' . $currentYear . '-' . sprintf('%04d', $count + 1);
+            if ($transactionTypeId == 1) {
+                $transactionNo = 'HTL-' . $currentYear . '-' . sprintf('%04d', $count + 1);
+            } elseif ($transactionTypeId == 2) {
+                $transactionNo = 'TOR-' . $currentYear . '-' . sprintf('%04d', $count + 1);
+            } elseif ($transactionTypeId == 3) {
+                $transactionNo = 'TRN-' . $currentYear . '-' . sprintf('%04d', $count + 1);
+            } elseif ($transactionTypeId == 4) {
+                $transactionNo = 'DIN-' . $currentYear . '-' . sprintf('%04d', $count + 1);
+            }
 
             // return $transactionNo;
             return $transactionNo;

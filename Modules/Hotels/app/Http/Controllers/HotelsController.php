@@ -246,6 +246,21 @@ class HotelsController extends Controller
             $hotelData = $this->hotelRepository->getHotelDetails($id, $request);
             $reviews   = $this->hotelRepository->getHotelReviews($id);
 
+            // Translate Hotel Data
+            $masayaServices = app(MasayaServices::class);
+            $hotelData['hotel']['hotelName'] = $masayaServices->translateContent('hotel', $hotelData['hotel']['id'], 'title', $hotelData['hotel']['hotelName']);
+            $hotelData['hotel']['description'] = $masayaServices->translateContent('hotel', $hotelData['hotel']['id'], 'description', $hotelData['hotel']['description']);
+
+            // Cancellation Policy
+            if (!empty($hotelData['hotel']['cancellation']) && isset($hotelData['hotel']['cancellation'][0])) {
+                $hotelData['hotel']['cancellation'][0]['policy'] = $masayaServices->translateContent('hotel', $hotelData['hotel']['id'], 'cancellation_policy', $hotelData['hotel']['cancellation'][0]['policy']);
+            }
+
+            // Terms
+            if (!empty($hotelData['hotel']['terms_and_conditions']) && isset($hotelData['hotel']['terms_and_conditions'][0])) {
+                $hotelData['hotel']['terms_and_conditions'][0]['termsAndConditions'] = $masayaServices->translateContent('hotel', $hotelData['hotel']['id'], 'terms_and_conditions', $hotelData['hotel']['terms_and_conditions'][0]['termsAndConditions']);
+            }
+
             // Process each room
             foreach ($hotelData['rooms'] as $index => $room) {
                 $hotelData['rooms'][$index]['userRating'] = 0;

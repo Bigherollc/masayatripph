@@ -20,6 +20,7 @@ class TransactionHotelDetail extends Model
         'count',
         'checkIn',
         'checkOut',
+        'hotelConfirmationNo',
     ];
 
     public function transactionDeal()

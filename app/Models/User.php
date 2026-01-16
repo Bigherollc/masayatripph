@@ -262,6 +262,7 @@ class User extends Authenticatable
     public function diningVouchers()
     {
         return $this->hasMany(UserVoucher::class, 'user_id', 'id')
+            ->with('voucherRestaurant')
             ->where('is_redeem', false)
             ->where('status', 'confirmed');
     }

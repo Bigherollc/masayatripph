@@ -11,7 +11,7 @@ class FacilityCategoryController extends Controller
     public function fetchAllFacilityCategories()
     {
         try {
-            $categories = FacilityCategory::all();
+            $categories = FacilityCategory::where('status', 'active')->get();
 
             return response()->json(['message' => 'success', 'categories' => $categories], 200);
         } catch (\Exception $e) {
@@ -30,7 +30,7 @@ class FacilityCategoryController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Add Facility Category',
-                'description' => 'Added '.$request->input('category').'  in Facility Categories',
+                'description' => 'Added ' . $request->input('category') . '  in Facility Categories',
             ]);
 
             $category->save();
@@ -63,7 +63,7 @@ class FacilityCategoryController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Update Facility Category',
-                'description' => 'Updated '.$request->input('category').'  in Facility Categories',
+                'description' => 'Updated ' . $request->input('category') . '  in Facility Categories',
             ]);
 
             return response()->json(['message' => 'Facility Category Updated!'], 200);

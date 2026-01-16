@@ -54,5 +54,10 @@ return [
         'secret' => env('NOCAPTCHA_SECRET', '6LeHIpMrAAAAAERqA-qt681raZc_spaLAzgXj23w'),
         'url' => 'https://www.google.com/recaptcha/api/siteverify',
     ],
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'endpoint' => 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    ],
+
 
 ];

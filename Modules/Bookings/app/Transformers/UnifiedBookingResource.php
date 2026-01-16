@@ -221,6 +221,7 @@ class UnifiedBookingResource extends JsonResource
             'details' => [
                 'voucher_no' => $diningDetail->voucherNo ?? null,
                 'voucher_name' => $voucher_restaurant->name ?? 'N/A',
+                'validity_to' => $voucher_restaurant->validity_to ?? 'N/A',
                 'discount_type' => $voucher_restaurant->discount_type ?? null,
                 'discount_value' => $voucher_restaurant->discount_value ?? null,
                 'description' => $voucher_restaurant->description ?? null,
