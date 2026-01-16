@@ -590,13 +590,14 @@
                         Kuta, Kec. Kuta, Kabupaten Badung, Bali 80361, Indonesia
                     </p>
                     <p>Tel. Number : +62 3 61-9599576</p>
-                </div>
+                    {{-- </div>
 
-                <div class="info-card">
-                    <div class="info-card-header">
+                <div class="info-card"> --}}
+                    {{-- <div class="info-card-header">
                         <div class="info-icon">🏢</div>
                         <h3>Masaya Trip Ph </h3>
-                    </div>
+                    </div> --}}
+                    <p>Masaya Trip Ph </p>
                     <p><strong>Office Address </strong></p>
                     <p>Alabang Business Tower Acacia Ave,
                         <br>
