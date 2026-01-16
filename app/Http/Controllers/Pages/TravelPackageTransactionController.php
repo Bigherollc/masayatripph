@@ -249,8 +249,8 @@ class TravelPackageTransactionController extends Controller
                 'paid' => TransactionStatus::paid(),
                 'used' => TransactionStatus::used(),
                 'earn' => TransactionStatus::earn(),
-                'voucher' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher'],
-                'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
+                'voucher' => data_get($transaction, 'transaction.transaction_deal.0.transaction_travel_package_detail.0.travel_package.voucher'),
+                'travelPackage' => data_get($transaction, 'transaction.transaction_deal.0.transaction_travel_package_detail.0.travel_package'),
                 'bookingStatus' => $bookingStatuses,
             ]);
         } catch (\Exception $e) {
