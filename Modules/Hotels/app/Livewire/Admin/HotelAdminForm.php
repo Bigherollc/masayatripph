@@ -24,6 +24,10 @@ use function Laravel\Prompts\select;
 use Livewire\Attributes\Validate;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Str;
+use App\Models\Content;
+use App\Models\ContentTranslation;
+use Modules\Preference\Models\Language;
+use App\Services\GeminiTranslator;
 
 class HotelAdminForm extends Component
 {
@@ -514,6 +518,39 @@ class HotelAdminForm extends Component
                         'status' => 1,
                     ]);
                 }
+
+                // Translation Logic
+                $content = Content::create([
+                    'request_id' => $hotel->id,
+                    'request_type' => 'hotel',
+                    'title' => $hotel->hotelName,
+                    'description' => $hotel->description,
+                    'terms_and_conditions' => $this->termsAndConditions ?: '',
+                    'cancellation_policy' => $this->policy ?: '',
+                    'language' => 'en',
+                ]);
+
+                $languages = Language::where('is_active', 1)
+                    ->where('locale', '!=', 'en')
+                    ->get();
+
+                foreach ($languages as $lang) {
+                    $translation = (new GeminiTranslator)->translateFields([
+                        'title' => $content->title,
+                        'description' => $content->description,
+                        'terms_and_conditions' => $content->terms_and_conditions,
+                        'cancellation_policy' => $content->cancellation_policy,
+                    ], $lang->name);
+
+                    ContentTranslation::create([
+                        'content_id' => $content->id,
+                        'language' => $lang->locale,
+                        'title' => $translation['title'],
+                        'description' => $translation['description'],
+                        'terms_and_conditions' => $translation['terms_and_conditions'],
+                        'cancellation_policy' => $translation['cancellation_policy'] ?? '',
+                    ]);
+                }
             });
         } catch (\Throwable $e) {
 
@@ -650,6 +687,85 @@ class HotelAdminForm extends Component
                     'termsAndConditions' => $this->termsAndConditions,
                     'status' => 1,
                 ]);
+            }
+
+            // Update Content and Translations
+            $content = Content::where('request_id', $hotel->id)
+                ->where('request_type', 'hotel')
+                ->first();
+
+            if ($content) {
+                $hasChanges = $content->title !== $hotel->hotelName ||
+                    $content->description !== $hotel->description ||
+                    $content->terms_and_conditions !== ($this->termsAndConditions ?: '') ||
+                    $content->cancellation_policy !== ($this->policy ?: '');
+
+                if ($hasChanges) {
+                    $content->update([
+                        'title' => $hotel->hotelName,
+                        'description' => $hotel->description,
+                        'terms_and_conditions' => $this->termsAndConditions ?: '',
+                        'cancellation_policy' => $this->policy ?: '',
+                    ]);
+
+                    $languages = Language::where('is_active', 1)
+                        ->where('locale', '!=', 'en')
+                        ->get();
+
+                    foreach ($languages as $lang) {
+                        $translation = (new GeminiTranslator)->translateFields([
+                            'title' => $content->title,
+                            'description' => $content->description,
+                            'terms_and_conditions' => $content->terms_and_conditions,
+                            'cancellation_policy' => $content->cancellation_policy,
+                        ], $lang->name);
+
+                        ContentTranslation::updateOrCreate(
+                            [
+                                'content_id' => $content->id,
+                                'language' => $lang->locale,
+                            ],
+                            [
+                                'title' => $translation['title'],
+                                'description' => $translation['description'],
+                                'terms_and_conditions' => $translation['terms_and_conditions'],
+                                'cancellation_policy' => $translation['cancellation_policy'] ?? '',
+                            ]
+                        );
+                    }
+                }
+            } else {
+                $content = Content::create([
+                    'request_id' => $hotel->id,
+                    'request_type' => 'hotel',
+                    'title' => $hotel->hotelName,
+                    'description' => $hotel->description,
+                    'terms_and_conditions' => $this->termsAndConditions ?: '',
+                    'cancellation_policy' => $this->policy ?: '',
+                    'language' => 'en',
+                ]);
+
+                $languages = Language::where('is_active', 1)
+                    ->where('locale', '!=', 'en')
+                    ->get();
+
+                foreach ($languages as $lang) {
+                    $translation = (new GeminiTranslator)->translateFields([
+                        'title' => $content->title, // Use title from content
+                        'description' => $content->description,
+                        'terms_and_conditions' => $content->terms_and_conditions,
+                        'cancellation_policy' => $content->cancellation_policy,
+                    ], $lang->name);
+
+                    ContentTranslation::create([
+                        'content_id' => $content->id,
+                        'language' => $lang->locale,
+                        'title' => $translation['title'],
+                        'description' => $translation['description'],
+                        'terms_and_conditions' => $translation['terms_and_conditions'],
+                        'cancellation_policy' => $translation['cancellation_policy'] ?? '',
+                    ]);
+                }
             }
         });
     }

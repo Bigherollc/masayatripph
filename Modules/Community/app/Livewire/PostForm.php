@@ -16,6 +16,10 @@ use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\StorageSetting\Models\StorageSetting;
+use App\Models\Content;
+use App\Models\ContentTranslation;
+use Modules\Preference\Models\Language;
+use App\Services\GeminiTranslator;
 
 class PostForm extends Component
 {
@@ -63,7 +67,7 @@ class PostForm extends Component
         if ($this->featured_image) {
             $rules['featured_image'] = 'image|mimes:jpeg,jpg,png,webp|max:2048';
         }
-        
+
         if ($this->cover_image) {
             $rules['cover_image'] = 'image|mimes:jpeg,jpg,png,webp|max:2048';
         }
@@ -78,7 +82,7 @@ class PostForm extends Component
         if (!file_exists($livewireTmpPath)) {
             mkdir($livewireTmpPath, 0755, true);
         }
-        
+
         // Ensure posts directory exists
         $disk = StorageSetting::getDefaultDisk();
         if (!Storage::disk($disk)->exists('uploads/posts')) {
@@ -233,20 +237,92 @@ class PostForm extends Component
                 }
             }
 
-            DB::commit();
-            
-            session()->flash('success', $this->id ? 'Post updated successfully.' : 'Post created successfully.');
-            
-            return redirect()->route('community.index');
 
+
+            // Translation Logic
+            $content = Content::where('request_id', $post->id)
+                ->where('request_type', 'post')
+                ->first();
+
+            if ($content) {
+                $hasChanges = $content->title !== $this->title ||
+                    $content->description !== $this->description;
+
+                if ($hasChanges) {
+                    $content->update([
+                        'title' => $this->title,
+                        'description' => $this->description,
+                        'terms_and_conditions' => '',
+                    ]);
+
+                    $languages = Language::where('is_active', 1)
+                        ->where('locale', '!=', 'en')
+                        ->get();
+
+                    foreach ($languages as $lang) {
+                        $translation = (new GeminiTranslator)->translateFields([
+                            'title' => $content->title,
+                            'description' => $content->description,
+                            'terms_and_conditions' => '',
+                        ], $lang->name);
+
+                        ContentTranslation::updateOrCreate(
+                            [
+                                'content_id' => $content->id,
+                                'language' => $lang->locale,
+                            ],
+                            [
+                                'title' => $translation['title'],
+                                'description' => $translation['description'],
+                                'terms_and_conditions' => $translation['terms_and_conditions'] ?? '',
+                            ]
+                        );
+                    }
+                }
+            } else {
+                $content = Content::create([
+                    'request_id' => $post->id,
+                    'request_type' => 'post',
+                    'title' => $this->title,
+                    'description' => $this->description,
+                    'terms_and_conditions' => '',
+                    'language' => 'en',
+                ]);
+
+                $languages = Language::where('is_active', 1)
+                    ->where('locale', '!=', 'en')
+                    ->get();
+
+                foreach ($languages as $lang) {
+                    $translation = (new GeminiTranslator)->translateFields([
+                        'title' => $content->title,
+                        'description' => $content->description,
+                        'terms_and_conditions' => '',
+                    ], $lang->name);
+
+                    ContentTranslation::create([
+                        'content_id' => $content->id,
+                        'language' => $lang->locale,
+                        'title' => $translation['title'],
+                        'description' => $translation['description'],
+                        'terms_and_conditions' => $translation['terms_and_conditions'] ?? '',
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            session()->flash('success', $this->id ? 'Post updated successfully.' : 'Post created successfully.');
+
+            return redirect()->route('community.index');
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             \Log::error('Post save failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             session()->flash('error', 'An error occurred: ' . $e->getMessage());
             return;
         }
@@ -297,7 +373,7 @@ class PostForm extends Component
     {
         $this->validateOnly('featured_image');
     }
-    
+
     public function updatedCoverImage()
     {
         $this->validateOnly('cover_image');

@@ -135,7 +135,9 @@ class TravelPackageTransactionController extends Controller
             $masayaPoints = 0;
             if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
                 foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
-                    $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                    if (isset($detail['travelPackage']['voucher']['masayaPoints'])) {
+                        $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                    }
                 }
             }
 
@@ -248,8 +250,8 @@ class TravelPackageTransactionController extends Controller
                 'used' => TransactionStatus::used(),
                 'earn' => TransactionStatus::earn(),
                 'forfeited' => TransactionStatus::forfeited(),
-                'voucher' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher'],
-                'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
+                'voucher' => data_get($transaction, 'transaction.transactionDeal.0.transactionTravelPackageDetail.0.travelPackage.voucher'),
+                'travelPackage' => data_get($transaction, 'transaction.transactionDeal.0.transactionTravelPackageDetail.0.travelPackage'),
                 'bookingStatus' => $bookingStatuses,
             ]);
         } catch (\Exception $e) {

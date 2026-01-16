@@ -71,6 +71,7 @@ Rules:
 - Keep same keys
 - Natural native language
 - No explanations
+- Preserve HTML tags and attributes (do not translate src, href, or text inside tags like <img ...>)
 
 JSON:
 {$json}

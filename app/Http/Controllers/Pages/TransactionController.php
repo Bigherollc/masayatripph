@@ -680,6 +680,7 @@ class TransactionController extends Controller
                 $transaction->reasonForCancellation = $request->input('reasonForCancellation');
             }
 
+            $transaction->is_modified = true;
             $transaction->save();
 
             ActionHistory::create([
