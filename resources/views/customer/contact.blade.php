@@ -597,8 +597,7 @@
                         <div class="info-icon">🏢</div>
                         <h3>Masaya Trip Ph </h3>
                     </div> --}}
-                    <p>Masaya Trip Ph </p>
-                    <p><strong>Office Address </strong></p>
+                    <p><strong>Masaya Trip Ph </strong></p>
                     <p>Alabang Business Tower Acacia Ave,
                         <br>
                         Muntinlupa, Metro Manila, Philippines
