@@ -135,8 +135,9 @@ class TravelPackageTransactionController extends Controller
             $masayaPoints = 0;
             if (isset($transaction['transactionDeal'][0]['transactionTravelPackageDetail'])) {
                 foreach ($transaction['transactionDeal'][0]['transactionTravelPackageDetail'] as $detail) {
-                    if (isset($detail['travelPackage']['voucher']['masayaPoints'])) {
-                        $masayaPoints += ($detail['travelPackage']['voucher']['masayaPoints'] * $detail['count']);
+                    $points = data_get($detail, 'travelPackage.voucher.masayaPoints');
+                    if ($points) {
+                        $masayaPoints += ($points * $detail['count']);
                     }
                 }
             }
