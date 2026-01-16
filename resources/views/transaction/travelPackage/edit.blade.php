@@ -81,23 +81,33 @@
                                                 <tr>
                                                     <td>
                                                         <p><i class="fa fa-building mr-2"></i>
-                                                            {{ optional($travelPackage['merchant'])['merchantName'] }}</p>
+                                                            {{ data_get($travelPackage, 'merchant.merchantName', '-') }}
+                                                        </p>
                                                         <p><i
-                                                                class="fa fa-bell mr-2"></i>{{ ucfirst($travelPackage['tourCategory']) }}
-                                                            {{ ucfirst($travelPackage['tourSubCategory']) }} -
-                                                            {{ strtoupper($travelPackage['touristCategory']) }}</p>
+                                                                class="fa fa-bell mr-2"></i>{{ ucfirst(data_get($travelPackage, 'tourCategory', '-')) }}
+                                                            {{ ucfirst(data_get($travelPackage, 'tourSubCategory', '')) }}
+                                                            -
+                                                            {{ strtoupper(data_get($travelPackage, 'touristCategory', '')) }}
+                                                        </p>
                                                         <p><i
-                                                                class="fa fa-camera-retro mr-2"></i>{{ $voucher['voucherName'] }}
-                                                            <small>See details <a target="_blank"
-                                                                    href="/travelPackage/{{ $travelPackage['tourCategory'] }}/{{ $travelPackage['tourSubCategory'] }}/{{ $travelPackage['touristCategory'] }}/edit/{{ Crypt::encryptString($travelPackage['id']) }}">here.</a></small>
+                                                                class="fa fa-camera-retro mr-2"></i>{{ data_get($voucher, 'voucherName', '-') }}
+                                                            @if ($travelPackage)
+                                                                <small>See details <a target="_blank"
+                                                                        href="/travelPackage/{{ $travelPackage['tourCategory'] }}/{{ $travelPackage['tourSubCategory'] }}/{{ $travelPackage['touristCategory'] }}/edit/{{ Crypt::encryptString($travelPackage['id']) }}">here.</a></small>
+                                                            @endif
                                                         </p>
                                                     <td>
                                                         <p><i class="fa fa-bullseye mr-2"></i>
                                                             {{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'] != null ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'])) : '--' }}
                                                         </p>
-                                                        <p><i
-                                                                class="fa fa-calendar mr-2"></i>{{ date('M d', strtotime($voucher['validFrom'])) }}
-                                                            to {{ date('M d, Y', strtotime($voucher['validUntil'])) }}</p>
+                                                        <p><i class="fa fa-calendar mr-2"></i>
+                                                            @if (data_get($voucher, 'validFrom') && data_get($voucher, 'validUntil'))
+                                                                {{ date('M d', strtotime($voucher['validFrom'])) }} to
+                                                                {{ date('M d, Y', strtotime($voucher['validUntil'])) }}
+                                                            @else
+                                                                --
+                                                            @endif
+                                                        </p>
                                                     </td>
                                                     </td>
                                                 </tr>
@@ -290,9 +300,10 @@
                                         <label for="quantity" class="form-label quantity-label required">Quantity</label>
                                         <input type="number" name="quantity" class="form-control transaction-details"
                                             id="quantity"
-                                            value="{{ $voucher['quantity'] >= $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] ? $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] : $voucher['quantity'] }}"
-                                            max="{{ $voucher['quantity'] }}" min="1"
-                                            title="Maximum availability is: {{ $voucher['quantity'] }}" required>
+                                            value="{{ data_get($voucher, 'quantity', 0) >= data_get($transaction, 'transaction_deal.0.transaction_travel_package_detail.0.count', 0) ? data_get($transaction, 'transaction_deal.0.transaction_travel_package_detail.0.count', 0) : data_get($voucher, 'quantity', 0) }}"
+                                            max="{{ data_get($voucher, 'quantity', 9999) }}" min="1"
+                                            title="Maximum availability is: {{ data_get($voucher, 'quantity', 'N/A') }}"
+                                            required>
                                     </div>
 
                                     <div class="mb-3">
