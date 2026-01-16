@@ -17,8 +17,8 @@ class HotelResource extends JsonResource
         return [
             // 'id' => Crypt::encryptString($this->id),
             'id' => $this->slug,
-            'name' => app(MasayaServices::class)->translate($this->hotelName, 'hotels'),
-            'name_localized' => app(MasayaServices::class)->translate($this->hotelName, 'hotels'),
+            'name' => app(MasayaServices::class)->translateContent('hotel', $this->id, 'title', $this->hotelName),
+            'name_localized' => app(MasayaServices::class)->translateContent('hotel', $this->id, 'title', $this->hotelName),
             'address' => $this->address,
             'city' => app(MasayaServices::class)->translate($this->city, 'hotels'),
             'city_localized' => app(MasayaServices::class)->translate($this->city, 'hotels'),
@@ -26,7 +26,7 @@ class HotelResource extends JsonResource
             'country_localized' => app(MasayaServices::class)->translate($this->country, 'hotels'),
             'starRating' => $this->starRating,
             'image' => $this->image,
-            'room_price' => app(MasayaServices::class)->convert($this->room_price)->format(),
+            'room_price' => app(MasayaServices::class)->convertValue($this->room_price),
             'room_point' => number_format($this->room_point),
             'room' => $this->room[0] ?? []
         ];

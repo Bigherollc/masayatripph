@@ -17,6 +17,10 @@ use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Spatie\LaravelPackageTools\Package;
+use App\Models\Content;
+use App\Models\ContentTranslation;
+use Modules\Preference\Models\Language;
+use App\Services\GeminiTranslator;
 
 class TourForm extends Component
 {
@@ -543,6 +547,42 @@ class TourForm extends Component
                 ]);
             }
 
+            // Translation Logic
+            $content = Content::create([
+                'request_id' => $package->id,
+                'request_type' => 'tour',
+                'title' => $this->package_name,
+                'description' => $this->description,
+                'terms_and_conditions' => $this->terms_and_condition,
+                'inclusions' => is_array($this->custom_inclusions) ? json_encode($this->custom_inclusions) : $this->custom_inclusions,
+                'exclusions' => is_array($this->custom_exclusions) ? json_encode($this->custom_exclusions) : $this->custom_exclusions,
+                'language' => 'en',
+            ]);
+
+            $languages = Language::where('is_active', 1)
+                ->where('locale', '!=', 'en')
+                ->get();
+
+            foreach ($languages as $lang) {
+                $translation = (new GeminiTranslator)->translateFields([
+                    'title' => $content->title,
+                    'description' => $content->description,
+                    'terms_and_conditions' => $content->terms_and_conditions,
+                    'inclusions' => $content->inclusions,
+                    'exclusions' => $content->exclusions,
+                ], $lang->name);
+
+                ContentTranslation::create([
+                    'content_id' => $content->id,
+                    'language' => $lang->locale,
+                    'title' => $translation['title'],
+                    'description' => $translation['description'],
+                    'terms_and_conditions' => $translation['terms_and_conditions'],
+                    'inclusions' => $translation['inclusions'] ?? '',
+                    'exclusions' => $translation['exclusions'] ?? '',
+                ]);
+            }
+
             session()->flash('success', 'Tour Package successfully created.!');
             return $this->redirect($link);
         });
@@ -688,6 +728,92 @@ class TourForm extends Component
 
 
 
+
+            // Update Content and Translations
+            $content = Content::where('request_id', $package->id)
+                ->where('request_type', 'tour')
+                ->first();
+
+            if ($content) {
+                $hasChanges = $content->title !== $this->package_name ||
+                    $content->description !== $this->description ||
+                    $content->terms_and_conditions !== $this->terms_and_condition ||
+                    $content->inclusions !== (is_array($this->custom_inclusions) ? json_encode($this->custom_inclusions) : $this->custom_inclusions) ||
+                    $content->exclusions !== (is_array($this->custom_exclusions) ? json_encode($this->custom_exclusions) : $this->custom_exclusions);
+
+                if ($hasChanges) {
+                    $content->update([
+                        'title' => $this->package_name,
+                        'description' => $this->description,
+                        'terms_and_conditions' => $this->terms_and_condition,
+                        'inclusions' => is_array($this->custom_inclusions) ? json_encode($this->custom_inclusions) : $this->custom_inclusions,
+                        'exclusions' => is_array($this->custom_exclusions) ? json_encode($this->custom_exclusions) : $this->custom_exclusions,
+                    ]);
+
+                    $languages = Language::where('is_active', 1)
+                        ->where('locale', '!=', 'en')
+                        ->get();
+
+                    foreach ($languages as $lang) {
+                        $translation = (new GeminiTranslator)->translateFields([
+                            'title' => $content->title,
+                            'description' => $content->description,
+                            'terms_and_conditions' => $content->terms_and_conditions,
+                            'inclusions' => $content->inclusions,
+                            'exclusions' => $content->exclusions,
+                        ], $lang->name);
+
+                        ContentTranslation::updateOrCreate(
+                            [
+                                'content_id' => $content->id,
+                                'language' => $lang->locale,
+                            ],
+                            [
+                                'title' => $translation['title'],
+                                'description' => $translation['description'],
+                                'terms_and_conditions' => $translation['terms_and_conditions'],
+                                'inclusions' => $translation['inclusions'] ?? '',
+                                'exclusions' => $translation['exclusions'] ?? '',
+                            ]
+                        );
+                    }
+                }
+            } else {
+                $content = Content::create([
+                    'request_id' => $package->id,
+                    'request_type' => 'tour',
+                    'title' => $this->package_name,
+                    'description' => $this->description,
+                    'terms_and_conditions' => $this->terms_and_condition,
+                    'inclusions' => is_array($this->custom_inclusions) ? json_encode($this->custom_inclusions) : $this->custom_inclusions,
+                    'exclusions' => is_array($this->custom_exclusions) ? json_encode($this->custom_exclusions) : $this->custom_exclusions,
+                    'language' => 'en',
+                ]);
+
+                $languages = Language::where('is_active', 1)
+                    ->where('locale', '!=', 'en')
+                    ->get();
+
+                foreach ($languages as $lang) {
+                    $translation = (new GeminiTranslator)->translateFields([
+                        'title' => $content->title,
+                        'description' => $content->description,
+                        'terms_and_conditions' => $content->terms_and_conditions,
+                        'inclusions' => $content->inclusions,
+                        'exclusions' => $content->exclusions,
+                    ], $lang->name);
+
+                    ContentTranslation::create([
+                        'content_id' => $content->id,
+                        'language' => $lang->locale,
+                        'title' => $translation['title'],
+                        'description' => $translation['description'],
+                        'terms_and_conditions' => $translation['terms_and_conditions'],
+                        'inclusions' => $translation['inclusions'] ?? '',
+                        'exclusions' => $translation['exclusions'] ?? '',
+                    ]);
+                }
+            }
 
             session()->flash('success', 'Tour Package successfully updated.!');
 

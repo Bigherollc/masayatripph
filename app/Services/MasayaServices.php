@@ -5,6 +5,7 @@ namespace App\Services;
 use Akaunting\Money\Currency;
 use Akaunting\Money\Money;
 use App\Helpers\TranslateTextHelper;
+use App\Models\Content;
 use App\Models\Country;
 use App\Models\Hotel;
 use GuzzleHttp\Client;
@@ -216,6 +217,33 @@ class MasayaServices
             return \App\Helpers\AutoTranslationHelper::translate($string, $locale);
         }
         return $string;
+    }
+
+    public function translateContent($type, $id, $field, $defaultContent)
+    {
+        $locale = session('locale', app()->getLocale());
+
+        if ($locale === 'en') {
+            return $defaultContent;
+        }
+
+        // Find the content
+        $content = Content::where('request_type', $type)
+            ->where('request_id', $id)
+            ->first();
+
+        if (!$content) {
+            return $defaultContent;
+        }
+
+        // Get translation
+        $translation = $content->translation($locale);
+
+        if ($translation && !empty($translation->$field)) {
+            return $translation->$field;
+        }
+
+        return $defaultContent;
     }
 
     public function convert($amount)

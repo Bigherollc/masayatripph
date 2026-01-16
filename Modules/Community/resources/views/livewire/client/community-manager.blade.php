@@ -42,17 +42,19 @@
                             <div class="featured-card">
                                 <a href="{{ route('blog-detail', ['id' => $featured->id]) }}">
                                     <img src="{{ $image }}"
-                                        alt="{{ $masaya->translate($featured->title, 'community') }}"
+                                        alt="{{ $masaya->translateContent('post', $featured->id, 'title', $featured->title) }}"
                                         class="featured-card-image">
                                     <div class="featured-card-content">
-                                        <h5>{{ $masaya->translate($featured->title, 'community') }}</h5>
+                                        <h5>{{ $masaya->translateContent('post', $featured->id, 'title', $featured->title) }}
+                                        </h5>
                                         <span>By
-                                            {{ $masaya->translate($featured->user->name ?? 'Unknown', 'community') }}</span>
+                                            {{ $featured->user->name ?? 'Unknown' }}</span>
                                     </div>
                                 </a>
                             </div>
                         @empty
-                            <p class="text-center w-100">No featured blogs available yet.</p>
+                            <p class="text-center w-100">
+                                {{ $masaya->translate('No featured blogs available yet.', 'community') }}</p>
                         @endforelse
                     </div>
                 </div>
@@ -109,7 +111,7 @@
                     <div wire:loading.remove
                         wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors">
                         @if ($blogs && count($blogs) === 0)
-                            <p class="text-center w-100">No blogs found.</p>
+                            <p class="text-center w-100">{{ $masaya->translate('No blogs found.', 'community') }}</p>
                         @endif
 
                         <div class="blog-content">
@@ -136,12 +138,13 @@
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
                                                 <img src="{{ $image }}"
-                                                    alt="{{ $masaya->translate($blog->title, 'community') }}"
+                                                    alt="{{ $masaya->translateContent('post', $blog->id, 'title', $blog->title) }}"
                                                     class="blog-card-image">
                                                 <div class="blog-card-content">
                                                     <span
                                                         class="category">{{ $masaya->translate($blog->country, 'community') }}</span>
-                                                    <h4>{{ $masaya->translate($blog->title, 'community') }}</h4>
+                                                    <h4>{{ $masaya->translateContent('post', $blog->id, 'title', $blog->title) }}
+                                                    </h4>
                                                     {{-- <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p> --}}
                                                 </div>
                                             </a>
