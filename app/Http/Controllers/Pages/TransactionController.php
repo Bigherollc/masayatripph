@@ -95,10 +95,13 @@ class TransactionController extends Controller
                 ->select([
                     'transactionStatus.transactionStatus as status',
                     'transactions.id',
+                    'transactions.transactionNumber',
                     'transactions.created_at',
                     'transactions.paymentMethod',
                     'transactions.specialRequest',
                     'transactions.totalPrice',
+                    'transactions.unitPrice',
+                    'transactions.amountPaid',
                     'transactions.transactionStatusId',
                     'transactions.currency',
                     'hotels.hotelName',
@@ -107,6 +110,9 @@ class TransactionController extends Controller
                     'rooms.contractPrice',
                     'rooms.sellingPrice',
                     DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
+                    'transactionHotelDetails.checkIn',
+                    'transactionHotelDetails.checkOut',
+                    'transactionHotelDetails.count as quantity'
                 ]);
         } else {
             $query->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher');
@@ -509,6 +515,12 @@ class TransactionController extends Controller
                 return redirect()->back()->with(['response' => ['message' => 'Error', 'errors' => ['Transaction not found']]]);
             }
 
+            // Capture old details for comparison
+            $oldConfirmationNo = null;
+            if ($transaction->transactionDeal->isNotEmpty() && $transaction->transactionDeal->first()->transactionHotelDetail->isNotEmpty()) {
+                $oldConfirmationNo = $transaction->transactionDeal->first()->transactionHotelDetail->first()->hotelConfirmationNo;
+            }
+
             // Update basic transaction details
             $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
             $transaction->transactionStatusId = $request->input('transactionStatusId');
@@ -538,6 +550,10 @@ class TransactionController extends Controller
                     }
                 }
             }
+
+            $emailTemplate = 'hotel-modification';
+            $newConfirmationNo = $request->input('hotelConfirmationNo');
+            $confirmationNoChanged = ($newConfirmationNo !== $oldConfirmationNo && !empty($newConfirmationNo));
 
             // Handle details update (Dates, Rooms, Quantity)
             if ($type == 'room') {
@@ -619,9 +635,17 @@ class TransactionController extends Controller
                             'count' => $newQuantity,
                             'hotelId' => $room->hotelId,
                             'checkIn' => $newCheckIn,
-                            'checkOut' => $newCheckOut
+                            'checkOut' => $newCheckOut,
+                            'hotelConfirmationNo' => $newConfirmationNo,
                         ]);
                     }
+                } else if ($confirmationNoChanged) {
+                    // Only Confirmation Number Changed - Update existing details
+                    TransactionHotelDetail::where('transactionDealsId', $transaction->transactionDeal->first()->id)
+                        ->update(['hotelConfirmationNo' => $newConfirmationNo]);
+
+                    // Trigger 'hotel-confirmation' email if confirmation number changed
+                    $emailTemplate = 'hotel-confirmation';
                 }
             }
 
@@ -664,7 +688,12 @@ class TransactionController extends Controller
                 'description' => "Updated Details for {$transaction->transactionNumber}",
             ]);
 
-            $this->sendModificationMail($id);
+            // Determine template based on changes
+            if ($confirmationNoChanged) {
+                $emailTemplate = 'hotel-confirmation';
+            }
+
+            $this->sendModificationMail($id, $emailTemplate);
             DB::commit();
 
             return redirect()->back()->with(['response' => ['message' => 'Transaction Updated Successfully!']]);
@@ -674,7 +703,7 @@ class TransactionController extends Controller
         }
     }
 
-    public function sendModificationMail($transactionId)
+    public function sendModificationMail($transactionId, $templateName = 'hotel-modification')
     {
         try {
             // Load necessary relationships
@@ -698,8 +727,6 @@ class TransactionController extends Controller
             if ($transaction->guestInformation->isNotEmpty()) {
                 $guest = $transaction->guestInformation->first();
                 // If guest name is populated, use it
-                // Parsing full name is tricky, so we might just use it as customer_name
-                // But for first_name/last_name keys, we might stick to user or try to split
                 $firstName = $guest->firstName ?? $user->firstName;
                 $lastName = $guest->lastName ?? $user->lastName;
                 $customerEmail = $guest->email ?? $user->email;
@@ -712,6 +739,7 @@ class TransactionController extends Controller
             $roomType = 'N/A';
             $numberOfNights = 1;
             $numberOfGuests = 1;
+            $hotelConfirmationNo = $transaction->transactionNumber; // Default to transaction number
 
             if ($transaction->transactionDeal->isNotEmpty()) {
                 $deal = $transaction->transactionDeal->first();
@@ -719,8 +747,8 @@ class TransactionController extends Controller
                     $details = $deal->transactionHotelDetail->first();
                     $checkIn = $details->checkIn;
                     $checkOut = $details->checkOut;
-                    $numberOfGuests = $details->count; // Assuming count is rooms or guests? Actually usually rooms count.
-                    // If count represents rooms, guests might be different, but let's stick to existing variables.
+                    $numberOfGuests = $details->count;
+                    $hotelConfirmationNo = $details->hotelConfirmationNo ?? $transaction->transactionNumber;
 
                     $room = $details->room;
                     if ($room) {
@@ -731,7 +759,6 @@ class TransactionController extends Controller
             }
 
             if (!$hotel) {
-                // Fallback attempt to get hotel if direct relationship exists differently (unlikely based on query)
                 \Log::warning('SendModificationMail: Hotel details not found', ['id' => $transactionId]);
             }
 
@@ -760,7 +787,7 @@ class TransactionController extends Controller
                 'check_out_date' => $checkOut ? date('D, F j, Y', strtotime($checkOut)) : 'N/A',
                 'number_of_nights' => $numberOfNights . ' night' . ($numberOfNights > 1 ? 's' : ''),
                 'room_type' => $roomType,
-                'number_of_guests' => $numberOfGuests, // Be mindful this might be room count in some contexts
+                'number_of_guests' => $numberOfGuests,
 
                 'amount_paid' => number_format($transaction->amountPaid ?? 0, 2),
                 'total_amount_paid' => number_format($transaction->amountPaid ?? 0, 2),
@@ -774,9 +801,11 @@ class TransactionController extends Controller
                 'booking_date' => date('F j, Y'),
 
                 'hotel_email' => $hotel->email ?? '',
-                'hotel_confirmation_code' => $transaction->transactionNumber ?? '',
 
-                // Duplicate keys to match typical email template variable usage (camelCase vs snake_case)
+                // Correctly map hotel confirmation number
+                'hotel_confirmation_code' => $hotelConfirmationNo,
+
+                // Helper keys (camelCase)
                 'transactionNumber' => $transaction->transactionNumber ?? '',
                 'firstName' => $firstName ?? '',
                 'lastName' => $lastName ?? '',
@@ -788,21 +817,24 @@ class TransactionController extends Controller
                 'numberOfGuests' => $numberOfGuests,
                 'amountPaid' => number_format($transaction->amountPaid ?? 0, 2),
                 'paymentMethod' => $transaction->paymentMethod ?? 'N/A',
-                'hotelConfirmationCode' => $transaction->transactionNumber ?? '',
+                'hotelConfirmationCode' => $hotelConfirmationNo,
                 'bookingDate' => date('F j, Y'),
             ];
 
             // Send to User
-            // Only send if we found hotel details, mirroring the Checkout controller logic
             if ($hotel) {
-                // Note: The template "hotel-modification" must exist in the Email Templates system.
-                Mail::to($customerEmail)->send(new DynamicEmail("hotel-modification", $emailData, $user));
-                \Log::info('Sending hotel modification email:', ['data' => $emailData, 'email' => $customerEmail]);
+                // If Confirmation, send to Admin/Library as well
+                if ($templateName === 'hotel-confirmation') {
+                    Mail::to('masayalibrary@gmail.com')->send(new DynamicEmail($templateName, $emailData, $user));
+                }
+
+                Mail::to($customerEmail)->send(new DynamicEmail($templateName, $emailData, $user));
+                \Log::info("Sending $templateName email:", ['data' => $emailData, 'email' => $customerEmail]);
             } else {
-                \Log::warning('SendModificationMail: Skipped sending email because hotel details were not found.', ['id' => $transactionId]);
+                \Log::warning("SendModificationMail: Skipped sending $templateName email because hotel details were not found.", ['id' => $transactionId]);
             }
         } catch (\Exception $e) {
-            \Log::error('Error sending hotel modification email:', ['error' => $e->getMessage()]);
+            \Log::error("Error sending $templateName email:", ['error' => $e->getMessage()]);
         }
     }
 
@@ -1154,81 +1186,82 @@ class TransactionController extends Controller
             ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
             ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
             ->where('transactionTypes.transactionType', 'Hotel')
+
+            // Payment status filter (same as index)
             ->when($request->filled('paymentStatus'), function ($query) use ($request) {
-                $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
+                $query->where('transactions.transactionStatusId', (int) $request->get('paymentStatus'));
             }, function ($query) {
                 $query->whereIn('transactions.transactionStatusId', [
                     TransactionStatus::paid(),
                     TransactionStatus::cancelled(),
-                    TransactionStatus::cancelledByMasaya()
+                    TransactionStatus::cancelledByMasaya(),
                 ]);
             })
+
             ->orderBy('transactions.created_at', 'desc')
+
+            // 🔑 SAME SELECT AS TABLE
             ->select([
                 'transactions.id',
-                DB::raw('DATE_FORMAT(transactions.created_at, "%m/%d/%Y") as transactionDate'),
+                'transactions.transactionNumber',
+                'transactions.orderDate',
                 DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
-                'hotels.hotelName',
-                'rooms.date as stayDate',
-                'transactions.paymentMethod',
-                'roomTypes.type as roomType',
-                'transactions.totalPrice',
-                'rooms.contractPrice',
-                'rooms.sellingPrice',
+                'hotels.hotelName as merchantName',
+                'roomTypes.type as productDescription',
+                'rooms.date as desiredDate',
+                'transactionHotelDetails.count as quantity',
+                'transactions.unitPrice',
+                'transactions.currency',
+                'transactions.amountPaid',
                 'transactionStatus.transactionStatus as status',
-                'transactions.specialRequest'
             ]);
 
         $transactions = $query->get();
-        // if ($transactions->count() === 0) {
-        //     return back()->with('errors', 'No hotel transactions found to export.');
-        // }
 
-        $fileName = 'hotel_transactions_report.csv';
+        $fileName = 'hotel_transactions_export.csv';
 
         $headers = [
-            "Content-type"        => "text/csv",
+            "Content-Type"        => "text/csv",
             "Content-Disposition" => "attachment; filename=$fileName",
             "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
+            "Cache-Control"       => "must-revalidate",
+            "Expires"             => "0",
         ];
 
-
+        // ✅ SAME HEADERS AS TABLE
         $columns = [
-            'Transaction ID',
-            'Transaction Date',
-            'Guest Name',
-            'Property Hotel',
-            'Stay Date',
-            'Mode of Payment',
-            'Room Type',
+            'ID',
+            'Booking Date',
+            'Booking Number',
+            'Customer Name',
+            'Merchant Name',
+            'Product Description',
+            'Desired Date',
+            'Quantity',
+            'Unit Price',
+            'Currency / PTS',
             'Total Price',
-            'Contract Price',
-            'Selling Price',
-            'Transaction Status',
-            'Special Request'
+            'Status',
         ];
-
 
         $callback = function () use ($transactions, $columns) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
 
-            foreach ($transactions as $detail) {
+            foreach ($transactions as $t) {
                 fputcsv($file, [
-                    $detail->id,
-                    $detail->transactionDate,
-                    $detail->guestName,
-                    $detail->hotelName,
-                    $detail->stayDate,
-                    $detail->paymentMethod ?? '-',
-                    $detail->roomType ?? '-',
-                    $detail->totalPrice,
-                    $detail->contractPrice,
-                    $detail->sellingPrice,
-                    $detail->status,
-                    $detail->specialRequest ?? 'N/A'
+                    $t->id,
+                    $t->orderDate ? date('M d, Y', strtotime($t->orderDate)) : '--',
+                    $t->transactionNumber,
+                    $t->guestName ?? '-',
+                    $t->merchantName ?? '-',
+                    $t->productDescription ?? '-',
+                    $t->desiredDate ? date('M d, Y', strtotime($t->desiredDate)) : '--',
+                    $t->quantity ?? 0,
+                    number_format($t->unitPrice, 2),
+                    $t->currency ?? 'N/A',
+                    number_format($t->amountPaid, 2),
+                    $t->status,
                 ]);
             }
 

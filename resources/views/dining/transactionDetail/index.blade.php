@@ -164,15 +164,18 @@
                                         <thead class="thead-light">
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Merchant</th>
-                                                <th>Amount</th>
-                                                <th>Payment Method</th>
-                                                <th>Guest Name</th>
+                                                <th>BOOKING DATE</th>
+                                                <th>BOOKING NUMBER</th>
+                                                <th>CUSTOMER NAME </th>
+                                                <th>MERCHANT NAME (RETAURANT)</th>
                                                 <th>Voucher Name</th>
-                                                <th>Voucher No.</th>
-                                                <th>Count</th>
-                                                <th>Consumed At</th>
-                                                <th>Created At</th>
+                                                <th>VALIDITY DATE</th>
+                                                <th>NO OF VOUCHER OR QUANTITY </th>
+                                                <th>UNIT PRICE </th>
+                                                <th>CURRENCY OR PTS </th>
+                                                <th>TOTAL PRICE</th>
+                                                <th>REDEEMPTION DATE </th>
+                                                <th>STATUS </th>
                                                 <th width="10%">Actions</th>
                                             </tr>
 
@@ -180,32 +183,59 @@
 
                                         <tbody>
                                             @foreach ($transactionDiningDetails as $transactionDiningDetail)
+                                                {{-- @php
+                                                    if ($transactionDiningDetail['id'] == 73) {
+                                                        dd($transactionDiningDetail);
+                                                    }
+                                                    $consumedAt = $transactionDiningDetail['consumedAt'] ?? null;
+                                                    $voucher = $transactionDiningDetail['voucher'] ?? null;
+                                                    $validityTo = $voucher['validity_to'] ?? null;
+                                                @endphp --}}
                                                 <tr>
                                                     <td>{{ $transactionDiningDetail['id'] ?? '' }}</td>
-
-                                                    <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? '' }}
-                                                    </td>
-                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['totalPrice'] ?? '' }}
-                                                    </td>
-                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? '' }}
-                                                    </td>
-
-                                                    <td>
-                                                        {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? '') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? '') }}
-                                                    </td>
-
-                                                    <td>{{ $transactionDiningDetail['voucher']['name'] ?? '' }}</td>
-                                                    <td>{{ $transactionDiningDetail['voucherNo'] ?? '' }}</td>
-                                                    <td>{{ $transactionDiningDetail['count'] ?? '' }}</td>
-                                                    <td>{{ $transactionDiningDetail['consumedAt'] == '0000-00-00' ? 'Not Consumed' : $transactionDiningDetail['consumedAt'] }}
-                                                    </td>
-
                                                     <td>
                                                         @if (!empty($transactionDiningDetail['created_at']))
                                                             {{ date('M d, Y', strtotime($transactionDiningDetail['created_at'])) }}
                                                         @endif
                                                     </td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['transactionNumber'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>
+                                                        {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? 'N/A') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? 'N/A') }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['name'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['validity_to'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['count'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['selling_price'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>
+                                                        {{ ($transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? null) === 'Masaya Points'
+                                                            ? 'PTS'
+                                                            : $transactionDiningDetail['transactionDeals']['transaction']['currency'] ?? '-' }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['amountPaid'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>{{ $transactionDiningDetail['consumedAt'] == '0000-00-00' ? 'Not Consumed' : $transactionDiningDetail['consumedAt'] }}
+                                                    </td>
+                                                    <td>
+                                                        @php
+                                                            $consumedAt =
+                                                                $transactionDiningDetail['consumedAt'] ?? null;
+                                                            $voucher = $transactionDiningDetail['voucher'] ?? null;
+                                                            $validityTo = $voucher['validity_to'] ?? null;
+                                                        @endphp
 
+                                                        @if ($consumedAt && $consumedAt != '0000-00-00')
+                                                            Redeemed
+                                                        @elseif ($consumedAt == '0000-00-00' && $validityTo && $validityTo >= $today)
+                                                            Active
+                                                        @else
+                                                            Cancelled
+                                                        @endif
+                                                    </td>
                                                     <td>
                                                         <div class="btn-group" role="group">
                                                             <a href="/diningTransactionDetail/edit/{{ Crypt::encryptString($transactionDiningDetail['id']) }}"

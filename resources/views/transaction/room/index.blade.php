@@ -211,7 +211,7 @@
                                     <table id="hotelTable" class="table" style="width: 100%">
                                         <thead class="thead-light">
                                             <tr>
-                                                <th>Transaction Date</th>
+                                                {{-- <th>Transaction Date</th>
                                                 <th>Guest Name</th>
                                                 <th>Property Hotel</th>
                                                 <th>Stay Date</th>
@@ -222,6 +222,23 @@
                                                 <th>Selling Price</th>
                                                 <th>Transaction Status</th>
                                                 <th>Remarks for the Special Request</th>
+                                                <th class="text-right">Action</th> --}}
+                                                <th>Booking Date</th>
+                                                <th>Booking Number</th>
+                                                <th>Customer Name</th>
+                                                <th>Merchant Name (Hotel)</th>
+                                                <th>Room Type</th>
+                                                <th>Arrival</th>
+                                                <th>Departure</th>
+                                                <th>Total Night</th>
+                                                <th>Quantity</th>
+                                                <th>Unit Price (Rate/Night)</th>
+                                                <th>Currently Total Price</th>
+                                                <th>Contract Price</th>
+                                                <th>Currency or PTS</th>
+                                                <th>Total Price</th>
+                                                <th>Currently Selling Price</th>
+                                                <th>Status</th>
                                                 <th class="text-right">Action</th>
                                             </tr>
                                         </thead>
@@ -231,14 +248,28 @@
                                                     <td>
                                                         {{ \Carbon\Carbon::parse($transaction->created_at)->format('m/d/y') }}
                                                     </td>
+                                                    <td>{{ $transaction->transactionNumber }}</td>
                                                     <td>{{ $transaction->guestName }}</td>
                                                     <td>{{ $transaction->hotelName }}</td>
-                                                    <td>
-                                                        {{ \Carbon\Carbon::parse($transaction->stayDate)->format('m/d/y') }}
-                                                    </td>
-                                                    <td>{{ $transaction->paymentMethod ?? '-' }}</td>
                                                     <td>{{ $transaction->roomType }}</td>
                                                     <td>
+                                                        {{ \Carbon\Carbon::parse($transaction->checkIn)->format('M d') }}
+                                                    </td>
+                                                    <td>
+                                                        {{ \Carbon\Carbon::parse($transaction->checkOut)->format('M d') }}
+                                                    </td>
+                                                    <td>
+                                                        {{ \Carbon\Carbon::parse($transaction->checkIn)->diffInDays(\Carbon\Carbon::parse($transaction->checkOut)) }}
+                                                    </td>
+                                                    <td>{{ $transaction->quantity }}</td>
+                                                    <td>{{ $transaction->unitPrice }}</td>
+                                                    <td>{{ $transaction->totalPrice }}</td>
+                                                    <td>{{ $transaction->contractPrice }}</td>
+                                                    <td>{{ $transaction->paymentMethod == 'Masaya Points' ? 'PTS' : $transaction->currency ?? '-' }}
+                                                    </td>
+                                                    <td>{{ $transaction->amountPaid }}</td>
+                                                    <td>{{ $transaction->sellingPrice }}</td>
+                                                    {{-- <td>
                                                         {{ $transaction->paymentMethod === 'Masaya Points' ? $transaction->totalPrice . ' pts' : number_format($transaction->totalPrice, 2) }}
                                                     </td>
                                                     <td>
@@ -246,12 +277,11 @@
                                                     </td>
                                                     <td>
                                                         {{ $transaction->paymentMethod === 'Masaya Points' ? $transaction->sellingPrice . ' pts' : number_format($transaction->sellingPrice, 2) }}
-                                                    </td>
+                                                    </td> --}}
                                                     <td>
                                                         <span
                                                             class="badge badge-{{ $status[$transaction->status] }}">{{ $transaction->status }}</span>
                                                     </td>
-                                                    <td>{{ $transaction->specialRequest ?? '-' }}</td>
                                                     <td class="text-right">
                                                         <span class="btn-group" role="group">
                                                             @if (\Carbon\Carbon::parse($transaction->created_at)->isToday())

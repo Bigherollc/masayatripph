@@ -152,6 +152,12 @@
                                 <span class="text-muted"
                                     style="font-size: 1rem;">{{ $voucher->discount ?? 'Discount' }}</span>
                             </div>
+                            <div class="mb-3">
+                                Voucher Name: {{ $voucher->voucherRestaurant->name ?? 'N/A' }}
+                            </div>
+                            <div class="mb-3">
+                                Valid Till: {{ $voucher->voucherRestaurant->validity_to ?? 'N/A' }}
+                            </div>
 
                             <div class="d-flex flex-column gap-2">
                                 <div><i class="fa fa-chart-bar me-2 text-primary"></i>Used:

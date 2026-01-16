@@ -47,19 +47,19 @@
 
 @endsection
 @php
-    $status= [
-     'Confirmed' => 'success',
-     'Cancelled' => 'danger',
-     'Added to Cart' => 'warning',
-     'Paid' => 'success',
-     'Forfeited' => 'danger',
-     'Forfeited' => 'secondary',
-     'Used' => 'dark',
-     'Checkout / Unpaid' => 'warning',
-     'Added to Cart / Unpaid' => 'light',
-     'Masaya Point Earned' => 'light',
-     'Cancelled By Masaya Team' => 'danger',
-    ]
+    $status = [
+        'Confirmed' => 'success',
+        'Cancelled' => 'danger',
+        'Added to Cart' => 'warning',
+        'Paid' => 'success',
+        'Forfeited' => 'danger',
+        'Forfeited' => 'secondary',
+        'Used' => 'dark',
+        'Checkout / Unpaid' => 'warning',
+        'Added to Cart / Unpaid' => 'light',
+        'Masaya Point Earned' => 'light',
+        'Cancelled By Masaya Team' => 'danger',
+    ];
 @endphp
 @section('content')
     {{-- @include('transaction.travelPackage.create') --}}
@@ -95,19 +95,16 @@
                                                 <label for="filterBy">Filter By</label>
                                                 <select name="filterBy" id="filterBy" class="form-control">
                                                     <option value="" hidden>Select Filter</option>
-                                                    <option value="all" @if (Request::get('filterBy') == 'all')
-                                                        {{ 'selected' }}
-                                                        @endif>All
+                                                    <option value="all"
+                                                        @if (Request::get('filterBy') == 'all') {{ 'selected' }} @endif>All
                                                     </option>
-                                                    <option
-                                                        value="bookingDate" @if (Request::get('filterBy') == 'bookingDate')
-                                                        {{ 'selected' }}
-                                                        @endif>Booking Date
+                                                    <option value="bookingDate"
+                                                        @if (Request::get('filterBy') == 'bookingDate') {{ 'selected' }} @endif>Booking
+                                                        Date
                                                     </option>
-                                                    <option
-                                                        value="tour" @if (Request::get('filterBy') == 'tour')
-                                                        {{ 'selected' }}
-                                                        @endif>Tour Date
+                                                    <option value="tour"
+                                                        @if (Request::get('filterBy') == 'tour') {{ 'selected' }} @endif>Tour
+                                                        Date
                                                     </option>
                                                 </select>
                                             </div>
@@ -115,7 +112,8 @@
                                         <div class="col-3">
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
-                                                <input type="text" name="dates" id="dates" class="form-control" value="{{ $dateRange }}">
+                                                <input type="text" name="dates" id="dates" class="form-control"
+                                                    value="{{ $dateRange }}">
                                             </div>
                                         </div>
                                         <div class="col-3">
@@ -123,9 +121,8 @@
                                                 <label for="paymentStatus">Filter By</label>
                                                 <select name="paymentStatus" id="paymentStatus" class="form-control">
                                                     <option value="">All</option>
-                                                    <option
-                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
-                                                        @endif value="2">Unpaid
+                                                    <option @if (\Illuminate\Support\Facades\Request::get('paymentStatus')) selected @endif
+                                                        value="2">Unpaid
                                                     </option>
                                                     <option value="3">Paid</option>
                                                     <option value="4">Cancelled</option>
@@ -133,12 +130,13 @@
                                             </div>
                                         </div>
                                         <div class="col-2">
-                                            <button type="submit" class="btn btn-primary mt-4" style="width: 100%">Filter</button>
+                                            <button type="submit" class="btn btn-primary mt-4"
+                                                style="width: 100%">Filter</button>
                                         </div>
                                     </div>
                                 </form>
                             </div>
-                           </div>
+                        </div>
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="header-title mt-0">List of Travel Package Transactions</h4>
@@ -153,7 +151,8 @@
                                             {{ session('response')['message'] }}
                                         </div>
                                     @elseif(session('response')['message'] == 'DB Error')
-                                        <div class="alert alert-danger" role="alert"><ul>
+                                        <div class="alert alert-danger" role="alert">
+                                            <ul>
                                                 @foreach (session('response')['errors'] as $error)
                                                     <li> {{ $error }}</li>
                                                 @endforeach
@@ -161,7 +160,9 @@
                                         </div>
                                     @else
                                         <div class="alert alert-danger" role="alert">
-                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span
+                                                class="font-weight-bold">Can't submit, please check the following error(s)
+                                                first:</span><br>
                                             <ul>
                                                 @foreach (session('response')['errors'] as $error)
                                                     <li> {{ $error[0] }}</li>
@@ -187,18 +188,19 @@
                                         <thead class="thead-light">
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Transaction No.</th>
-                                                <th>Travel Package</th>
-                                                <th>Quantity</th>
-                                                <th>Merchant</th>
-                                                <th>User</th>
-                                                <th>Order Date</th>
-                                                <th>Desired Date</th>
-                                                <th>Payment Method</th>
-                                                <th>Amount Paid</th>
+                                                <th>BOOKING DATE</th>
+                                                <th>BOOKING NUMBER</th>
+                                                <th>CUSTOMER NAME </th>
+                                                <th>MERCHANT NAME</th>
+                                                <th>PRODUCT DESCRIPTION</th>
+                                                <th>DESIRED DATE</th>
+                                                <th>QUANTITY</th>
+                                                <th>UNIT PRICE </th>
+                                                <th>CURRENCY OR PTS </th>
+                                                <th>TOTAL PRICE</th>
                                                 <th>Status</th>
                                                 @if (Auth::user()->hasPermissionTo('tour transactions update'))
-                                                <th width="10%">Actions</th>
+                                                    <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
                                         </thead>
@@ -206,27 +208,37 @@
                                             @foreach ($transactions as $transaction)
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
+                                                    <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : '--' }}
+                                                    </td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
-                                                    <td>{{ $transaction['voucher_name'] }}</td>
-                                                    <td>{{ $transaction['count']}}</td>
                                                     <td>{{ $transaction['guest_name'] ?? '-' }}</td>
                                                     <td>{{ $transaction['merchant_name'] }}</td>
-                                                    <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : '--' }}</td>
-                                                    <td>{{ $transaction['desired_date'] != null ? date('M d, Y', strtotime($transaction['desired_date'])) : '--' }}</td>
-                                                    <td>{{ $transaction['payment_method'] }}</td>
-                                                    <td>{{ $transaction['currency'].' '.number_format($transaction['amount_paid'], 2) }}</td>
+                                                    <td>{{ $transaction['voucher_name'] }}</td>
+                                                    <td>{{ $transaction['desired_date'] != null ? date('M d, Y', strtotime($transaction['desired_date'])) : '--' }}
+                                                    </td>
+                                                    <td>{{ $transaction['quantity'] }}</td>
+                                                    <td>{{ number_format($transaction['unitPrice'], 2) ?? '' }}
+                                                    </td>
+                                                    <td>{{ $transaction['payment_method'] === 'Masaya Points' ? 'PTS' : $transaction['currency'] ?? 'N/A' }}
+                                                    </td>
+                                                    <td>{{ number_format($transaction['amount_paid'], 2) }}
+                                                    </td>
                                                     <td>
-                                                        <span class="badge badge-{{$status[$transaction['status']]}}">{{$transaction['status']}}</span>
+                                                        <span
+                                                            class="badge badge-{{ $status[$transaction['status']] }}">{{ $transaction['status'] }}</span>
                                                     </td>
                                                     @if (Auth::user()->hasPermissionTo('tour transactions update'))
-                                                    <td>
-                                                        <div class="btn-group" role="group">
-                                                            <a href="/transaction/travelPackage/edit/{{ Crypt::encryptString($transaction['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                        </div>
-                                                        {{-- <div class="btn-group" role="group">
+                                                        <td>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="/transaction/travelPackage/edit/{{ Crypt::encryptString($transaction['id']) }}"
+                                                                    type="button" class="mr-2"><i
+                                                                        class="fas fa-edit text-primary font-16"
+                                                                        title="Edit"></i></a>
+                                                            </div>
+                                                            {{-- <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deleteModal{{ $transaction['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
                                                         </div> --}}
-                                                    </td>
+                                                        </td>
                                                     @endif
                                                 </tr><!--end tr-->
 
@@ -234,27 +246,38 @@
                                                     'id' => $transaction['id'],
                                                     'name' => $transaction['transactionNumber'],
                                                     'type' => 'Transaction',
-                                                    'action' => '/transaction/travelPackage/delete/' . Crypt::encryptString($transaction['id']),
+                                                    'action' =>
+                                                        '/transaction/travelPackage/delete/' .
+                                                        Crypt::encryptString($transaction['id']),
                                                 ])
                                             @endforeach
                                         </tbody>
                                     </table>
                                     <div class="d-flex justify-content-between align-items-center mt-3">
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="text-muted">Showing {{ $transactions->firstItem() }} to {{ $transactions->lastItem() }} of {{ $transactions->total() }} results</span>
+                                            <span class="text-muted">Showing {{ $transactions->firstItem() }} to
+                                                {{ $transactions->lastItem() }} of {{ $transactions->total() }}
+                                                results</span>
                                         </div>
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="d-flex align-items-center gap-2">
-                                                <label for="perPage" class="mb-0 text-muted" style="white-space: nowrap;">Per page:</label>
-                                                <select id="perPage" class="form-control form-control-sm" style="width: auto;" onchange="changePerPage(this.value)">
-                                                    <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
-                                                    <option value="10" {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
-                                                    <option value="20" {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
-                                                    <option value="50" {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
-                                                    <option value="100" {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
+                                                <label for="perPage" class="mb-0 text-muted"
+                                                    style="white-space: nowrap;">Per page:</label>
+                                                <select id="perPage" class="form-control form-control-sm"
+                                                    style="width: auto;" onchange="changePerPage(this.value)">
+                                                    <option value="5"
+                                                        {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                                                    <option value="10"
+                                                        {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="20"
+                                                        {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
+                                                    <option value="50"
+                                                        {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100"
+                                                        {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
                                                 </select>
                                             </div>
-                                            {{ $transactions->appends(request()->except('page'))->links("pagination::bootstrap-5") }}
+                                            {{ $transactions->appends(request()->except('page'))->links('pagination::bootstrap-5') }}
                                         </div>
                                     </div>
                                 </div>

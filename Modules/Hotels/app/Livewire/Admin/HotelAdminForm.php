@@ -103,7 +103,7 @@ class HotelAdminForm extends Component
         $this->propertyTypes = HotelPropertyType::all();
         $this->countries = Country::orderBy('name')->get();
         $this->userTypes = UserType::all();
-        $this->categories = FacilityCategory::with('facilities')->get();
+        $this->categories = FacilityCategory::with('facilities')->where('status', 'active')->get();
         //        $this->facilities = Facility::with('category')->get();
 
         if ($hotel) {
