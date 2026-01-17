@@ -32,7 +32,7 @@ class DatabaseTranslationLoader
             return $this->getFromDatabase($key, $locale);
         });
 
-        // If translation not found in database, return null to fall back to file
+        // If translation not found in database, return null
         if ($translation === null) {
             return null;
         }
@@ -57,7 +57,7 @@ class DatabaseTranslationLoader
 
             return $translation;
         } catch (\Exception $e) {
-            // If database query fails, return null to fall back to file
+            // If database query fails, return null
             \Log::warning("Database translation lookup failed: " . $e->getMessage());
             return null;
         }

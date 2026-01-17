@@ -2,7 +2,7 @@
 
 if (!function_exists('trans_db')) {
     /**
-     * Translate the given message checking database first, then falling back to file
+     * Translate the given message from database only
      *
      * @param string|null $key
      * @param array $replace
@@ -17,7 +17,7 @@ if (!function_exists('trans_db')) {
 
         $locale = $locale ?? app()->getLocale();
 
-        // Try to get from database first
+        // Get from database only
         $dbLoader = app('translation.loader.database');
         $translation = $dbLoader->get($key, $locale, $replace);
 
@@ -26,8 +26,8 @@ if (!function_exists('trans_db')) {
             return $translation;
         }
 
-        // Fall back to Laravel's standard translation
-        return __($key, $replace, $locale);
+        // If not found, return the key itself (no file fallback)
+        return $key;
     }
 }
 
