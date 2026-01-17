@@ -44,25 +44,24 @@ class TranslateTextHelper
     }
 
     /**
-     * Translate the given text using Laravel's built-in translation system.
+     * Translate the given text using database first, then Laravel's built-in translation system.
      *
      * @param string $text The text to be translated.
      * @return string The translated text.
      */
     public static function translate(string $text): string
     {
-        // Use Laravel's built-in translation system
-        // This will automatically use the current locale set by the SetLocale middleware
-        return __($text);
+        // Use database translation first if available
+        return trans_db($text);
     }
 
     /**
-     * Get available languages from the Language model
+     * Get available active languages from the Language model
      *
      * @return array
      */
     public static function getLanguages()
     {
-        return collect(Language::all())->toArray();
+        return get_active_languages();
     }
 }
