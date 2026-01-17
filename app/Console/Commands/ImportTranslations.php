@@ -34,10 +34,10 @@ class ImportTranslations extends Command
 
     private AutoTranslateLanguageService $autoTranslator;
 
-    public function __construct(AutoTranslateLanguageService $autoTranslator)
+    public function __construct()
     {
         parent::__construct();
-        $this->autoTranslator = $autoTranslator;
+        $this->autoTranslator = new AutoTranslateLanguageService();
     }
 
     public function handle()

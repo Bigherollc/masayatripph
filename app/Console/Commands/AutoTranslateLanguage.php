@@ -12,14 +12,14 @@ class AutoTranslateLanguage extends Command
                             {locale : The target language code to translate to (e.g., ko, ja, vi)}
                             {--source=en : The source language code to translate from}';
     
-    protected $description = 'Automatically translate all translations from source language to target language using Google Translate';
+    protected $description = 'Automatically translate all translations from source language to target language using Google Translate (Free, no API key needed)';
 
     private AutoTranslateLanguageService $translator;
 
-    public function __construct(AutoTranslateLanguageService $translator)
+    public function __construct()
     {
         parent::__construct();
-        $this->translator = $translator;
+        $this->translator = new AutoTranslateLanguageService();
     }
 
     public function handle()

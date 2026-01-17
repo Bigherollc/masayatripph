@@ -5,18 +5,12 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Preference\Models\Translation;
+use Stichoza\GoogleTranslate\GoogleTranslate;
 
 class AutoTranslateLanguageService
 {
-    private GoogleTranslateService $translator;
-
-    public function __construct(GoogleTranslateService $translator)
-    {
-        $this->translator = $translator;
-    }
-
     /**
-     * Auto-translate all English translations to a new language
+     * Auto-translate all English translations to a new language using Stichoza Google Translate (Free, no API key)
      *
      * @param string $targetLocale The target language code (e.g., 'ko', 'ja', 'vi')
      * @param string $sourceLocale The source language code (default: 'en')
@@ -33,13 +27,19 @@ class AutoTranslateLanguageService
             'duration' => 0
         ];
 
-        // Check if Google Translate is configured
-        if (!$this->translator->isConfigured()) {
-            Log::error('Google Translate API is not configured. Please set GOOGLE_TRANSLATE_API_KEY in .env file.');
-            return $stats;
-        }
-
         try {
+            // Initialize Stichoza Google Translate (no API key needed!)
+            $translator = new GoogleTranslate();
+            
+            // Configure SSL certificate for Windows/Laragon
+            $certPath = 'C:\\laragon\\etc\\ssl\\cacert.pem';
+            if (file_exists($certPath)) {
+                $translator->setOptions(['verify' => $certPath]);
+            }
+            
+            $translator->setSource($sourceLocale)
+                      ->setTarget($this->normalizeLocale($targetLocale));
+            
             // Get all translations from source language (English)
             $sourceTranslations = Translation::where('locale', $sourceLocale)->get();
             
@@ -51,9 +51,8 @@ class AutoTranslateLanguageService
             $stats['total'] = $sourceTranslations->count();
             Log::info("Starting auto-translation: {$stats['total']} translations from {$sourceLocale} to {$targetLocale}");
 
-            // Prepare texts for batch translation
-            $textsToTranslate = [];
-            $translationKeys = [];
+            // Translate each text
+            $savedCount = 0;
             
             foreach ($sourceTranslations as $translation) {
                 // Check if translation already exists for target language
@@ -66,33 +65,13 @@ class AutoTranslateLanguageService
                     continue;
                 }
                 
-                $textsToTranslate[] = $translation->to;
-                $translationKeys[] = $translation->from;
-            }
-
-            if (empty($textsToTranslate)) {
-                Log::info("All translations already exist for locale: {$targetLocale}");
-                return $stats;
-            }
-
-            Log::info("Translating " . count($textsToTranslate) . " new translations...");
-
-            // Translate in batches using Google Translate API
-            $translatedTexts = $this->translator->translateBatch(
-                $textsToTranslate,
-                $this->normalizeLocale($targetLocale),
-                $this->normalizeLocale($sourceLocale)
-            );
-
-            // Save translated texts to database
-            $savedCount = 0;
-            foreach ($translationKeys as $index => $key) {
-                $originalText = $textsToTranslate[$index];
-                $translatedText = $translatedTexts[$originalText] ?? $originalText;
-
                 try {
+                    // Translate using Stichoza (free, no API key!)
+                    $translatedText = $translator->translate($translation->to);
+                    
+                    // Save to database
                     Translation::create([
-                        'from' => $key,
+                        'from' => $translation->from,
                         'to' => $translatedText,
                         'locale' => $targetLocale,
                         'created_at' => now(),
@@ -104,12 +83,15 @@ class AutoTranslateLanguageService
                     
                     // Log progress every 100 translations
                     if ($savedCount % 100 === 0) {
-                        Log::info("Progress: {$savedCount}/" . count($textsToTranslate) . " translations saved");
+                        Log::info("Progress: {$savedCount}/{$stats['total']} translations saved");
                     }
+                    
+                    // Small delay to avoid rate limiting
+                    usleep(100000); // 0.1 second delay
                     
                 } catch (\Exception $e) {
                     $stats['failed']++;
-                    Log::error("Failed to save translation for key: {$key}", [
+                    Log::error("Failed to translate key: {$translation->from}", [
                         'error' => $e->getMessage()
                     ]);
                 }
