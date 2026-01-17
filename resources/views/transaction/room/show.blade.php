@@ -149,7 +149,7 @@
                                         <input disabled type="text" name="hotelConfirmationNo"
                                             placeholder="Enter Hotel Confirmation Number"
                                             class="form-control payment-details" id="hotelConfirmationNo"
-                                            value="{{ $transaction['hotelConfirmationNo'] ?? '' }}">
+                                            value="{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['hotelConfirmationNo'] ?? '' }}">
                                     </div>
                                     <h6 class="pt-4 text-primary">Payment Details</h6>
                                     <div class="mb-3">
