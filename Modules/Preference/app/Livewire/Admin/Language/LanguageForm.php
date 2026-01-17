@@ -5,8 +5,6 @@ namespace Modules\Preference\Livewire\Admin\Language;
 use App\Models\Country;
 use Livewire\Component;
 use Modules\Preference\Models\Language;
-use App\Services\AutoTranslateLanguageService;
-use Illuminate\Support\Facades\Log;
 
 class LanguageForm extends Component
 {
@@ -70,41 +68,18 @@ class LanguageForm extends Component
             'locale' => $this->locale,
             'direction' => $this->direction,
             'country_id' => $this->country,
-            'is_active' => true, // New languages are active by default
         ];
 
         if ($this->id) {
             $this->language->update($languageData);
             session()->flash('success', 'Language updated successfully.');
         } else {
-            $language = Language::create($languageData);
-            
-            // Trigger auto-translation in background
-            $this->triggerAutoTranslation($language->locale);
-            
-            session()->flash('success', 'Language created successfully! Auto-translation is in progress. Translations will be available shortly.');
+            Language::create($languageData);
+            session()->flash('success', 'Language created successfully.');
         }
+
 
         return redirect()->to('/preference/languages');
-    }
-
-    /**
-     * Trigger automatic translation for newly created language
-     */
-    protected function triggerAutoTranslation(string $locale)
-    {
-        try {
-            // Run translation in background using dispatch
-            \Illuminate\Support\Facades\Artisan::call('translations:auto-translate', [
-                'locale' => $locale
-            ]);
-            
-            Log::info("Auto-translation triggered for locale: {$locale}");
-        } catch (\Exception $e) {
-            Log::error("Failed to trigger auto-translation for locale: {$locale}", [
-                'error' => $e->getMessage()
-            ]);
-        }
     }
 
     public function cancel()

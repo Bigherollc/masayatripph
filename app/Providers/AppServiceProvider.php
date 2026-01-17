@@ -16,10 +16,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void {
-        // Register the translation helper
-        require_once app_path('Helpers/TranslationHelper.php');
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.
@@ -68,14 +65,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         \Blade::directive('autotransHotel', function ($expression) {
-            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'hotel'); ?>";  
+            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'hotel'); ?>";
         });
-        
-        // Register custom Blade directive for database translations
-        \Blade::directive('trans_db', function ($expression) {
-            return "<?php echo trans_db($expression); ?>";
-        });
-        
+
         // Register custom Blade directive for WebP asset URLs
         \Blade::directive('assetWebP', function ($expression) {
             return "<?php echo asset(webp_url($expression)); ?>";

@@ -117,10 +117,6 @@ class LanguageTranslationList extends Component
             session()->flash('success', 'Translation created successfully.');
         }
 
-        // Clear the new translation cache system
-        clear_translation_cache($this->language->locale);
-        
-        // Also clear old cache key for backward compatibility
         $cacheKey = "translation_{$this->language->locale}_" . Str::slug($this->from,'_');
         Cache::forget($cacheKey);
 
@@ -138,16 +134,8 @@ class LanguageTranslationList extends Component
 
     public function destroy($id)
     {
-        $translation = Translation::find($id);
-        if ($translation) {
-            $locale = $translation->locale;
-            $translation->delete();
-            
-            // Clear translation cache for this locale
-            clear_translation_cache($locale);
-            
-            session()->flash('success', 'Data deleted successfully.');
-        }
+        Translation::find($id)->delete();
+        session()->flash('success', 'Data deleted successfully.');
     }
 
     public function cancel()

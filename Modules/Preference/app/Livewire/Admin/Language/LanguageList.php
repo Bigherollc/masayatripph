@@ -67,51 +67,6 @@ class LanguageList extends Component
         Language::find($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
-
-    /**
-     * Import translations for a specific language
-     */
-    public function importTranslations($id)
-    {
-        $language = Language::find($id);
-        
-        if (!$language) {
-            session()->flash('error', 'Language not found.');
-            return;
-        }
-
-        try {
-            \Artisan::call('translations:import', ['locale' => $language->locale]);
-            $output = \Artisan::output();
-            
-            // Check if any translations were imported
-            if (strpos($output, 'Imported: 0') !== false) {
-                session()->flash('info', "No new translations to import for {$language->name}. All translations are up to date.");
-            } else {
-                session()->flash('success', "Translations imported successfully for {$language->name}!");
-            }
-            
-            \Log::info("Manual translation import triggered for {$language->locale}");
-        } catch (\Exception $e) {
-            session()->flash('error', "Failed to import translations: " . $e->getMessage());
-            \Log::error("Translation import error for {$language->locale}: " . $e->getMessage());
-        }
-    }
-
-    /**
-     * Import translations for all active languages
-     */
-    public function importAllTranslations()
-    {
-        try {
-            \Artisan::call('translations:import');
-            session()->flash('success', 'Translations imported successfully for all active languages!');
-            \Log::info('Bulk translation import triggered for all active languages');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to import translations: ' . $e->getMessage());
-            \Log::error('Bulk translation import error: ' . $e->getMessage());
-        }
-    }
     // }
     //                     ->orWhere('languages.direction', 'like', '%'.$this->search.'%');
     //             })

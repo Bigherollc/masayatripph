@@ -10,24 +10,14 @@ class GoogleTranslateService
 {
     private string $apiKey;
     private string $baseUrl = 'https://translation.googleapis.com/language/translate/v2';
-    private bool $isConfigured = false;
 
     public function __construct()
     {
-        $this->apiKey = config('services.google_translate.api_key') ?? '';
-        $this->isConfigured = !empty($this->apiKey);
+        $this->apiKey = config('services.google_translate.api_key');
         
-        if (!$this->isConfigured) {
-            \Log::warning('Google Translate API key is not configured. Translation features will be disabled.');
+        if (!$this->apiKey) {
+            throw new \Exception('Google Translate API key is not configured. Please set GOOGLE_TRANSLATE_API_KEY in your .env file.');
         }
-    }
-
-    /**
-     * Check if Google Translate is configured
-     */
-    public function isConfigured(): bool
-    {
-        return $this->isConfigured;
     }
 
     /**
@@ -40,11 +30,6 @@ class GoogleTranslateService
      */
     public function translate(string $text, string $targetLanguage, string $sourceLanguage = 'en'): string
     {
-        // Check if API is configured
-        if (!$this->isConfigured) {
-            return $text; // Return original text if not configured
-        }
-
         // Return original text if target language is the same as source
         if ($targetLanguage === $sourceLanguage) {
             return $text;
@@ -101,11 +86,6 @@ class GoogleTranslateService
      */
     public function translateBatch(array $texts, string $targetLanguage, string $sourceLanguage = 'en'): array
     {
-        // Check if API is configured
-        if (!$this->isConfigured) {
-            return array_combine($texts, $texts); // Return original texts
-        }
-
         // Return original texts if target language is the same as source
         if ($targetLanguage === $sourceLanguage) {
             return array_combine($texts, $texts);
