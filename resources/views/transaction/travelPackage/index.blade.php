@@ -187,7 +187,7 @@
                                     <table id="hotelTable" class="table">
                                         <thead class="thead-light">
                                             <tr>
-                                                <th>ID</th>
+                                                {{-- <th>ID</th> --}}
                                                 <th>BOOKING DATE</th>
                                                 <th>BOOKING NUMBER</th>
                                                 <th>CUSTOMER NAME </th>
@@ -207,7 +207,7 @@
                                         <tbody>
                                             @foreach ($transactions as $transaction)
                                                 <tr>
-                                                    <td>{{ $transaction['id'] }}</td>
+                                                    {{-- <td>{{ $transaction['id'] }}</td> --}}
                                                     <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : '--' }}
                                                     </td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>

@@ -163,7 +163,7 @@
                                     <table id="diningTransactionTable" class="table">
                                         <thead class="thead-light">
                                             <tr>
-                                                <th>ID</th>
+                                                {{-- <th>ID</th> --}}
                                                 <th>BOOKING DATE</th>
                                                 <th>BOOKING NUMBER</th>
                                                 <th>CUSTOMER NAME </th>
@@ -192,7 +192,7 @@
                                                     $validityTo = $voucher['validity_to'] ?? null;
                                                 @endphp --}}
                                                 <tr>
-                                                    <td>{{ $transactionDiningDetail['id'] ?? '' }}</td>
+                                                    {{-- <td>{{ $transactionDiningDetail['id'] ?? '' }}</td> --}}
                                                     <td>
                                                         @if (!empty($transactionDiningDetail['created_at']))
                                                             {{ date('M d, Y', strtotime($transactionDiningDetail['created_at'])) }}

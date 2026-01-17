@@ -446,7 +446,7 @@ class TransactionDiningDetailsController extends Controller
 
 
         $columns = [
-            'ID',
+            // 'ID',
             'Booking Date',
             'Booking Number',
             'Customer Name',
@@ -466,7 +466,7 @@ class TransactionDiningDetailsController extends Controller
             $file = fopen('php://output', 'w');
 
             fputcsv($file, [
-                'ID',
+                // 'ID',
                 'Booking Date',
                 'Booking Number',
                 'Customer Name',
@@ -514,7 +514,7 @@ class TransactionDiningDetailsController extends Controller
 
                 $i++;
                 $row = [
-                    $i,
+                    // $i,
                     $detail->created_at ? $detail->created_at->format('M d, Y') : 'N/A',
                     $transaction->transactionNumber ?? 'N/A',
                     $customerName,
