@@ -531,21 +531,19 @@ class TransportVehicleController extends Controller
         ];
 
         $columns = [
-            'SI',
+            'Booking Date',
             'Booking Number',
             'Customer Name',
             'Customer Email',
             'Customer Phone',
             'Vehicle',
-            'Service Type',
-            'Service Details',
-            'Pickup Date',
-            'Pickup Time',
-            'Currency',
-            'Amount',
-            'Payment Status',
-            'Booking Status',
-            'Created At',
+            'Service',
+            'Desired Date & Time',
+            'Unit Price',
+            'Currency / PTS',
+            'Total Price',
+            'Payment',
+            'Status',
         ];
 
         $bookings = TransportBooking::with('vehicle')
@@ -560,36 +558,36 @@ class TransportVehicleController extends Controller
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
 
-            $i = 1;
             foreach ($bookings as $booking) {
 
-                // Service details
+                // Service column (same as table)
                 if ($booking->service_type === 'car_hire') {
-                    $serviceDetails = ucfirst($booking->hire_type) . ' - ' .
+                    $service = 'Car Hire - ' . ucfirst($booking->hire_type) . ': ' .
                         $booking->hire_duration . ' ' .
                         ($booking->hire_type === 'hourly' ? 'hrs' : 'days');
                 } else {
-                    $serviceDetails = number_format($booking->distance_km, 1) . ' km';
+                    $service = 'Pickup & Drop - ' . number_format($booking->distance_km, 1) . ' km';
                 }
 
+                // Vehicle column
+                $vehicle = $booking->vehicle
+                    ? $booking->vehicle->name . ' (' . $booking->vehicle->brand . ' ' . $booking->vehicle->model . ')'
+                    : 'N/A';
+
                 fputcsv($file, [
-                    $i++,
+                    $booking->created_at->format('m/d/y'),
                     $booking->booking_number,
                     $booking->customer_name,
                     $booking->customer_email,
                     $booking->customer_phone,
-                    $booking->vehicle
-                        ? $booking->vehicle->name . ' (' . $booking->vehicle->brand . ' ' . $booking->vehicle->model . ')'
-                        : 'N/A',
-                    $booking->service_type === 'pickup_drop' ? 'Pickup & Drop' : 'Car Hire',
-                    $serviceDetails,
-                    Carbon::parse($booking->pickup_date)->format('M d, Y'),
-                    $booking->pickup_time,
-                    $booking->currency,
+                    $vehicle,
+                    $service,
+                    \Carbon\Carbon::parse($booking->pickup_date)->format('M d, Y') . ' ' . $booking->pickup_time,
+                    $booking->base_fare,
+                    $booking->currency === 'POINTS' ? 'PTS' : $booking->currency,
                     number_format($booking->total_amount, 2),
                     ucfirst($booking->payment_status),
                     ucfirst(str_replace('_', ' ', $booking->status)),
-                    $booking->created_at->format('M d, Y H:i'),
                 ]);
             }
 
