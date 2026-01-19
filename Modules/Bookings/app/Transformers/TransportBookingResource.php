@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Crypt;
 use Carbon\Carbon;
+use Modules\Preference\Models\Currency;
 
 class TransportBookingResource extends JsonResource
 {
@@ -15,17 +16,21 @@ class TransportBookingResource extends JsonResource
     public function toArray(Request $request): array
     {
         $status = $this->determineStatus();
-
+        $Currency = Currency::where('code', $this->currency)->first();
+        $amount_paid = $this->total_amount;
+        if ($Currency) {
+            $amount_paid = $Currency->symbol . ' ' . number_format($this->total_amount, 2);
+        }
         return [
             'id' => Crypt::encryptString($this->id),
             'transaction_no' => $this->booking_number,
             'payment_reference_no' => $this->payment_reference,
             'unit_price' => $this->base_fare,
             'total_price' => $this->total_amount,
-            'amount_paid' => $this->payment_status === 'paid' ? $this->total_amount : 0,
-            'masaya_points' => $this->payment_method === 'Masaya Points' ? $this->total_amount : 0,
+            'amount_paid' => $amount_paid ?? 0,
+            'masaya_points' => $this->payment_method === 'Wallet - Masaya Points' ? $this->total_amount : 0,
             'currency' => $this->currency,
-            'payment_method' => $this->payment_method,
+            'payment_method' => $this->payment_method === 'Wallet - Masaya Points' ? 'Masaya Points' : $this->payment_method,
             'order_date' => Carbon::parse($this->created_at)->format('d M Y'),
             'special_request' => $this->special_request,
             'status' => $status,

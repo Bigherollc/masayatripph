@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Crypt;
+use Modules\Preference\Models\Currency;
 
 class TransactionBookingresource extends JsonResource
 {
@@ -22,13 +23,18 @@ class TransactionBookingresource extends JsonResource
         // Determine status based on transaction status and date logic
         $status = $this->determineBookingStatus($transaction_deal);
 
+        $Currency = Currency::where('code', $this->currency)->first();
+        $amount_paid = $this->amountPaid;
+        if ($Currency) {
+            $amount_paid = $Currency->symbol . ' ' . number_format($this->amountPaid, 2);
+        }
         return [
             'id' => Crypt::encryptString($this->id),
             'transaction_no' => $this->transactionNumber,
             'payment_reference_no'  =>  $this->paymentReferenceNo,
             'unit_price' => $this->unitPrice,
             'total_price' => $this->totalPrice,
-            'amount_paid' =>  $this->currency != 'MP' ? (new MasayaServices)->convert($this->amountPaid)->format() : $this->amountPaid,
+            'amount_paid' =>  $amount_paid ?? 0,
             'masaya_points' =>  $this->paymentMethod === 'Masaya Points' ? $this->amountPaid : 0,
             'currency' => $this->currency,
             'payment_method' => $this->paymentMethod,
