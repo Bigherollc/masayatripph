@@ -51,7 +51,7 @@ class Settings extends Component
             $this->formData['newsletter_reward'] = $settings->newsletter_reward;
         }
 
-        $this->users = User::select('id', 'firstName', 'lastName')
+        $this->users = User::select('id', 'firstName', 'lastName', 'membership_number')
             ->where('status', 1)
             ->where('userTypeId', 3)
             ->orderBy('firstName')
@@ -68,7 +68,7 @@ class Settings extends Component
 
         $points = $this->masaya['points'];
         $user_id = $this->masaya['user_id'];
-        
+
 
         try {
             $masaya_points = MasayaPoints::firstOrCreate(

@@ -574,6 +574,16 @@ class TransactionController extends Controller
                     $startDate = Carbon::parse($newCheckIn);
                     $endDate = Carbon::parse($newCheckOut);
 
+                    $oldStart = Carbon::parse($firstDetail->checkIn);
+                    $oldEnd = Carbon::parse($firstDetail->checkOut);
+                    $oldDuration = $oldStart->diffInDays($oldEnd);
+                    $newDuration = $startDate->diffInDays($endDate);
+
+                    if ($oldDuration == 1 && $newDuration > 1) {
+                        DB::rollBack();
+                        return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => ['Cannot extend booking dates. For 1-night bookings, you can only modify the dates keeping the same duration.']]]);
+                    }
+
                     // Identify needed rooms based on type and dates
                     // We need rooms for [startDate, endDate)
                     // Assuming we keep the same Room Type and Rate Plan

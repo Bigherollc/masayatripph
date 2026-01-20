@@ -1,8 +1,8 @@
-
 @section('customPageCSS')
-{{-- CDN Styles --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    {{-- CDN Styles --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 @endsection
 
 <div class="card">
@@ -16,10 +16,13 @@
             <div class="col-sm-3" wire:ignore>
                 <label for="select2Example">User list</label>
                 <select id="userList" class="form-control select2" wire:model.lazy="masaya.user_id">
-                        <option value="" selected></option>
-                    @if( !$users->isEmpty() )
-                        @foreach($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->firstName.' '.$user->lastName. ' - ID:'. $user->id }}</option>
+                    <option value="" selected></option>
+                    @if (!$users->isEmpty())
+                        @foreach ($users as $user)
+                            <option value="{{ $user->id }}">
+                                {{ $user->firstName . ' ' . $user->lastName }}
+                                ID: {{ $user->membership_number ? $user->membership_number : 'N/A' }}
+                            </option>
                         @endforeach
                     @endif
                 </select>
@@ -31,7 +34,8 @@
 
             <div class="col-sm-3">
                 <label for="points">Points</label>
-                <input type="number" id="points" class="form-control" wire:model="masaya.points" placeholder="Enter amount">
+                <input type="number" id="points" class="form-control" wire:model="masaya.points"
+                    placeholder="Enter amount">
                 <!-- Validation Error for Points -->
                 @error('masaya.points')
                     <span class="text-danger">{{ $message }}</span>
@@ -150,18 +154,18 @@
 <!--end card-->
 
 @push('js')
-{{-- CDN Scripts --}}
-<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+    {{-- CDN Scripts --}}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
 
-{{-- Custom Script --}}
-<script>
-    $('#userList').select2({
-        theme: 'bootstrap-5',
-        placeholder: "Select an account",
-        allowClear: true
-    });
-    $('#userList').on('change',  (e) => {
-        @this.set('masaya.user_id', e.target.value);
-    });
-</script>
+    {{-- Custom Script --}}
+    <script>
+        $('#userList').select2({
+            theme: 'bootstrap-5',
+            placeholder: "Select an account",
+            allowClear: true
+        });
+        $('#userList').on('change', (e) => {
+            @this.set('masaya.user_id', e.target.value);
+        });
+    </script>
 @endpush

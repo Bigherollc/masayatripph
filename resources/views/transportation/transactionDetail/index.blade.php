@@ -143,25 +143,28 @@
                                     <table id="bookingsTable" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>Booking #</th>
-                                                <th>Customer</th>
-                                                <th>Vehicle</th>
-                                                <th>Service</th>
-                                                <th>Date/Time</th>
-                                                <th>Currency</th>
-                                                <th>Amount</th>
-                                                <th>Payment</th>
-                                                <th>Status</th>
-                                                <th>Actions</th>
+                                                <th>Booking DATE</th>
+                                                <th>BOOKING NUMBER</th>
+                                                <th>CUSTOMER DETAILS</th>
+                                                <th>VEHICLE</th>
+                                                <th>SERVICE</th>
+                                                <th>DESIRED DATE & TIME</th>
+                                                <th>UNIT PRICE </th>
+                                                <th>CURRENCY OR PTS </th>
+                                                <th>TOTAL PRICE </th>
+                                                <th>PAYMENT</th>
+                                                <th>STATUS</th>
+                                                <th>ACTION</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach ($bookings as $booking)
                                                 <tr>
                                                     <td>
+                                                        {{ $booking->created_at->format('m/d/y') }}
+                                                    </td>
+                                                    <td>
                                                         <strong>{{ $booking->booking_number }}</strong>
-                                                        <br><small
-                                                            class="text-muted">{{ $booking->created_at->format('M d, Y H:i') }}</small>
                                                     </td>
                                                     <td>
                                                         {{ $booking->customer_name }}
@@ -193,11 +196,13 @@
                                                         {{ \Carbon\Carbon::parse($booking->pickup_date)->format('M d, Y') }}
                                                         <br><small>{{ $booking->pickup_time }}</small>
                                                     </td>
+                                                    <td>{{ $booking->base_fare }}</td>
                                                     <td>
-                                                        {{ $booking->currency ?? 'N/A' }}
+                                                        {{ $booking->currency == 'POINTS' ? 'PTS' : $booking->currency }}
                                                     </td>
                                                     <td>
-                                                        @if ($booking->currency == 'POINTS')
+                                                        <strong>{{ number_format($booking->total_amount, 2) }}</strong>
+                                                        {{-- @if ($booking->currency == 'POINTS')
                                                             <strong>{{ number_format($booking->total_amount, 2) }}
                                                                 pts</strong>
                                                         @elseif ($booking->currency != 'POINTS' && $booking->currency != null)
@@ -209,7 +214,7 @@
                                                             @endforeach
                                                         @else
                                                             <strong>{{ number_format($booking->total_amount, 2) }}</strong>
-                                                        @endif
+                                                        @endif --}}
                                                     </td>
                                                     <td>
                                                         <span

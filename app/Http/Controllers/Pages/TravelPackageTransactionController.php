@@ -304,7 +304,7 @@ class TravelPackageTransactionController extends Controller
 
 
         $columns = [
-            'ID',
+            // 'ID',
             'BOOKING DATE',
             'BOOKING NUMBER',
             'CUSTOMER NAME ',
@@ -323,7 +323,7 @@ class TravelPackageTransactionController extends Controller
 
             foreach ($transactionTravelDetails as $detail) {
                 fputcsv($file, [
-                    $detail->id,
+                    // $detail->id,
                     $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
                     $detail->transactionNumber,
                     $detail->guest_name ?? '-',

@@ -58,6 +58,9 @@ class TransportVerificationController extends Controller
             return redirect()->back()->withErrors(['drivers_code' => 'Invalid Drivers Code.'])->withInput();
         }
 
+        $booking->status = 'completed';
+        $booking->save();
+
         return redirect()->back()->with('success', 'Booking verified successfully! Passenger: ' . $booking->customer_name);
     }
 }

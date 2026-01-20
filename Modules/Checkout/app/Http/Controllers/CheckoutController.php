@@ -273,8 +273,8 @@ class CheckoutController extends Controller
                             'transaction_number' => $transaction->transactionNumber,
                             'amount_paid'         => number_format($request['amount'], 2),   // was amount_paid
                             'total_amount_paid' => number_format($request['amount'], 2), // for 
-                            'currency_code'           => 'PHP',
-                            'currency'           => 'PHP',
+                            'currency_code'           => 'Points',
+                            'currency'           => 'Points',
                             'payment_method'      => 'Masaya Points',                        // or keep payment_method and adjust map
                             'paymentMethod'     => 'Masaya Points',
                             'qr_code'            => $qrCodeUrl,
