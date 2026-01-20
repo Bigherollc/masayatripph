@@ -293,49 +293,63 @@ class HotelController extends Controller
     public function hotelPage($id, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url') . '/api/public/hotel/details/' . $id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'sortBy' => $request->input('sortBy'),
-                    'dates' => $request->input('dates'),
-                ],
-            ]);
-            $hotel = json_decode($response->getBody()->getContents(), true);
+            $hotel = Hotel::findOrFail($id);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/hotel/reviews/' . $id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-            ]);
-            $reviews = json_decode($response->getBody()->getContents(), true);
-
-            $ctr = 0;
-            foreach ($hotel['rooms'] as $room) {
-                $hotel['rooms'][$ctr]['userRating'] = 0;
-                foreach ($reviews['roomReviews'] as $roomReview) {
-                    if ($room['roomTypeId'] == $roomReview['roomTypeId']) {
-                        $hotel['rooms'][$ctr]['userRating'] = $roomReview['userRating'];
-                    }
-                }
-
-                $ctr++;
-            }
-
-            return view('customer.hotels.hotelPage', [
-                'hotel' => $hotel['hotel'],
-                'rooms' => $hotel['rooms'],
-                'categories' => $hotel['categories'],
-                'reviews' => $reviews,
-            ]);
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+            return redirect()->to(
+                url('/hotels/' . $hotel->slug),
+                301
+            );
+        } catch (\Exception $e) {
+            return redirect()->to(
+                url('/'),
+                301
+            );
         }
+        // try {
+        //     $client = new \GuzzleHttp\Client;
+        //     $id = Crypt::decryptString($id);
+        //     $response = $client->request('GET', config('app.url') . '/api/public/hotel/details/' . $id, [
+        //         'headers' => [
+        //             'Accept' => 'application/json',
+        //             'Authorization' => 'No Auth',
+        //         ],
+        //         'json' => [
+        //             'sortBy' => $request->input('sortBy'),
+        //             'dates' => $request->input('dates'),
+        //         ],
+        //     ]);
+        //     $hotel = json_decode($response->getBody()->getContents(), true);
+
+        //     $response = $client->request('GET', config('app.url') . '/api/public/hotel/reviews/' . $id, [
+        //         'headers' => [
+        //             'Accept' => 'application/json',
+        //             'Authorization' => 'No Auth',
+        //         ],
+        //     ]);
+        //     $reviews = json_decode($response->getBody()->getContents(), true);
+
+        //     $ctr = 0;
+        //     foreach ($hotel['rooms'] as $room) {
+        //         $hotel['rooms'][$ctr]['userRating'] = 0;
+        //         foreach ($reviews['roomReviews'] as $roomReview) {
+        //             if ($room['roomTypeId'] == $roomReview['roomTypeId']) {
+        //                 $hotel['rooms'][$ctr]['userRating'] = $roomReview['userRating'];
+        //             }
+        //         }
+
+        //         $ctr++;
+        //     }
+
+        //     return view('customer.hotels.hotelPage', [
+        //         'hotel' => $hotel['hotel'],
+        //         'rooms' => $hotel['rooms'],
+        //         'categories' => $hotel['categories'],
+        //         'reviews' => $reviews,
+        //     ]);
+        // } catch (ClientException $e) {
+        //     throw new \Exception($e->getMessage());
+        // }
     }
 
     public function hotelRoomDetail(Request $request, $id)
