@@ -764,7 +764,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [FacilityController::class, 'store']);
         Route::get('/view/{id}', [FacilityController::class, 'show']);
         Route::post('/update/{id}', [FacilityController::class, 'update']);
-        Route::get('/delete/{id}', [FacilityController::class, 'delete']);
+        Route::match(['get', 'post', 'delete'], '/delete/{id}', [FacilityController::class, 'delete']);
     });
 
     /*
