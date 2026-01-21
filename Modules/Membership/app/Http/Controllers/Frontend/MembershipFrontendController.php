@@ -98,7 +98,7 @@ class MembershipFrontendController extends Controller
             'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
             'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
         ];
-
+        $this->checkAndUpgradeMembership(auth()->user()->id);
         return view(
             'membership::frontend.my-account',
             [
@@ -107,5 +107,51 @@ class MembershipFrontendController extends Controller
                 'bg_color' => $bg_color,
             ]
         );
+    }
+
+
+    private function checkAndUpgradeMembership($userId)
+    {
+        try {
+            $user = \App\Models\User::find($userId);
+            if (!$user) return;
+
+            // Recalculate annual spending including the latest transaction
+            $annualSpending = $user->annual_spending;
+
+            // Get all plans sorted by threshold descending
+            $plans = MembershipPlan::orderBy('annual_threshold', 'desc')->get();
+
+            $qualifiedPlan = null;
+            foreach ($plans as $plan) {
+                if ($annualSpending >= $plan->annual_threshold) {
+                    $qualifiedPlan = $plan;
+                    break;
+                }
+            }
+
+            if ($qualifiedPlan) {
+                $currentPlan = $user->latestMembershipPlan();
+
+                // Upgrade if no plan or if qualified plan is better (higher threshold)
+                // Use a tolerance for float comparison or just simple greater than
+                $currentThreshold = $currentPlan ? $currentPlan->annual_threshold : -1;
+
+                if ($qualifiedPlan->annual_threshold > $currentThreshold) {
+                    MembershipUser::create([
+                        'user_id' => $user->id,
+                        'plan_id' => $qualifiedPlan->id
+                    ]);
+
+                    // ActionHistory::create([
+                    //     'userId' => auth()->id() ?? $user->id,
+                    //     'action' => 'Membership Upgrade',
+                    //     'description' => "Auto-upgraded user {$user->name} to {$qualifiedPlan->name}",
+                    // ]);
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Auto upgrade membership failed: ' . $e->getMessage());
+        }
     }
 }

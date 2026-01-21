@@ -42,9 +42,18 @@
                 @foreach ($plans as $plan)
                     <div class="col-md-3 ">
                         <div>
-                            <div style="height: 320px"
-                                class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
-                                <h4 class="text-center">{{ $plan['name'] }}</h4>
+                            <div
+                                class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden text-center tw-mb-2">
+                                <h4 class="text-center">
+                                    {{ $plan['name'] }}
+                                    @if (count(auth()->user()->membership_plan) && (int) auth()->user()->membership_plan[0]->id == (int) $plan['id'])
+                                        <div class="tw-mt-2">
+                                            <span class="badge badge-success"
+                                                style="font-size: 0.6em; background-color: #28a745; color: white; padding: 5px 10px; border-radius: 20px;">Current
+                                                Plan</span>
+                                        </div>
+                                    @endif
+                                </h4>
                                 @php
                                     $fileLocation = asset(
                                         '/assets/images/plans/' . trim(strtoupper($plan['name'])) . '_GLOSSY.png',
@@ -58,7 +67,7 @@
                                     <div style="height: 100px;"></div>
                                 @endif
                                 @if ($plan['annual_threshold'])
-                                    <div class="tw-mt-10 tw-h-100 tw-w-100">
+                                    <div class="tw-mt-4 tw-h-100 tw-w-100">
                                         <div
                                             class="d-flex justify-content-center align-bottom align-content-end align-items-end">
                                             <p class="text-center  tw-text-3xl ">
@@ -98,10 +107,10 @@
                                 @if (
                                     $plan['id'] === config('GeneralSetting.settings.default_plan') ||
                                         ($plan['annual_threshold'] == 0 && $plan['is_range'] == 0))
-                                    <div class="px-6 py-3"></div>
+                                    {{-- <div class="px-6 py-3"></div> --}}
                                 @elseif(auth()->user()->annual_spending >= $plan['annual_threshold'])
-                                    <div class="px-6">
-                                        {{-- <a
+                                    {{-- <div class="px-6"> --}}
+                                    {{-- <a
                                             onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->annual_threshold > (int) $plan['annual_threshold'] ? 'downgrade' : 'upgrade' }}');"
                                             href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
                                             <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
@@ -113,22 +122,20 @@
                                                 @endif
                                             </button>
                                         </a> --}}
-                                    </div>
+                                    {{-- </div> --}}
                                 @else
-                                    <button
+                                    {{-- <button
                                         style="background-color: #f614cd !important;border-color:  #f614cd !important;"
                                         class="btn btn-primary disabled w-100">
                                         Upgrade
-                                    </button>
+                                    </button> --}}
                                 @endif
                                 {{-- @endif --}}
                             @else
-                                <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
-                                    Current
-                                </button>
+                                {{-- Current button removed --}}
                             @endif
                         @else
-                            <div class="px-6 py-3"></div>
+                            {{-- <div class="px-6 py-3"></div> --}}
                         @endif
                         {{-- @if ((int) $plan['id'] > (int) auth()->user()->membership_plan[0]->id)
                         <div class="px-6">
@@ -172,7 +179,7 @@
                     @endif
                     --}}
 
-                        <div style="" class="md:tw-mt-10 text-left text-black">
+                        <div class="text-left text-black tw-mt-2">
                             @foreach ($plan['privileges'] as $feature)
                                 <div class="d-flex mb-3">
                                     @if ($feature['icon'])
