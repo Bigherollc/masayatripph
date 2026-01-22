@@ -236,6 +236,7 @@ class CheckoutController extends Controller
                 $transaction->transactionNumber = $this->generateTransactionNo($transaction->transactionDeal->first()->transactionTypeId);
                 $transaction->paymentMethod = \App\Enums\TransactionPaymentMethods::MASAYA_POINTS->value;
                 $transaction->amountPaid = $request['amount'];
+                $transaction->orderDate = Carbon::now();
                 $transaction->save();
 
                 // Update voucher status to confirmed
