@@ -324,7 +324,7 @@ class TravelPackageTransactionController extends Controller
             foreach ($transactionTravelDetails as $detail) {
                 fputcsv($file, [
                     // $detail->id,
-                    $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
+                    $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : date('M j, Y', strtotime($detail->created_at)),
                     $detail->transactionNumber,
                     $detail->guest_name ?? '-',
                     $detail->merchant_name ?? '-',
