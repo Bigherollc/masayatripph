@@ -98,6 +98,7 @@ class TravelPackageTransactionController extends Controller
                 'transactions.currency',
                 'transactions.totalPrice',
                 'transactions.unitPrice',
+                'transactions.created_at',
             ])
                 ->orderBy('order_date', 'desc')
                 ->paginate($request->get('perPage', 10));
@@ -284,6 +285,7 @@ class TravelPackageTransactionController extends Controller
                 'transactions.currency',
                 'transactions.totalPrice',
                 'transactions.unitPrice',
+                'transactions.created_at',
             ])
             ->orderBy('order_date', 'desc')
             ->get();
