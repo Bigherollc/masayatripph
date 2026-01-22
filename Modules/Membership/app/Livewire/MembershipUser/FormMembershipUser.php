@@ -35,8 +35,8 @@ class FormMembershipUser extends Component
             'last_name' => 'required|max:255',
             'title' => 'required|max:15',
             'email' => 'required|max:255|email|unique:users,email,' . ($this->id ?? 'NULL'),
-            'password' => 'required|max:255',
-            'password_confirmation' => 'required|max:255|same:password',
+            'password' => 'nullable|max:255',
+            'password_confirmation' => 'nullable|max:255|same:password',
             'birthday' => 'required|max:255',
         ];
     }
@@ -51,8 +51,8 @@ class FormMembershipUser extends Component
     public function mount($id = null)
     {
         if ($id) {
-            $user = User::with(['profile','plan'])->findOrFail($id);
-//dd($user);
+            $user = User::with(['profile', 'plan'])->findOrFail($id);
+            //dd($user);
             $this->id = $user->id;
             $this->title = $user->title ?? '';
             $this->plan = $user->plan?->id ?? null;
@@ -62,7 +62,6 @@ class FormMembershipUser extends Component
             $this->birthday = $user->profile?->birthday ?? null;
             $this->phone = $user->mobileNumber ?? '';
         }
-
     }
 
     public function create()
@@ -84,7 +83,8 @@ class FormMembershipUser extends Component
     }
 
 
-    public function signup(){
+    public function signup()
+    {
 
         if ($this->password !== $this->password_confirmation) {
             throw ValidationException::withMessages(['password' => 'Passwords do not match.']);
@@ -105,7 +105,7 @@ class FormMembershipUser extends Component
             'membership_number' => $this->generateUniqueMembershipNumber()
         ];
 
-        if(!$this->id){
+        if (!$this->id) {
             $user = User::create($userData);
             Customer::create([
                 'userId' => $user->id,
@@ -115,7 +115,7 @@ class FormMembershipUser extends Component
                 'user_id' => $user->id,
                 'plan_id' => $this->plan
             ]);
-        }else{
+        } else {
             $user = User::findOrFail($this->id);
             $user->update($userData);
 
@@ -133,7 +133,7 @@ class FormMembershipUser extends Component
     }
     public function render()
     {
-        $plans = MembershipPlan::select(['name','id'])->get();
+        $plans = MembershipPlan::select(['name', 'id'])->get();
         $plans = $plans->map(function ($plan) {
             return [
                 'value' => $plan->id,
@@ -141,7 +141,7 @@ class FormMembershipUser extends Component
             ];
         });
 
-        return view('membership::livewire.membership-user.form-membership-user',['plans' => $plans]);
+        return view('membership::livewire.membership-user.form-membership-user', ['plans' => $plans]);
     }
 
     private function generateUniqueMembershipNumber()
