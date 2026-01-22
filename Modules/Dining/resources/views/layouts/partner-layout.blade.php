@@ -34,7 +34,7 @@
     <div id="preloader">
         <div id="status"></div>
     </div>
-    <x-development />
+    {{-- <x-development /> --}}
 
     <!-- Preloader Ends -->
     @if (!Auth::user())

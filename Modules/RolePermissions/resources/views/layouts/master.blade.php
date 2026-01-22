@@ -39,50 +39,50 @@
 </head>
 
 <body>
-<x-loading />
-<!-- Preloader -->
-<div id="preloader">
-    <div id="status"></div>
-</div>
-<x-development />
+    <x-loading />
+    <!-- Preloader -->
+    <div id="preloader">
+        <div id="status"></div>
+    </div>
+    {{-- <x-development /> --}}
 
-<!-- Preloader Ends -->
-@if (!Auth::user())
-    @include('customer.login')
-@endif
-@include('customer.language')
-@include('customer.currency')
-@include('customer.forgotPassword')
-@include('customer.components.navigation')
-@yield('content')
+    <!-- Preloader Ends -->
+    @if (!Auth::user())
+        @include('customer.login')
+    @endif
+    @include('customer.language')
+    @include('customer.currency')
+    @include('customer.forgotPassword')
+    @include('customer.components.navigation')
+    @yield('content')
 
-@include('customer.components.footer')
+    @include('customer.components.footer')
 
-@livewireScripts
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-<script src="{{ asset('customer/js/particles.js') }}"></script>
-<script src="{{ asset('customer/js/particlerun.js') }}"></script>
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
-@yield('customPageJS')
-<script>
-    $('#forgotPassword').on('click', function() {
-        $('#loginModal').modal("hide")
-        $('#forgotPasswordModal').modal("show")
-    })
-    $(document).ready(function() {
-        var response = <?php echo json_encode(session('response')); ?>;
-        if (response !== null) {
-            if (response.message == 'Error') {
-                $('#loginModal').modal("show")
-            } else if (response.message == 'Registration Error') {
-                $('#registerModal').modal("show")
+    @livewireScripts
+    <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('customer/js/particles.js') }}"></script>
+    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
+    <script src="{{ asset('customer/js/main.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+    @yield('customPageJS')
+    <script>
+        $('#forgotPassword').on('click', function() {
+            $('#loginModal').modal("hide")
+            $('#forgotPasswordModal').modal("show")
+        })
+        $(document).ready(function() {
+            var response = <?php echo json_encode(session('response')); ?>;
+            if (response !== null) {
+                if (response.message == 'Error') {
+                    $('#loginModal').modal("show")
+                } else if (response.message == 'Registration Error') {
+                    $('#registerModal').modal("show")
+                }
             }
-        }
-    })
-</script>
+        })
+    </script>
 
 
 

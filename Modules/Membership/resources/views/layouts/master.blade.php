@@ -42,78 +42,78 @@
 </head>
 
 <body>
-<x-loading />
-<!-- Preloader -->
-<div id="preloader">
-    <div id="status"></div>
-</div>
-<x-development />
+    <x-loading />
+    <!-- Preloader -->
+    <div id="preloader">
+        <div id="status"></div>
+    </div>
+    {{-- <x-development /> --}}
 
-<!-- Preloader Ends -->
-@if (!Auth::user())
-    @include('customer.login')
-@endif
-@include('customer.language')
-@include('customer.currency')
-@include('customer.forgotPassword')
-@include('customer.components.navigation')
-@yield('content')
+    <!-- Preloader Ends -->
+    @if (!Auth::user())
+        @include('customer.login')
+    @endif
+    @include('customer.language')
+    @include('customer.currency')
+    @include('customer.forgotPassword')
+    @include('customer.components.navigation')
+    @yield('content')
 
-@include('customer.components.footer')
+    @include('customer.components.footer')
 
-@livewireScripts
+    @livewireScripts
 
-{{-- 3rd Party Chat Widget - Load asynchronously --}}
-<script type='text/javascript'>
-    // Defer chat widget loading
-    console.log('Membership layout - Chat widget script loading...');
-    window.addEventListener('load', function() {
-        console.log('Membership layout - Page loaded, initializing chat widget...');
-        setTimeout(function() {
-            console.log('Membership layout - Executing chat widget initialization...');
-            (function(a, b, c, d, e, j, s) {
-                a._t = d;
-                a[d] = a[d] || function() {
-                    (a[d].a = a[d].a || []).push(arguments)
-                };
-                j = b.createElement(c),
-                    s = b.getElementsByTagName(c)[0];
-                j.async = true;
-                j.charset = 'UTF-8';
-                j.src = 'https://chat.mix-chat.com/entry.js';
-                s.parentNode.insertBefore(j, s);
-            })(window, document, 'script', '_MIXDESK');
-            _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
-            _MIXDESK('language', 'en');
-            console.log('Membership layout - Chat widget initialized');
-        }, 3000); // Load after 3 seconds
-    });
-</script>
+    {{-- 3rd Party Chat Widget - Load asynchronously --}}
+    <script type='text/javascript'>
+        // Defer chat widget loading
+        console.log('Membership layout - Chat widget script loading...');
+        window.addEventListener('load', function() {
+            console.log('Membership layout - Page loaded, initializing chat widget...');
+            setTimeout(function() {
+                console.log('Membership layout - Executing chat widget initialization...');
+                (function(a, b, c, d, e, j, s) {
+                    a._t = d;
+                    a[d] = a[d] || function() {
+                        (a[d].a = a[d].a || []).push(arguments)
+                    };
+                    j = b.createElement(c),
+                        s = b.getElementsByTagName(c)[0];
+                    j.async = true;
+                    j.charset = 'UTF-8';
+                    j.src = 'https://chat.mix-chat.com/entry.js';
+                    s.parentNode.insertBefore(j, s);
+                })(window, document, 'script', '_MIXDESK');
+                _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
+                _MIXDESK('language', 'en');
+                console.log('Membership layout - Chat widget initialized');
+            }, 3000); // Load after 3 seconds
+        });
+    </script>
 
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-<script src="{{ asset('customer/js/particles.js') }}"></script>
-<script src="{{ asset('customer/js/particlerun.js') }}"></script>
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
-@yield('customPageJS')
-<script>
-    $('#forgotPassword').on('click', function() {
-        $('#loginModal').modal("hide")
-        $('#forgotPasswordModal').modal("show")
-    })
-    $(document).ready(function() {
-        var response = <?php echo json_encode(session('response')); ?>;
-        if (response !== null) {
-            if (response.message == 'Error') {
-                $('#loginModal').modal("show")
-            } else if (response.message == 'Registration Error') {
-                $('#registerModal').modal("show")
+    <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('customer/js/particles.js') }}"></script>
+    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
+    <script src="{{ asset('customer/js/main.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+    @yield('customPageJS')
+    <script>
+        $('#forgotPassword').on('click', function() {
+            $('#loginModal').modal("hide")
+            $('#forgotPasswordModal').modal("show")
+        })
+        $(document).ready(function() {
+            var response = <?php echo json_encode(session('response')); ?>;
+            if (response !== null) {
+                if (response.message == 'Error') {
+                    $('#loginModal').modal("show")
+                } else if (response.message == 'Registration Error') {
+                    $('#registerModal').modal("show")
+                }
             }
-        }
-    })
-</script>
+        })
+    </script>
 
 
 

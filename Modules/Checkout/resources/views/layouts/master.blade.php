@@ -29,96 +29,97 @@
 </head>
 
 <body>
-<x-loading />
-<!-- Preloader -->
-<div id="preloader">
-    <div id="status"></div>
-</div>
-<x-development />
+    <x-loading />
+    <!-- Preloader -->
+    <div id="preloader">
+        <div id="status"></div>
+    </div>
+    {{-- <x-development /> --}}
 
-<!-- Preloader Ends -->
-@if (!Auth::user())
-    @include('customer.login')
-@endif
-@include('customer.language')
-@include('customer.currency')
-@include('customer.forgotPassword')
-@include('customer.components.navigation')
-@yield('content')
+    <!-- Preloader Ends -->
+    @if (!Auth::user())
+        @include('customer.login')
+    @endif
+    @include('customer.language')
+    @include('customer.currency')
+    @include('customer.forgotPassword')
+    @include('customer.components.navigation')
+    @yield('content')
 
-@include('customer.components.footer')
+    @include('customer.components.footer')
 
-@livewireScripts
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
-<script>
-    window.dataLayer = window.dataLayer || [];
+    @livewireScripts
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
 
-    function gtag() {
-        dataLayer.push(arguments);
-    }
-    gtag('js', new Date());
-
-    gtag('config', 'G-EM1YPLKZ85');
-</script>
-
-{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-<script src="{{ asset('customer/js/particles.js') }}"></script>
-<script src="{{ asset('customer/js/particlerun.js') }}"></script>
-<script src="{{ asset('customer/js/plugin.js') }}"></script>
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
-
-<script>
-    $('#forgotPassword').on('click', function() {
-        $('#loginModal').modal("hide")
-        $('#forgotPasswordModal').modal("show")
-    })
-    $(document).ready(function() {
-        var response = <?php echo json_encode(session('response')); ?>;
-        if (response !== null) {
-            if (response.message == 'Error') {
-                $('#loginModal').modal("show")
-            } else if (response.message == 'Registration Error') {
-                $('#registerModal').modal("show")
-            }
+        function gtag() {
+            dataLayer.push(arguments);
         }
-    })
+        gtag('js', new Date());
 
-    // Mobile View: Script for showing the navigation
-    $(document).ready(function() {
-        $(".masaya_menu").click(function() {
-            $("#masaya_list").toggleClass('masaya_show');
+        gtag('config', 'G-EM1YPLKZ85');
+    </script>
+
+    {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
+    <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('customer/js/particles.js') }}"></script>
+    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
+    <script src="{{ asset('customer/js/plugin.js') }}"></script>
+    <script src="{{ asset('customer/js/main.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+
+    <script>
+        $('#forgotPassword').on('click', function() {
+            $('#loginModal').modal("hide")
+            $('#forgotPasswordModal').modal("show")
+        })
+        $(document).ready(function() {
+            var response = <?php echo json_encode(session('response')); ?>;
+            if (response !== null) {
+                if (response.message == 'Error') {
+                    $('#loginModal').modal("show")
+                } else if (response.message == 'Registration Error') {
+                    $('#registerModal').modal("show")
+                }
+            }
+        })
+
+        // Mobile View: Script for showing the navigation
+        $(document).ready(function() {
+            $(".masaya_menu").click(function() {
+                $("#masaya_list").toggleClass('masaya_show');
+            });
+
+            $(".masaya_menu").click(function() {
+                $(".icon-arrow-down").toggleClass('icon_rotate');
+            });
+
+            $("#toggle_nav").click(function() {
+                $("#mobile_nav").toggleClass('active');
+            });
+
+            $(".close_button").click(function() {
+                $("#mobile_nav").toggleClass('active');
+            });
+
+
+            // Profile dropdown (same animation as Masaya Plus)
+            $("#masaya_profile").click(function() {
+
+                $("#masaya_profile_list").toggleClass("masaya_show");
+
+                // rotate arrow ONLY inside this profile container
+                $(this).find(".profile-arrow").toggleClass("icon_rotate");
+            });
+
         });
-
-        $(".masaya_menu").click(function() {
-            $(".icon-arrow-down").toggleClass('icon_rotate');
-        });
-
-        $("#toggle_nav").click(function() {
-            $("#mobile_nav").toggleClass('active');
-        });
-
-        $(".close_button").click(function() {
-            $("#mobile_nav").toggleClass('active');
-        });
-
-        
-        // Profile dropdown (same animation as Masaya Plus)
-        $("#masaya_profile").click(function() {
-
-            $("#masaya_profile_list").toggleClass("masaya_show");
-
-            // rotate arrow ONLY inside this profile container
-            $(this).find(".profile-arrow").toggleClass("icon_rotate");
-        });
-
-    });
-</script>
-@yield('customPageJS')
+    </script>
+    @yield('customPageJS')
 
 </body>
+
 </html>
