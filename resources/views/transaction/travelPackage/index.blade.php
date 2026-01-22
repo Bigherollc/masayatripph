@@ -208,7 +208,7 @@
                                             @foreach ($transactions as $transaction)
                                                 <tr>
                                                     {{-- <td>{{ $transaction['id'] }}</td> --}}
-                                                    <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : date('M j, Y', strtotime($transaction['created_at'])) }}
+                                                    <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : date('M d, Y', strtotime($transaction['created_at'])) }}
                                                     </td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
                                                     <td>{{ $transaction['guest_name'] ?? '-' }}</td>
