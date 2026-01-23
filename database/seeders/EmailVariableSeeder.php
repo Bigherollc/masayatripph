@@ -28,6 +28,7 @@ class EmailVariableSeeder extends Seeder
             '[FirstName]'             => 'first_name',
             '[LastName]'              => 'last_name',
             '[ResetPasswordLink]'     => 'reset_password_link',
+            '[ExpirationTime]'        => 'expiration_time',
             '[MemberStatus]'          => 'member_status',
             '[AccountCreationDate]'   => 'account_creation_date',
 

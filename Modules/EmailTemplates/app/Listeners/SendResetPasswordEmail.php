@@ -41,15 +41,18 @@ class SendResetPasswordEmail
         $token = $broker->createToken($user);
 
         $data = [
+            "website_name"        => env('APP_NAME'),
             "first_name"          => $user->firstName ?? $user->first_name,
             "client_name"         => $user->firstName ?? $user->first_name,
             "reset_password_link" => route('password.reset', ['token' => $token]),
             "request_date_time"   => Carbon::now()->format('m/d/Y h:i A'),
+            "expiration_time"     => Password::broker()->expiration,
+            "support_email"       => env('SUPPORT_EMAIL'),
         ];
 
         try {
             Mail::to($event->email)->send(new DynamicEmail("password-reset-email", $data, $user));
-            \Log::info('Sending email:', ['data' => $data, 'email' => $event->email]);
+            \Log::info('Sending password reset email:', ['data' => $data, 'email' => $event->email]);
         } catch (\Exception $e) {
             \Log::info('Something went wrong:', ['error' => $e->getMessage(), 'data' => $data, 'email' => $event->email]);
         }
