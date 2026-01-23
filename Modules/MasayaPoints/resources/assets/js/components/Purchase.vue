@@ -44,7 +44,7 @@
                                     <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
                                         <div>
                                             <h6 class="mb-0">Current Points Balance: <span class="theme">{{
-                                                    user_points.available_points }} Points</span>
+                                                user_points.available_points }} Points</span>
                                             </h6>
                                         </div>
                                         <div v-if="form.point_price != null">
@@ -114,7 +114,7 @@
                                     <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
                                         <div>
                                             <h6 class="mb-0">Current Points Balance: <span class="theme">{{
-                                                    user_points.available_points }}
+                                                user_points.available_points }}
                                                     Points</span></h6>
                                         </div>
                                         <div v-if="form.point_price != null">
@@ -196,7 +196,7 @@
                                                 </div>
                                                 <div class="col-6 text-right">
                                                     <p class="text-lg font-semibold">{{ form.point_price.points +
-                                                        form.point_price?.additional_points}}</p>
+                                                        form.point_price?.additional_points }}</p>
                                                 </div>
 
                                                 <div class="col-6">
@@ -216,7 +216,7 @@
                                                 <div class="col-6 text-right">
                                                     <p class="text-lg font-bold">{{ form.point_price.price }}</p>
                                                 </div>
-
+                                                <!-- 
                                                 <div class="col-12 mt-3">
                                                     <div class="field-checkbox">
                                                         <Checkbox v-model="termsAccepted" :binary="true"
@@ -232,7 +232,7 @@
                                                     <Button id="submit-payment" label="Pay now"
                                                         class="p-button-primary w-full" :disabled="!termsAccepted"
                                                         @click="submitForm" />
-                                                </div>
+                                                </div> -->
                                             </div>
                                         </Panel>
 
