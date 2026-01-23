@@ -42,7 +42,6 @@ class SendResetPasswordEmail
 
         $token = $broker->createToken($user);
 
-        $brokerName = $broker->getName();
         $data = [
             "website_name"        => env('APP_NAME'),
             "first_name"          => $user->firstName ?? $user->first_name,
