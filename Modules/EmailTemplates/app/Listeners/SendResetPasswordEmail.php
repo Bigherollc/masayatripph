@@ -43,13 +43,13 @@ class SendResetPasswordEmail
         $token = $broker->createToken($user);
 
         $data = [
-            "website_name"        => env('APP_NAME'),
+            // "website_name"        => env('APP_NAME'),
             "first_name"          => $user->firstName ?? $user->first_name,
             "client_name"         => $user->firstName ?? $user->first_name,
             "reset_password_link" => route('password.reset', ['token' => $token]),
             "request_date_time"   => Carbon::now()->format('m/d/Y h:i A'),
             "expiration_time"     => config("auth.passwords.$brokerName.expire") . " minutes",
-            "support_email"       => env('SUPPORT_EMAIL'),
+            // "support_email"       => env('SUPPORT_EMAIL'),
         ];
 
         try {

@@ -140,6 +140,11 @@ class DynamicEmail extends Mailable
                 $credits       = $payload['credits_webpage'] ?? $credits;
             }
 
+            $this->data = array_merge([
+                'website_name'  => env('APP_NAME'),
+                'support_email' => env('SUPPORT_EMAIL'),
+            ], $this->data);
+
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             $body    = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
