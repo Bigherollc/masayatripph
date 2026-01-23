@@ -1,4 +1,3 @@
-
 @php
     $user = auth()->guard('admin')->user();
     $webUser = auth()->guard('web')->user();
@@ -19,6 +18,7 @@
         overflow-x: hidden;
         text-wrap: nowrap overflow-y: scroll;
     }
+
     .sidebar .nav-link {
         color: #ffffff;
     }
@@ -70,16 +70,17 @@
 
     @media (max-width: 1024px) {
         .sidebar {
-            display: none !important; /* Hide sidebar on small screens */
+            display: none !important;
+            /* Hide sidebar on small screens */
         }
     }
 </style>
 <nav class="sidebar d-flex flex-column">
     <div class="sidebar-header">
-        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+        <img src="{{ asset('images/masaya-favicon.png') }}" alt="logo-small" class="logo-sm">
     </div>
     <ul class="nav flex-column">
-        @if(!$partnerUser)
+        @if (!$partnerUser)
             <li class="nav-item {{ request()->routeIs('dashboard.index') == 1 ? 'active' : '' }}">
                 <a class="nav-link" href="/dashboard">
                     <i data-feather="monitor"></i> Dashboard
@@ -87,9 +88,9 @@
             </li>
         @endif
 
-        @if($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
+        @if ($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
             {{-- Partner/Restaurant Manager only sees restaurant-related menus --}}
-            @include('partials.navigation.partner.dining-menu')
+            {{-- @include('partials.navigation.partner.dining-menu') --}}
             @include('partials.navigation.partner.restaurant-manager-menu')
         @else
             {{-- Admin users see all menus --}}
@@ -114,6 +115,6 @@
 
 @include('partials.navigation.topbar')
 
-@if($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
+@if ($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
     @include('partials.navigation.partner.footer')
 @endif
