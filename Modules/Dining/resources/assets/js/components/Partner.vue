@@ -2,19 +2,18 @@
   <div class="container my-4 position-relative">
     <div class="row">
       <!-- Left: Restaurant Info -->
-      <div class="col-md-4 mb-4">
+      <!-- <div class="col-md-4 mb-4">
         <div class="card shadow-sm p-2">
           <div class="card-body">
-            <!-- Restaurant Name -->
-            <!-- <h4 class="fw-bold">{{ data.restaurant.name }}</h4>
+            <h4 class="fw-bold">{{ data.restaurant.name }}</h4>
             <p class="text-muted">{{ address }}</p>
-            <p class="text-muted">{{ data.restaurant.description }}</p> -->
+            <p class="text-muted">{{ data.restaurant.description }}</p>
             <hr class="m-0">
             <p class="text-muted mt-1">Logged in user: <span class="fw-bold text-dark"> {{ data.name }}</span></p>
             <a href='/me/logout'>Logout</a>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Right: Voucher Section -->
       <div class="col-md-8">
