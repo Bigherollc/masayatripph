@@ -99,13 +99,15 @@ class FormMembershipUser extends Component
             'email' => $this->email,
             'mobileNumber' => ltrim($this->phone, '0'),
             'phoneCode' => '0',
-            'password' => bcrypt($this->password),
+            // 'password' => bcrypt($this->password),
             'subscribe' => false,
             'userTypeId' => 3,
-            'membership_number' => $this->generateUniqueMembershipNumber()
+            // 'membership_number' => $this->generateUniqueMembershipNumber()
         ];
 
         if (!$this->id) {
+            $userData['password'] = bcrypt($this->password);
+            $userData['membership_number'] = $this->generateUniqueMembershipNumber();
             $user = User::create($userData);
             Customer::create([
                 'userId' => $user->id,
@@ -117,6 +119,9 @@ class FormMembershipUser extends Component
             ]);
         } else {
             $user = User::findOrFail($this->id);
+            if ($this->password != '' && $this->password != null) {
+                $userData['password'] = bcrypt($this->password);
+            }
             $user->update($userData);
 
             $user->profile->update([
