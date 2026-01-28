@@ -532,7 +532,11 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     */
     Route::prefix('banner')->group(function () {
         Route::get('/', [BannerController::class, 'fetchAllBanners']);
-        Route::post('/store', [BannerController::class, 'storeBanner']);
+        Route::post('/store', [BannerController::class, 'storeGroup']);
+        Route::get('/get/{groupId}', [BannerController::class, 'getGroup']);
+        Route::post('/update/{groupId}', [BannerController::class, 'updateGroup']);
+        Route::patch('/toggle/{groupId}', [BannerController::class, 'toggleGroupStatus']);
+        Route::delete('/delete/{groupId}', [BannerController::class, 'deleteGroup']);
         Route::put('/set', [BannerController::class, 'setBanner']);
     });
 

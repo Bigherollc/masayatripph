@@ -20,262 +20,367 @@ class BannerController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/banner', [
+            // Fetch generic banner list from API
+            $response = $client->request('GET', config('app.url') . '/api/banner', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            $banners = json_decode($response->getBody()->getContents(), true);
+            $rawBanners = json_decode($response->getBody()->getContents(), true);
 
-            $isSetBannerVideo = 0;
-            $isSetBannerImage = 0;
-            foreach ($banners['banners'] as $banner) {
-                if ($banner['status'] == 1 && $banner['banner'] == 'video') {
-                    $isSetBannerVideo = 1;
+            // Group the banners by group_id on the PHP side for display
+            $bannerGroups = [];
+            foreach ($rawBanners['banners'] as $banner) {
+                // If group_id is null, treat them as legacy individual banners or skip
+                $gid = $banner['group_id'] ?? 'legacy_' . $banner['id'];
+
+                if (!isset($bannerGroups[$gid])) {
+                    $bannerGroups[$gid] = [
+                        'group_id' => $gid,
+                        'title' => $banner['title'],
+                        'description' => $banner['description'],
+                        'files' => [],
+                        'pages' => [],
+                        'status' => $banner['status'],
+                        'created_at' => $banner['created_at']
+                    ];
                 }
 
-                if ($banner['status'] == 1 && $banner['banner'] == 'image') {
-                    $isSetBannerImage = 1;
+                // Add unique pages
+                if (!in_array($banner['page'], $bannerGroups[$gid]['pages'])) {
+                    $bannerGroups[$gid]['pages'][] = $banner['page'];
+                }
+
+                // Add unique files (prevent dupes if multiple pages share same file path in rows)
+                $fileKey = $banner['path'];
+                $exists = false;
+                foreach ($bannerGroups[$gid]['files'] as $f) {
+                    if ($f['path'] === $banner['path']) {
+                        $exists = true;
+                        break;
+                    }
+                }
+                if (!$exists) {
+                    $bannerGroups[$gid]['files'][] = [
+                        'type' => $banner['banner'], // 'image' or 'video'
+                        'path' => $banner['path']
+                    ];
                 }
             }
 
             return view('settings.banner.index', [
                 'pageType' => 'withHeader',
-                'banners' => $banners,
-                'isSetBannerVideo' => $isSetBannerVideo,
-                'isSetBannerImage' => $isSetBannerImage,
-
+                'bannerGroups' => $bannerGroups,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function uploadVideo(Request $request)
+    public function create()
+    {
+        return view('settings.banner.create', [
+            'pageType' => 'withHeader'
+        ]);
+    }
+
+    public function store(Request $request)
     {
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $path = null;
-            if ($request->hasFile('video')) {
-                $validator = Validator::make($request->all(), [
-                    'video' => 'max:6144',
-                ]);
-                if ($validator->fails()) {
-                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+            // Validation
+            $validator = Validator::make($request->all(), [
+                'pages' => 'required|array|min:1',
+                'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+                'video' => 'max:6144',
+            ]);
 
-                    return redirect()->back()->withInput()->with([
-                        'response' => $response,
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-                
-                // Ensure banners directory exists
-                $disk = StorageSetting::getDefaultDisk();
-                $diskDriver = Storage::disk($disk);
-                
-                if (!$diskDriver->exists('banners')) {
-                    $diskDriver->makeDirectory('banners');
-                }
-                
-                // Store video using StorageService
-                $file = $request->file('video');
-                $fileName = 'banner_video_' . time() . '.' . $file->getClientOriginalExtension();
-                $filePath = 'banners/' . $fileName;
-                
-                // Read file content and store using StorageService
-                $fileContent = file_get_contents($file->getRealPath());
-                $path = StorageService::storeToMultipleDisk($filePath, $fileContent);
-                
-                if (!$path) {
-                    \Log::error('Video upload failed', [
-                        'disk' => $disk,
-                        'fileName' => $fileName,
-                        'error' => 'StorageService returned false'
-                    ]);
-                    
-                    return redirect()->back()->withInput()->with([
-                        'response' => ['errors' => ['Failed to upload video. Please check storage permissions.'], 'message' => 'Error'],
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-                
-                \Log::info('Video uploaded successfully', [
-                    'path' => $path, 
-                    'disk' => $disk,
-                    'file_size' => strlen($fileContent),
-                    'exists' => $diskDriver->exists($path)
-                ]);
-            }
-            
-            // Validate that path was successfully generated
-            if (empty($path)) {
-                \Log::error('Video path is empty after upload attempt');
+            if ($validator->fails()) {
                 return redirect()->back()->withInput()->with([
-                    'response' => ['errors' => ['Failed to upload video. The file path could not be generated.'], 'message' => 'Error'],
+                    'response' => ['errors' => [$validator->messages()->all()], 'message' => 'Error'],
                     'pageType' => 'withHeader',
                 ]);
             }
 
-            $response = $client->request('POST', config('app.url').'/api/banner/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'banner' => 'video',
-                    'path' => $path,
-                    'currentBanner' => $request->input('currentBanner'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            // Ensure banners directory exists
+            $disk = StorageSetting::getDefaultDisk();
+            $diskDriver = Storage::disk($disk);
+            if (!$diskDriver->exists('banners')) {
+                $diskDriver->makeDirectory('banners');
+            }
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
+            $uploadedFiles = [];
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
-    }
-
-    public function uploadImages(Request $request)
-    {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $imagePath = [];
+            // Process Images
             if ($request->hasFile('image')) {
-                $validator = Validator::make($request->all(), [
-                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
-                ]);
-                if ($validator->fails()) {
-                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
-
-                    return redirect()->back()->withInput()->with([
-                        'response' => $response,
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-
-                // Ensure banners directory exists
-                $disk = StorageSetting::getDefaultDisk();
-                $diskDriver = Storage::disk($disk);
-                
-                if (!$diskDriver->exists('banners')) {
-                    $diskDriver->makeDirectory('banners');
-                }
-                
                 $images = $request->file('image');
                 $ctr = 0;
-                
                 foreach ($images as $image) {
                     $fileName = 'banner_image_' . time() . '_' . $ctr . '.' . $image->getClientOriginalExtension();
                     $filePath = 'banners/' . $fileName;
-                    
+
                     try {
-                        // For images, use Intervention Image to encode and then store
                         $img = Image::read($image);
                         $encodedImage = $img->encodeByExtension($image->getClientOriginalExtension(), quality: 90);
-                        
-                        // Store using StorageService
                         $storedPath = StorageService::storeToMultipleDisk($filePath, $encodedImage);
-                        
+
                         if ($storedPath) {
-                            $imagePath[$ctr] = $storedPath;
-                            \Log::info('Image stored successfully', [
-                                'path' => $storedPath,
-                                'index' => $ctr,
-                                'size' => strlen($encodedImage)
-                            ]);
-                        } else {
-                            \Log::error('Image upload failed - StorageService returned empty', [
-                                'disk' => $disk,
-                                'fileName' => $fileName,
-                                'index' => $ctr
-                            ]);
+                            $uploadedFiles[] = [
+                                'type' => 'image',
+                                'path' => $storedPath
+                            ];
                         }
                     } catch (\Exception $e) {
-                        \Log::error('Image upload exception', [
-                            'disk' => $disk,
-                            'fileName' => $fileName,
-                            'index' => $ctr,
-                            'error' => $e->getMessage(),
-                            'trace' => $e->getTraceAsString()
-                        ]);
+                        \Log::error('Image upload exception: ' . $e->getMessage());
                     }
-                    
                     $ctr++;
                 }
-                
-                if (empty($imagePath)) {
-                    return redirect()->back()->withInput()->with([
-                        'response' => ['errors' => ['Failed to upload images. Please check storage permissions and try again.'], 'message' => 'Error'],
-                        'pageType' => 'withHeader',
-                    ]);
+            }
+
+            // Process Video
+            if ($request->hasFile('video')) {
+                $file = $request->file('video');
+                $fileName = 'banner_video_' . time() . '.' . $file->getClientOriginalExtension();
+                $filePath = 'banners/' . $fileName;
+                $fileContent = file_get_contents($file->getRealPath());
+                $path = StorageService::storeToMultipleDisk($filePath, $fileContent);
+
+                if ($path) {
+                    $uploadedFiles[] = [
+                        'type' => 'video',
+                        'path' => $path
+                    ];
                 }
-                
-                \Log::info('Images upload completed', [
-                    'paths' => $imagePath, 
-                    'disk' => $disk,
-                    'count' => count($imagePath),
-                    'total_attempted' => $ctr
+            }
+
+            if (empty($uploadedFiles)) {
+                return redirect()->back()->withInput()->with([
+                    'response' => ['errors' => ['No files were successfully uploaded.'], 'message' => 'Error'],
+                    'pageType' => 'withHeader',
                 ]);
             }
 
-            $response = $client->request('POST', config('app.url').'/api/banner/store', [
+            // Send to API
+            $response = $client->request('POST', config('app.url') . '/api/banner/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'banner' => 'image',
-                    'path' => $imagePath,
-                    'currentBanner' => $request->input('currentBanner'),
+                    'files' => $uploadedFiles,
+                    'pages' => $request->input('pages'),
+                    'title' => $request->input('title'),
+                    'description' => $request->input('description'),
+                    'btn_text' => $request->input('btn_text'),
+                    'redirect_url' => $request->input('redirect_url'),
                 ],
             ]);
+
             $response = json_decode($response->getBody()->getContents(), true);
 
-            return redirect()->back()->withInput()->with([
+            return redirect()->route('banners.index')->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function setBanner(Request $request)
+    // Future placeholders for edit/update/delete as they require heavy backend refactoring too
+    public function edit($groupId)
     {
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', config('app.url').'/api/banner/set', [
+            $response = $client->request('GET', config('app.url') . '/api/banner/get/' . $groupId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'banner' => $request->input('banner'),
-                    'id' => $request->input('id'),
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
+            $data = json_decode($response->getBody()->getContents(), true);
+
+            return view('settings.banner.edit', [
+                'pageType' => 'withHeader',
+                'group' => $data['group']
+            ]);
+        } catch (ClientException $e) {
+            return redirect()->route('banners.index')->with([
+                'response' => ['message' => 'Error', 'errors' => ['Failed to fetch banner details']],
                 'pageType' => 'withHeader',
             ]);
+        }
+    }
 
+    public function update(Request $request, $groupId)
+    {
+        try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
+            // Validation (files are optional on update)
+            $validator = Validator::make($request->all(), [
+                'pages' => 'required|array|min:1',
+                'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+                'video' => 'max:6144',
+            ]);
+
+            if ($validator->fails()) {
+                return redirect()->back()->withInput()->with([
+                    'response' => ['errors' => [$validator->messages()->all()], 'message' => 'Error'],
+                    'pageType' => 'withHeader',
+                ]);
+            }
+
+            // Upload new files if present
+            $uploadedFiles = [];
+
+            // Ensure banners directory exists
+            $disk = StorageSetting::getDefaultDisk();
+            $diskDriver = Storage::disk($disk);
+            if (!$diskDriver->exists('banners')) {
+                $diskDriver->makeDirectory('banners');
+            }
+
+            // Process New Images
+            if ($request->hasFile('image')) {
+                $images = $request->file('image');
+                $ctr = 0;
+                foreach ($images as $image) {
+                    $fileName = 'banner_image_' . time() . '_' . $ctr . '.' . $image->getClientOriginalExtension();
+                    $filePath = 'banners/' . $fileName;
+
+                    try {
+                        $img = Image::read($image);
+                        $encodedImage = $img->encodeByExtension($image->getClientOriginalExtension(), quality: 90);
+                        $storedPath = StorageService::storeToMultipleDisk($filePath, $encodedImage);
+
+                        if ($storedPath) {
+                            $uploadedFiles[] = [
+                                'type' => 'image',
+                                'path' => $storedPath
+                            ];
+                        }
+                    } catch (\Exception $e) {
+                        \Log::error('Image upload exception: ' . $e->getMessage());
+                    }
+                    $ctr++;
+                }
+            }
+
+            // Process New Video
+            if ($request->hasFile('video')) {
+                $file = $request->file('video');
+                $fileName = 'banner_video_' . time() . '.' . $file->getClientOriginalExtension();
+                $filePath = 'banners/' . $fileName;
+                $fileContent = file_get_contents($file->getRealPath());
+                $path = StorageService::storeToMultipleDisk($filePath, $fileContent);
+
+                if ($path) {
+                    $uploadedFiles[] = [
+                        'type' => 'video',
+                        'path' => $path
+                    ];
+                }
+            }
+
+            // Send update request to API
+            $response = $client->request('POST', config('app.url') . '/api/banner/update/' . $groupId, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ],
+                'json' => [
+                    'files' => $uploadedFiles, // Only new files
+                    'pages' => $request->input('pages'),
+                    'title' => $request->input('title'),
+                    'description' => $request->input('description'),
+                    'btn_text' => $request->input('btn_text'),
+                    'redirect_url' => $request->input('redirect_url'),
+                ],
+            ]);
+
+            $responseBody = json_decode($response->getBody()->getContents(), true);
+
+            return redirect()->route('banners.index')->with([
+                'response' => $responseBody,
+                'pageType' => 'withHeader',
+            ]);
         } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+            $response = $e->getResponse();
+            $responseBodyAsString = $response->getBody()->getContents();
+            $responseBody = json_decode($responseBodyAsString, true);
+            return redirect()->back()->withInput()->with([
+                'response' => ['message' => 'Error', 'errors' => [$responseBody['error'] ?? $e->getMessage()]],
+                'pageType' => 'withHeader',
+            ]);
+        }
+    }
+
+    public function delete($groupId)
+    {
+        try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
+            $response = $client->request('DELETE', config('app.url') . '/api/banner/delete/' . $groupId, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ],
+            ]);
+
+            $responseBody = json_decode($response->getBody()->getContents(), true);
+
+            return redirect()->route('banners.index')->with([
+                'response' => ['message' => $responseBody['message'] ?? 'Banner Group Deleted'],
+                'pageType' => 'withHeader',
+            ]);
+        } catch (ClientException $e) {
+            // Extract error from response if possible
+            $response = $e->getResponse();
+            $responseBodyAsString = $response->getBody()->getContents();
+            $responseBody = json_decode($responseBodyAsString, true);
+            return redirect()->route('banners.index')->with([
+                'response' => ['message' => 'Error', 'errors' => [$responseBody['error'] ?? $e->getMessage()]],
+                'pageType' => 'withHeader',
+            ]);
+        }
+    }
+
+    public function toggle($groupId)
+    {
+        try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
+            $response = $client->request('PATCH', config('app.url') . '/api/banner/toggle/' . $groupId, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ],
+            ]);
+
+            $responseBody = json_decode($response->getBody()->getContents(), true);
+
+            return redirect()->route('banners.index')->with([
+                'response' => ['message' => $responseBody['message'] ?? 'Banner Status Toggled'],
+                'pageType' => 'withHeader',
+            ]);
+        } catch (ClientException $e) {
+            $response = $e->getResponse();
+            $responseBodyAsString = $response->getBody()->getContents();
+            $responseBody = json_decode($responseBodyAsString, true);
+            return redirect()->route('banners.index')->with([
+                'response' => ['message' => 'Error', 'errors' => [$responseBody['error'] ?? $e->getMessage()]],
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 }

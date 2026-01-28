@@ -747,10 +747,13 @@ Route::group(['middleware' => 'auth:admin'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('banners')->group(function () {
-        Route::get('/', [BannerController::class, 'index']);
-        Route::post('/uploadVideo', [BannerController::class, 'uploadVideo']);
-        Route::post('/uploadImages', [BannerController::class, 'uploadImages']);
-        Route::post('/set', [BannerController::class, 'setBanner']);
+        Route::get('/', [BannerController::class, 'index'])->name('banners.index');
+        Route::get('/create', [BannerController::class, 'create'])->name('banners.create');
+        Route::post('/store', [BannerController::class, 'store'])->name('banners.store');
+        Route::get('/edit/{groupId}', [BannerController::class, 'edit'])->name('banners.edit');
+        Route::post('/update/{groupId}', [BannerController::class, 'update'])->name('banners.update'); // Using POST for file uploads mostly
+        Route::get('/delete/{groupId}', [BannerController::class, 'delete'])->name('banners.delete');
+        Route::get('/toggle/{groupId}', [BannerController::class, 'toggle'])->name('banners.toggle');
     });
 
     /*

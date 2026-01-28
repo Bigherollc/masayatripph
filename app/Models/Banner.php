@@ -13,5 +13,11 @@ class Banner extends Model
         'banner',
         'path',
         'status',
+        'group_id',
+        'page',
+        'title',
+        'description',
+        'btn_text',
+        'redirect_url',
     ];
 }
